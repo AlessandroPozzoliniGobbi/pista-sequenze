@@ -84,7 +84,8 @@ button:disabled { opacity: .35; }
 .errore { border: 2px solid var(--destro); border-radius: 16px; background: var(--bianco); padding: 10px 14px; margin: 12px 0 0; }
 .azioni { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
 .testo { flex: 1; min-height: 48px; padding: 0 8px; border: 0; border-radius: 26px; background: none; color: var(--notte); font-size: 16px; font-weight: 700; }
-.testo.forte { background: var(--notte); color: var(--su-notte); }
+main > .azioni .testo { flex: 1 0 30%; background: var(--bianco); }
+main > .azioni .testo.forte, .testo.forte { background: var(--notte); color: var(--su-notte); }
 
 /* ---- Stati: pieno = avanti, contorno = indietro ---- */
 .stati, .stato, .disegno text, .sigle dt { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-variant-ligatures: none; }
@@ -151,6 +152,37 @@ li:only-child .passo::before { display: none; }
 #guida .riepilogo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; color: var(--grigio); font-weight: 600; }
 #guida p { margin: 10px 0 0; min-height: 4.35em; }
 #guida .azioni { margin-top: 12px; }
+
+/* ---- Zoom sull'elemento ---- */
+.zoom { margin: 12px 0 0; border-radius: 16px; overflow: hidden; background: var(--bianco); }
+.zoom .disegno { width: 100% !important; height: 270px; margin: 0; pointer-events: none; }
+.primo-piano .linea { opacity: .16; }
+.disegno.primo-piano .fatta { opacity: 0; }
+
+/* ---- Modalità pista ---- */
+#pista { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; overflow: hidden; background: var(--graffi) 50% 0 / cover var(--ghiaccio); }
+#pista[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.cima { display: flex; align-items: start; gap: 12px; padding: calc(14px + env(safe-area-inset-top)) 16px 14px 20px; background: var(--testata); color: #fff; }
+.cima div { flex: 1; min-height: 78px; }
+.cima h2 { font-size: 34px; line-height: 1.08; font-weight: 800; letter-spacing: -.8px; margin: 0; overflow-wrap: anywhere; }
+.cima p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 8px 0 0; font-size: 18px; font-weight: 600; color: #C9D8E8; }
+.cima .stati { font-size: 19px; }
+.cima .stati i { color: #C9D8E8; }
+.cima button { flex: none; width: 60px; height: 60px; border: 0; border-radius: 50%; background: rgb(255 255 255 / .15); font-size: 24px; }
+.campo { display: block; width: 100%; padding: 0; border: 0; background: none; overflow: hidden; }
+.campo .disegno { width: 100% !important; height: 100%; margin: 0; pointer-events: none; }
+.base { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; padding: 10px 14px calc(14px + var(--sotto)); }
+.base .testo { min-height: 92px; border-radius: 28px; font-size: 24px; font-weight: 800; background: var(--bianco); }
+.base .testo.forte { background: var(--notte); }
+@media (orientation: landscape) and (max-height: 500px) {
+  #pista[open] { grid-template: auto 1fr / 1fr minmax(260px, 38%); }
+  .campo { grid-row: 1 / 3; } .cima { grid-area: 1 / 2; } .base { grid-area: 2 / 2; grid-template-columns: 1fr; align-content: end; }
+  .base .testo { min-height: 68px; } .cima h2 { font-size: 26px; }
+}
+
+/* ---- Condividi ---- */
+.anteprima { display: block; max-width: 100%; max-height: 58dvh; margin: 0 auto; border-radius: 14px; }
+a.testo { display: grid; place-items: center; text-decoration: none; }
 
 /* ---- Storico ---- */
 .carta { position: relative; background: var(--bianco); border-radius: 16px; margin-top: 12px; }
