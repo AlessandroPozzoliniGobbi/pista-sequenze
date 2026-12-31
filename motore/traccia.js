@@ -18,7 +18,8 @@ const cuspide = (u, h, interna) => sfuma(u, interna ? 62 : 42, h);
 
 /**
  * passi: [{ id }], già concatenati. Restituisce
- * - tratti:   [{ piede, punti }], uno nuovo a ogni cambio di piede
+ * - tratti:   [{ piede, punti, direzione, giri }], uno nuovo a ogni cambio di piede; direzione è F o B all'inizio
+ *             e si inverte a ogni indice di punti elencato in giri
  * - elementi: [{ punto, fuori }], uno per passo; fuori è la direzione libera in cui mettere il numero
  * - fili:     [{ stato, punto, angolo, fuori }], uno per ogni filo tra due elementi (angolo in radianti)
  * - curve:    [{ verso, raggio, lunghezza }]
@@ -58,7 +59,8 @@ export function traccia(passi) {
   const versore = (s, lato) => [-Math.sin(angolo(s)) * lato, Math.cos(angolo(s)) * lato];
 
   // 3. Elementi: ognuno modifica la traccia solo intorno al proprio posto.
-  const tratti = [{ piede: el[0].ingresso[0], punti: [] }];
+  const tratto = stato => ({ piede: stato[0], direzione: stato[2], giri: [], punti: [] });
+  const tratti = [tratto(el[0].ingresso)], gira = () => tratti.at(-1).giri.push(tratti.at(-1).punti.length - 1);
   const linea = (da, a, lato = () => 0) => {
     const n = Math.max(1, Math.ceil((a - da) / 2));
     for (let k = 0; k <= n; k++) { const s = da + (a - da) * k / n; tratti.at(-1).punti.push(punto(s, lato(s))); }
@@ -85,14 +87,14 @@ export function traccia(passi) {
       const sale = (u, h) => verso * h * Math.max(0, (50 - u) / (50 + incrocio)) ** 3;
       linea(da, c - 50);
       linea(c - 50, c + incrocio, s => sale(c - s, incrocio ? 18 : 11));
-      tratti.push({ piede: e.uscita[0], punti: [] });
+      tratti.push(tratto(e.uscita));
       linea(c - incrocio, dopo = c + 50, s => sale(s - c, 20));
     } else if (e.famiglia === 'twizzle') {
       const n = 2 * e.giri, largo = 19; // due cuspidi per giro
       const m = k => c + largo * (k + .5 - n / 2), ampia = 34; // la prima e l'ultima spalla si raccordano alla curva
       const dente = (k, w, p) => s => verso * sfuma(s - m(k), w, 11, p);
-      linea(da, m(0) - ampia); linea(m(0) - ampia, m(0), dente(0, ampia));
-      for (let k = 0; k < n - 1; k++) { linea(m(k), m(k) + largo / 2, dente(k, largo / 2, 2)); linea(m(k) + largo / 2, m(k + 1), dente(k + 1, largo / 2, 2)); }
+      linea(da, m(0) - ampia); linea(m(0) - ampia, m(0), dente(0, ampia)); gira();
+      for (let k = 0; k < n - 1; k++) { linea(m(k), m(k) + largo / 2, dente(k, largo / 2, 2)); linea(m(k) + largo / 2, m(k + 1), dente(k + 1, largo / 2, 2)); gira(); }
       linea(m(n - 1), dopo = m(n - 1) + ampia, dente(n - 1, ampia));
     } else if (e.famiglia === 'loop') {
       const spalla = s => verso * sfuma(s - c, 45, 15);
@@ -105,10 +107,10 @@ export function traccia(passi) {
       }
       linea(c, dopo = c + 45, spalla);
     } else if (verso) {
-      linea(da, c - 62); linea(c - 62, c, punta(true)); linea(c, dopo = c + 62, punta(false));
+      linea(da, c - 62); linea(c - 62, c, punta(true)); if (e.ingresso[2] !== e.uscita[2]) gira(); linea(c, dopo = c + 62, punta(false));
     } else if (e.ingresso[0] !== e.uscita[0]) {
       linea(da, c + 8); // appoggio dell'altro piede: forma provvisoria
-      tratti.push({ piede: e.uscita[0], punti: [] });
+      tratti.push(tratto(e.uscita));
       linea(c - 8, dopo = c + 52, s => esce * sfuma(s - c + 8, 60, 9));
     } else linea(da, c);
     da = dopo;

@@ -75,6 +75,8 @@ const riga = (azione, valore, testo, sotto = '', segno = '', attivo) =>
 const testo = (azione, etichetta, valore = '', forte) => `<button class="testo ${forte ? 'forte' : ''}" data-a="${azione}" data-v="${valore}">${etichetta}</button>`;
 
 // Traccia della sequenza: blu piede sinistro, rosso piede destro. Scritte e linee restano leggibili a ogni scala.
+const PROVA = document.documentElement.dataset; // anteprima: varianti da scegliere
+let telaio = 0;
 function tela(passi, azione) {
   const t = M.traccia(passi), punti = t.tratti.flatMap(x => x.punti);
   const xs = punti.map(p => p[0]), ys = punti.map(p => p[1]);
@@ -85,7 +87,8 @@ function tela(passi, azione) {
   const colloca = (p, resto = '') => `transform="translate(${P(p)}) scale(${u.toFixed(3)})${resto}"`;
   const accanto = (x, px) => [x.punto[0] + x.fuori[0] * px * u, x.punto[1] + x.fuori[1] * px * u];
   // La linea si assottiglia dove la lama prende e lascia il ghiaccio.
-  const lama = ({ piede, punti }) => {
+  const indietro = [];
+  const lama = ({ piede, punti, direzione, giri }) => {
     const quanto = 40 * u, passo = 8, strati = [];
     const lungo = [0];
     punti.forEach((p, i) => { if (i) lungo.push(lungo[i - 1] + Math.hypot(p[0] - punti[i - 1][0], p[1] - punti[i - 1][1])); });
@@ -93,17 +96,31 @@ function tela(passi, azione) {
     let da = 0;
     const pezzo = (fino, spesso) => {
       let a = lungo.findIndex(x => x >= fino - 1e-6); if (a < 0) a = punti.length - 1;
-      if (a > da) { strati.push(`<path class="${piede}" stroke-width="${(spesso * u).toFixed(2)}" d="M${punti.slice(da, a + 1).map(P).join('L')}"/>`); da = a; }
+      while (a > da) {
+        const fino = Math.min(a, giri.find(g => g > da) ?? a), dietro = PROVA.linea && (direzione === 'B') !== (giri.filter(g => g <= da).length % 2 === 1);
+        strati.push(`<path class="${piede}" stroke-width="${(spesso * u * (dietro && PROVA.linea === 'vuota' ? 1.6 : 1)).toFixed(2)}" d="M${punti.slice(da, fino + 1).map(P).join('L')}"/>`);
+        da = fino;
+      }
     };
     const largo = k => .9 + 2.9 * Math.sin(Math.PI / 2 * k);
     for (let k = 1; k <= passo; k++) pezzo(punta * k / passo, largo((k - .5) / passo));
     pezzo(totale - punta, 3.8);
     for (let k = passo; k > 0; k--) pezzo(totale - punta * (k - 1) / passo, largo((k - .5) / passo));
+    // Tratti all'indietro: l'interno viene ritagliato, senza toccare le punte sottili a inizio e fine lama.
+    const capi = [0, ...giri, punti.length - 1];
+    capi.slice(1).forEach((fine, k) => {
+      if ((direzione === 'B') === (k % 2 === 1)) return;
+      const inizio = capi[k], da = lungo[inizio] + (k ? 5 : 20) * u, a = lungo[fine] - (k < giri.length ? 5 : 20) * u;
+      const q = punti.filter((_, i) => lungo[i] >= da && lungo[i] <= a);
+      if (q.length > 1) indietro.push(`<path d="M${q.map(P).join('L')}"/>`);
+    });
     return strati.join('');
   };
+  const linee = t.tratti.map(lama).join(''), id = `ritaglio${telaio++}`, riquadro = `x="0" y="0" width="${largo.toFixed(1)}" height="${alto.toFixed(1)}"`;
+  const ritaglio = PROVA.linea ? `<mask id="${id}" maskUnits="userSpaceOnUse" ${riquadro}><rect ${riquadro} fill="#fff"/><g class="ritaglio" style="stroke-width:${(PROVA.linea === 'vuota' ? 2.7 : 8) * u}${PROVA.linea === 'vuota' ? '' : `;stroke-dasharray:${5 * u} ${9 * u}`}">${indietro.join('')}</g></mask>` : '';
   let n = 0;
   return `<svg class="disegno" data-passi="${passi.map(p => p.id)}" viewBox="0 0 ${largo.toFixed(1)} ${alto.toFixed(1)}" style="width:${(largo / u).toFixed()}px" role="img" aria-label="Traccia della sequenza, partenza in basso">
-    <g class="linea">${t.tratti.map(lama).join('')}</g>
+    ${ritaglio}<g class="linea"${ritaglio && ` mask="url(#${id})"`}>${linee}</g>
     <circle class="partenza ${M.ELEMENTO[passi[0].id].ingresso[0]}" r="5" ${colloca(t.tratti[0].punti[0])}/>
     ${t.fili.map(f => `<path class="freccia ${f.stato[0]}" d="M-6-5L6 0L-6 5Z" ${colloca(f.punto, ` rotate(${(-f.angolo * 180 / Math.PI).toFixed(1)})`)}/><text class="${f.stato[0]}" ${colloca(accanto(f, 28))} dy=".35em">${f.stato}</text>`).join('')}
     ${t.elementi.map((e, i) => {
@@ -132,6 +149,14 @@ foglio.addEventListener('click', e => { if (e.target === foglio) chiudi(); });
 // ---- Viste -------------------------------------------------------------------------
 
 let errore = null, modifica = false, appenaGenerata = false;
+
+const TASTI = {
+  modifica: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', specchia: 'M12 3v18M9 7L4 17h5zM15 7l5 10h-5z', salva: 'M6 4h12v16l-6-4.500L6 20z',
+  condividi: 'M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8', genera: 'M12 5v14M5 12h14', pista: 'M8 5l11 7-11 7z',
+};
+const tasto = (a, t, v = '', forte = '') => `<button class="${forte}" data-a="${a}" data-v="${v}"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="${TASTI[a]}"/></svg>${t}</button>`;
+const fissi = v => modifica ? `<div class="lancio"><button class="principale" data-a="modifica">Fine</button></div>`
+  : `<div class="fissi">${tasto('modifica', 'Modifica')}${tasto('specchia', 'Specchio')}${tasto('salva', memoria.salvate.includes(v) ? 'Rinomina' : 'Salva', v.id)}${tasto('condividi', 'Invia')}${tasto('genera', 'Nuova')}${tasto('pista', 'In pista', '', 'forte')}</div>`;
 
 const VISTE = {
   genera() {
@@ -184,8 +209,8 @@ const VISTE = {
       ${v.passi.some(p => p.collegamento) ? '<p class="nota">+ passo di collegamento, non conta nella lunghezza</p>' : ''}
       ${v.ripetibilita === 'ciclo' ? '<p class="nota">↻ Riparti dal numero 01.</p>' : ''}
       ${v.ripetibilita === 'opposto' && !modifica ? `<p class="scheda">Seconda passata, speculare</p>${lista(M.secondaPassata(v), false)}` : ''}
-      <div class="azioni">${modifica ? testo('modifica', 'Fine', '', true) : testo('modifica', 'Modifica') + testo('specchia', 'Specchio') + testo('genera', 'Nuova') + testo('salva', memoria.salvate.includes(v) ? 'Rinomina' : 'Salva', v.id) + testo('condividi', 'Condividi')}</div>
-      ${modifica ? '' : '<div class="lancio"><button class="principale" data-a="pista">Vai in pista</button></div>'}`];
+${PROVA.pulsanti === 'tutti' ? fissi(v) : `<div class="azioni">${modifica ? testo('modifica', 'Fine', '', true) : testo('modifica', 'Modifica') + testo('specchia', 'Specchio') + testo('genera', 'Nuova') + testo('salva', memoria.salvate.includes(v) ? 'Rinomina' : 'Salva', v.id) + testo('condividi', 'Condividi')}</div>
+      ${modifica ? '' : '<div class="lancio"><button class="principale" data-a="pista">Vai in pista</button></div>'}`}`];
   },
 
   storico() {
@@ -222,6 +247,21 @@ const giaViste = new Set(); // la traccia si disegna da sola solo la prima volta
 const pannello = $('#guida');
 let guida = null; // { svg, i }
 
+const parole = s => `${{ L: 'sinistro', R: 'destro' }[s[0]]}, ${s[2] === 'F' ? 'avanti' : 'indietro'} ${s[3] === 'O' ? 'esterno' : 'interno'}`;
+let voceAccesa = !!PROVA.voce;
+const zitta = () => window.speechSynthesis?.cancel();
+function parla(e) {
+  zitta();
+  if (!voceAccesa || !window.speechSynthesis) return;
+  const stesso = e.ingresso[0] === e.uscita[0];
+  const f = new SpeechSynthesisUtterance(`${M.nome(e, 'it')}. ${parole(e.ingresso)}. Esci ${stesso ? parole(e.uscita).split(', ')[1] : parole(e.uscita)}.`);
+  f.lang = 'it-IT'; f.rate = .95;
+  const v = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-') === 'it-IT');
+  if (v) f.voice = v;
+  speechSynthesis.speak(f);
+}
+const tastoVoce = () => PROVA.voce ? `<button class="voce" data-a="voce" aria-pressed="${voceAccesa}" aria-label="Voce"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z"/>${voceAccesa ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg></button>` : '';
+
 function mostraPasso(svg, i) {
   if (guida && guida.svg !== svg) rimostra(guida.svg);
   guida = { svg, i };
@@ -230,7 +270,7 @@ function mostraPasso(svg, i) {
   const seguente = [...vista.querySelectorAll('.disegno')].at(1);
   const ultimo = i === ids.length - 1, altra = ultimo && seguente && seguente !== svg;
   const [piede, , ...resto] = M.spiega(e); // direzione e filo si leggono già nelle sigle
-  pannello.innerHTML = `<div class="testata"><h2>${nome(e)}</h2><button class="chiudi" data-a="fineGuida" aria-label="Chiudi">✕</button></div>
+  pannello.innerHTML = `<div class="testata"><h2>${nome(e)}</h2>${tastoVoce()}<button class="chiudi" data-a="fineGuida" aria-label="Chiudi">✕</button></div>
     <div class="riepilogo">${stati(e)}<span>${posto === '+' ? 'Collegamento' : `Elemento ${posto} di ${numeri.filter(n => n !== '+').length}`}</span></div>
     <p>${[piede, ...resto].join(' ')}</p>
     <div class="azioni"><button class="testo" data-a="vaiPasso" data-v="${i - 1}" ${i ? '' : 'disabled'}>Indietro</button>${testo('vaiPasso', 'Ripeti', i)}
@@ -238,11 +278,12 @@ function mostraPasso(svg, i) {
   pannello.hidden = false;
   document.body.classList.add('con-guida');
   disegnaPasso(svg, i, pannello.offsetHeight);
+  parla(e);
 }
 function chiudiGuida() {
   if (!guida) return;
   if (guida.svg.isConnected) rimostra(guida.svg);
-  guida = null;
+  guida = null; zitta();
   pannello.hidden = true;
   document.body.classList.remove('con-guida');
 }
@@ -397,7 +438,7 @@ document.addEventListener('visibilitychange', tieniAcceso); // il telefono la to
 function apriPista(seconda = false, i = -1) {
   const v = trova(memoria.corrente);
   inPista = { passi: seconda ? M.secondaPassata(v) : v.passi, i, seconda };
-  pista.innerHTML = `<div class="cima"><div aria-live="polite"></div><button data-a="esciPista" aria-label="Esci dalla modalità pista">✕</button></div>
+  pista.innerHTML = `<div class="cima"><div aria-live="polite"></div>${tastoVoce()}<button data-a="esciPista" aria-label="Esci dalla modalità pista">✕</button></div>
     <button class="campo" data-a="ripetiPista" aria-label="Ripeti l’elemento">${tela(inPista.passi)}</button><div class="base"></div>`;
   if (!pista.open) pista.showModal();
   tieniAcceso();
@@ -405,7 +446,7 @@ function apriPista(seconda = false, i = -1) {
 }
 function passoPista(i) {
   inPista.i = i;
-  const v = trova(memoria.corrente), svg = pista.querySelector('svg'), { passi, seconda } = inPista;
+  const v = trova(memoria.corrente), svg = pista.querySelector('.disegno'), { passi, seconda } = inPista;
   const e = i < 0 ? null : M.ELEMENTO[passi[i].id], ultimo = i === passi.length - 1;
   const totale = passi.filter(p => !p.collegamento).length, posto = passi.slice(0, i + 1).filter(p => !p.collegamento).length;
   pista.querySelector('.cima div').innerHTML = e
@@ -414,9 +455,9 @@ function passoPista(i) {
   const avanti = i < 0 ? ['passoPista', 'Inizia', 0] : !ultimo ? ['passoPista', 'Avanti', i + 1]
     : v.ripetibilita === 'opposto' ? ['altraPista', 'Altro piede'] : ['passoPista', 'Da capo', 0];
   pista.querySelector('.base').innerHTML = (i < 0 ? testo('specchia', 'Specchio') : testo('passoPista', 'Indietro', i - 1)) + testo(avanti[0], avanti[1], avanti[2] ?? '', true);
-  if (i < 0) { rimostra(svg); inquadra(svg, null, 500); } else disegnaPasso(svg, i);
+  if (i < 0) { rimostra(svg); inquadra(svg, null, 500); } else { disegnaPasso(svg, i); parla(e); }
 }
-pista.addEventListener('close', () => { inPista = null; veglia?.release(); veglia = null; completa(); pista.innerHTML = ''; });
+pista.addEventListener('close', () => { inPista = null; zitta(); veglia?.release(); veglia = null; completa(); pista.innerHTML = ''; });
 
 // ---- Azioni ------------------------------------------------------------------------------
 
@@ -448,6 +489,12 @@ const AZIONI = {
   formato: preferenza('formato'),
   sequenza: preferenza('sequenza'),
   tema: preferenza('tema'),
+  voce(_, b) {
+    voceAccesa = !voceAccesa; b.outerHTML = tastoVoce();
+    if (!voceAccesa) zitta();
+    else if (inPista) { if (inPista.i >= 0) parla(M.ELEMENTO[inPista.passi[inPista.i].id]); }
+    else if (guida) parla(M.ELEMENTO[guida.svg.dataset.passi.split(',')[guida.i]]);
+  },
   pista: () => apriPista(),
   passoPista: i => passoPista(+i),
   ripetiPista: () => passoPista(inPista.i < 0 ? 0 : inPista.i),
