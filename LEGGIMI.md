@@ -6,6 +6,7 @@ Generatore di sequenze di allenamento. Ogni sequenza si può vedere come elenco 
 - `index.html`, `app.js`, `stile.css`: l'app per telefono.
 - `animazione.js`: la traccia che si disegna da sola e il passo per passo. Le velocità sono `VELOCE` e `LENTA`, in cima al file.
 - `voce.js`: legge a voce gli elementi. Le frasi sono registrate in `voce.mp3` (voce sintetica italiana Piper “Paola”, licenza CC0); `voce.json` dice dove comincia ognuna. Se cambia il catalogo vanno rigenerate con `strumenti/voce.mjs` e `strumenti/voce.py`.
+- `grafica.js`: copertina del generatore e simboli delle famiglie.
 - `immagine.js`: dal disegno all’immagine PNG da condividere.
 - `sw.js`, `manifest.webmanifest`, `icone/`: installazione e uso offline.
 - `catalogo-da-validare.md`: tutte le varianti in tabella, con le scelte da confermare.

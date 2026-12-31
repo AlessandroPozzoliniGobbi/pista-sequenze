@@ -1,6 +1,4 @@
 // Movimento sul disegno: la traccia intera che si disegna da sola, un elemento alla volta, e l'inquadratura.
-import { G, pattino } from './grafica.js';
-
 const SVG = 'http://www.w3.org/2000/svg';
 const VELOCE = .26, LENTA = .1; // pixel sullo schermo al millisecondo
 const fermo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -113,10 +111,8 @@ function corri(svg, { da, a, scala, velocita, minimo, massimo, attesa, passa }) 
   const durata = Math.min(massimo, Math.max(minimo, (a - da) * scala / velocita));
   const lama = svg.appendChild(document.createElementNS(SVG, 'circle'));
   lama.setAttribute('r', 6 / scala);
-  const scarpa = G(2) ? pattino(svg, 1 / scala) : null;
-  if (scarpa) lama.remove();
   let attivo = true, inizio = null;
-  const fine = () => { if (attivo) { attivo = false; lama.remove(); scarpa?.togli(); passa(a); } };
+  const fine = () => { if (attivo) { attivo = false; lama.remove(); passa(a); } };
   const quadro = ora => {
     if (!attivo) return;
     if (!svg.isConnected || !svg.checkVisibility()) return fine();
@@ -126,10 +122,6 @@ function corri(svg, { da, a, scala, velocita, minimo, massimo, attesa, passa }) 
     const x = pezzi.findLast(x => x.da <= L), q = x.p.getPointAtLength(L - x.da);
     lama.setAttribute('cx', q.x); lama.setAttribute('cy', q.y);
     lama.setAttribute('class', `lama ${x.p.classList.contains('R') ? 'R' : 'L'}`);
-    if (scarpa) { // la direzione di marcia è la tangente della linea
-      const l = L - x.da, p = x.p.getPointAtLength(Math.max(0, l - 2)), d = x.p.getPointAtLength(Math.min(x.lungo, l + 2));
-      if (p.x !== d.x || p.y !== d.y) scarpa.muovi(q, Math.atan2(d.y - p.y, d.x - p.x), x.p.classList.contains('R') ? 'R' : 'L', x.p.dataset.v === 'B');
-    }
     passa(L, q);
     t < 1 ? requestAnimationFrame(quadro) : fine();
   };

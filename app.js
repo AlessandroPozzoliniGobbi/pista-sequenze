@@ -1,8 +1,8 @@
 // Interfaccia. Tutte le regole di pattinaggio stanno in motore/.
 import * as M from './motore/index.js';
 import { completa, disegnaTutto, disegnaPasso, inquadra, primoPiano, rimostra } from './animazione.js';
-import { immagine, locandina } from './immagine.js';
-import { G, copertina, simbolo } from './grafica.js';
+import { locandina } from './immagine.js';
+import { copertina, semplice, simbolo } from './grafica.js';
 import { parla as pronuncia, preparaVoce, zitta } from './voce.js';
 
 const $ = s => document.querySelector(s);
@@ -15,15 +15,14 @@ const CHIAVE = 'pista-sequenze-v1';
 const MAX_STORICO = 10;
 const memoria = {
   opzioni: structuredClone(M.OPZIONI_BASE),
-  impostazioni: { lingua: 'it', formato: 'compatto', sequenza: 'passi', tema: 'chiaro', grafica: 'completa', voce: true, debole: null }, // sequenza: 'passi' | 'disegno'; tema: 'chiaro' | 'notte'
+  impostazioni: { lingua: 'it', formato: 'compatto', sequenza: 'passi', tema: 'chiaro', grafica: 'completa', voce: true, debole: null, introduzione: 0 }, // sequenza: 'passi' | 'disegno'; tema: 'chiaro' | 'notte'
   storico: [], salvate: [], corrente: null, // corrente: id della sequenza aperta
   preset: null, // ultimo preset usato: "Nuova" ne genera un'altra uguale
 };
-let primaVolta = true;
+const INTRODUZIONE = 1; // da aumentare per mostrare di nuovo la guida iniziale a tutti
 try {
   const letta = JSON.parse(localStorage.getItem(CHIAVE));
   if (letta) {
-    primaVolta = false;
     memoria.preset = letta.preset ?? null;
     const valida = v => M.verifica(v).length === 0;
     Object.assign(memoria.opzioni, letta.opzioni);
@@ -151,8 +150,7 @@ function tela(passi, azione, conNomi = true) {
       let a = lungo.findIndex(x => x >= fino - 1e-6); if (a < 0) a = punti.length - 1;
       while (a > da) {
         const fino = Math.min(a, giri.find(g => g > da) ?? a);
-        const verso = (direzione === 'B') !== (giri.filter(g => g <= da).length % 2 === 1) ? 'B' : 'F';
-        strati.push(`<path class="${piede}" data-v="${verso}" stroke-width="${(spesso * u).toFixed(2)}" d="M${punti.slice(da, fino + 1).map(P).join('L')}"/>`);
+        strati.push(`<path class="${piede}" stroke-width="${(spesso * u).toFixed(2)}" d="M${punti.slice(da, fino + 1).map(P).join('L')}"/>`);
         da = fino;
       }
     };
@@ -174,7 +172,7 @@ function tela(passi, azione, conNomi = true) {
   const ritaglio = `<mask id="${id}" maskUnits="userSpaceOnUse" ${riquadro}><rect ${riquadro} fill="#fff"/><g class="ritaglio" style="stroke-width:${8 * u};stroke-dasharray:${5 * u} ${9 * u}">${indietro.join('')}</g></mask>`;
   let n = 0;
   return `<svg class="disegno" data-passi="${passi.map(p => p.id)}" viewBox="0 0 ${largo.toFixed(1)} ${alto.toFixed(1)}" style="width:${(largo / u).toFixed()}px" role="img" aria-label="Traccia della sequenza, partenza in basso">
-    ${ritaglio}${G(1) ? `<use class="solco-luce" href="#linea${telaio}" transform="translate(${1.3 * u} ${1.7 * u})"/><use class="solco-ombra" href="#linea${telaio}" transform="translate(${-.9 * u} ${-1.1 * u})"/>` : ''}<g class="linea" id="linea${telaio}" mask="url(#${id})">${linee}</g>
+    ${ritaglio}${!semplice() ? `<use class="solco-luce" href="#linea${telaio}" transform="translate(${1.3 * u} ${1.7 * u})"/><use class="solco-ombra" href="#linea${telaio}" transform="translate(${-.9 * u} ${-1.1 * u})"/>` : ''}<g class="linea" id="linea${telaio}" mask="url(#${id})">${linee}</g>
     <circle class="partenza ${M.ELEMENTO[passi[0].id].ingresso[0]}" r="5" ${colloca(t.tratti[0].punti[0])}/>
     ${t.fili.map(f => `<path class="freccia ${f.stato[0]}" d="M-6-5L6 0L-6 5Z" ${colloca(f.punto, ` rotate(${(-f.angolo * 180 / Math.PI).toFixed(1)})`)}/><text class="${f.stato[0]}" ${colloca(accanto(f, 28))} dy=".35em">${f.stato}</text>`).join('')}
     ${t.elementi.map((e, i) => {
@@ -313,7 +311,7 @@ const VISTE = {
       ${gruppo('Formato stati', [premi('formato', 'compatto', 'Compatto', i.formato === 'compatto'), premi('formato', 'esteso', 'Esteso', i.formato === 'esteso')])}
       <p class="nota">Esempio: ${stato('L-FO')}</p>
       ${gruppo('Tema', [premi('tema', 'chiaro', 'Chiaro', i.tema !== 'notte'), premi('tema', 'notte', 'Pista di notte', i.tema === 'notte')])}
-      ${G(7) ? `${gruppo('Grafica', [premi('grafica', 'completa', 'Completa', i.grafica !== 'semplice'), premi('grafica', 'semplice', 'Semplice', i.grafica === 'semplice')])}<p class="nota">Semplice toglie effetti e animazioni automatiche: consuma meno batteria ed è più scorrevole sui telefoni lenti.</p>` : ''}
+      ${gruppo('Grafica', [premi('grafica', 'completa', 'Completa', i.grafica !== 'semplice'), premi('grafica', 'semplice', 'Semplice', i.grafica === 'semplice')])}<p class="nota">Semplice toglie effetti e animazioni automatiche: consuma meno batteria ed è più scorrevole sui telefoni lenti.</p>
       ${gruppo('Piede debole', [premi('debole', 'L', 'Sinistro', i.debole === 'L'), premi('debole', 'R', 'Destro', i.debole === 'R')])}
       <p class="nota">Lo usa il preset “Piede debole”.</p>
       <h2>Storico</h2><p class="vuoto">Ultime ${MAX_STORICO} sequenze, salvate da sole su questo telefono. Le preferite e quelle che salvi con un nome restano finché non le elimini.</p>
@@ -379,7 +377,7 @@ function disegna() {
     appenaGenerata = false;
     if (memoria.impostazioni.voce) preparaVoce();
     const svg = vista.querySelector('.disegno');
-    if (svg && !modifica && !inPista && memoria.impostazioni.grafica !== 'semplice' && !giaViste.has(svg.dataset.passi)) {
+    if (svg && !modifica && !inPista && !semplice() && !giaViste.has(svg.dataset.passi)) {
       giaViste.add(svg.dataset.passi);
       requestAnimationFrame(() => svg.isConnected && disegnaTutto(svg)); // dopo lo scorrimento in cima
     }
@@ -402,7 +400,7 @@ addEventListener('hashchange', () => {
   chiudi(); if (pista.open) pista.close();
   modifica = false; errore = null; togliAvviso();
   disegna(); scrollTo(0, 0);
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && memoria.impostazioni.grafica !== 'semplice') vista.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 240, easing: 'ease-out' });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !semplice()) vista.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 240, easing: 'ease-out' });
   $('#titolo').focus({ preventScroll: true });
 });
 
@@ -518,13 +516,11 @@ async function condividi() {
   pronta = null;
   apriFoglio(foglioCondividi);
   const quadro = document.createElement('div');
-  quadro.innerHTML = tela(v.passi, '', G(6));
-  let n = 0;
-  const righe = v.passi.map(p => { const e = M.ELEMENTO[p.id]; return { numero: p.collegamento ? '+' : String(++n), nome: nome(e), entra: e.ingresso, esce: e.uscita }; });
+  quadro.innerHTML = tela(v.passi);
   try {
-    const blob = await (G(6) ? locandina : immagine)(quadro.firstElementChild, {
-      titolo: titoloDi(v), righe,
-      sotto: `${quanti(M.lunghezza(v))} · partenza in basso${G(6) ? '' : ' · tratteggio: indietro'}`,
+    const blob = await locandina(quadro.firstElementChild, {
+      titolo: titoloDi(v),
+      sotto: `${quanti(M.lunghezza(v))} · partenza in basso`,
       nota: v.ripetibilita === 'opposto' ? 'Poi si ripete, speculare, con l’altro piede.' : v.ripetibilita === 'ciclo' ? 'Si ripete da capo: finisce come comincia.' : '',
     });
     const file = new File([blob], `${titoloDi(v).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || 'sequenza'}.png`, { type: 'image/png' });
@@ -733,6 +729,10 @@ foglio.addEventListener('submit', e => {
 });
 
 disegna();
-if (G(3)) copertina($('#traccia'));
-if (primaVolta) { conserva(); setTimeout(() => { if (!foglio.open) apriFoglio(foglioBenvenuto(0)); }, 1300); } // dopo l'apertura
+if (!semplice()) copertina($('#traccia'));
+if (memoria.impostazioni.introduzione < INTRODUZIONE) setTimeout(() => { // dopo l'apertura
+  if (foglio.open || pista.open) return; // si è già al lavoro: ci riprova al prossimo avvio
+  memoria.impostazioni.introduzione = INTRODUZIONE; conserva();
+  apriFoglio(foglioBenvenuto(0));
+}, 1300);
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});

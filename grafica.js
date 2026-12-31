@@ -1,9 +1,8 @@
-// Dettagli grafici: solco, pattino con la brina, copertina del generatore, simboli delle famiglie.
+// Dettagli grafici: copertina del generatore e simboli delle famiglie.
 import * as M from './motore/index.js';
 
-const radice = document.documentElement;
-/** Anteprima: vero se la proposta n è accesa. La grafica semplice spegne solco, pattino e copertina. */
-export const G = n => (radice.dataset.g ?? '').split(' ').includes(String(n)) && !(n <= 3 && radice.dataset.grafica === 'semplice');
+/** Vero se nelle impostazioni la grafica è "semplice": niente solco, copertina, sfondo e animazioni automatiche. */
+export const semplice = () => document.documentElement.dataset.grafica === 'semplice';
 
 const SIMBOLI = {
   three: 'M3 17C4 9 9 6 14 12C19 6 24 9 25 17',
@@ -22,42 +21,7 @@ const SIMBOLI = {
   swingroll: 'M3 13C7 4 21 4 25 13M9 17Q14 13 19 17',
 };
 /** Piccolo simbolo della famiglia, senza colore proprio. */
-export const simbolo = famiglia => G(4) ? `<svg class="simbolo" viewBox="0 0 28 20" aria-hidden="true"><path d="${SIMBOLI[famiglia]}"/></svg>` : '';
-
-// ---- Pattino visto dall'alto: la punta guarda avanti, quindi all'indietro va di tacco ----
-const NS = 'http://www.w3.org/2000/svg';
-const crea = (nome, attributi) => { const n = document.createElementNS(NS, nome); for (const [k, v] of Object.entries(attributi)) n.setAttribute(k, v); return n; };
-
-/** Restituisce { muovi(q, prima, piede, indietro), togli() }. s: unità del disegno per pixel. */
-export function pattino(svg, s) {
-  const brina = svg.appendChild(crea('g', { class: 'brina' }));
-  const scarpa = svg.appendChild(crea('g', { class: 'pattino' }));
-  scarpa.innerHTML = '<path class="ferro" d="M-20 0H23"/><path class="suola" d="M-17 0C-17-6-12-7-7-6C-1-4.800 3-8.500 11-8C18-7.500 21-3 20-.5C18.500 5 10 7 3 5.500C-3 4.200-7 6.200-12 6C-16 5.500-17 3-17 0Z"/><path class="lacci" d="M1-4.500L2.500 3.500M5.500-5.500L7 4M10-5.500L11 3.500"/>';
-  let angolo = null, ultimo = null;
-  const fiocchi = Array.from({ length: 26 }, () => ({ n: brina.appendChild(crea('circle', { r: 0 })), vita: 0 }));
-  let turno = 0;
-  return {
-    muovi(q, verso, piede, indietro) {
-      const meta = verso + (indietro ? Math.PI : 0);
-      const scarto = angolo === null ? 0 : Math.atan2(Math.sin(meta - angolo), Math.cos(meta - angolo));
-      angolo = angolo === null ? meta : angolo + scarto * .35; // gira morbido sulle cuspidi
-      scarpa.setAttribute('class', `pattino ${piede}`);
-      scarpa.setAttribute('transform', `translate(${q.x} ${q.y}) rotate(${angolo * 180 / Math.PI}) scale(${s} ${piede === 'R' ? -s : s})`);
-      const fatto = ultimo ? Math.hypot(q.x - ultimo.x, q.y - ultimo.y) : 0;
-      const nuovi = fatto < .05 * s ? 0 : Math.abs(scarto) > .5 ? 3 : 1; // di più dove il ferro gratta
-      for (let k = 0; k < nuovi; k++) {
-        const f = fiocchi[turno++ % fiocchi.length], d = verso + Math.PI + (Math.random() - .5) * 2.4, v = (.3 + Math.random() * .8) * s;
-        Object.assign(f, { vita: 1, x: q.x, y: q.y, dx: Math.cos(d) * v, dy: Math.sin(d) * v, r: (.8 + Math.random() * 1.7) * s });
-      }
-      for (const f of fiocchi) if (f.vita > 0) {
-        f.vita -= .03; f.x += f.dx; f.y += f.dy; f.dx *= .95; f.dy *= .95;
-        f.n.setAttribute('cx', f.x); f.n.setAttribute('cy', f.y); f.n.setAttribute('r', f.vita > 0 ? f.r : 0); f.n.style.opacity = Math.max(0, f.vita);
-      }
-      ultimo = { x: q.x, y: q.y };
-    },
-    togli() { brina.remove(); scarpa.remove(); },
-  };
-}
+export const simbolo = famiglia => `<svg class="simbolo" viewBox="0 0 28 20" aria-hidden="true"><path d="${SIMBOLI[famiglia]}"/></svg>`;
 
 /** Copertina: una traccia vera, diversa a ogni apertura, coricata e in movimento verso destra. */
 export function copertina(svg) {
