@@ -1,0 +1,1 @@
+{ "name": "motore-pattinaggio", "version": "1.0.0", "private": true, "type": "module", "exports": "./motore/index.js", "scripts": { "test": "node --test", "catalogo": "node strumenti/esporta-catalogo.mjs", "avvia": "python3 -m http.server 8000" } }

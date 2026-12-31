@@ -1,0 +1,1506 @@
+{
+ "famiglie": [
+  {
+   "id": "three",
+   "it": "Tre",
+   "isu": "Three-turn",
+   "varianti": null,
+   "collegamento": false,
+   "fili": 0.5,
+   "fluidita": 0.6,
+   "daConfermare": null
+  },
+  {
+   "id": "bracket",
+   "it": "Controtre",
+   "isu": "Bracket",
+   "varianti": null,
+   "collegamento": false,
+   "fili": 0.8,
+   "fluidita": 0.2,
+   "daConfermare": null
+  },
+  {
+   "id": "rocker",
+   "it": "Venda",
+   "isu": "Rocker",
+   "varianti": null,
+   "collegamento": false,
+   "fili": 1,
+   "fluidita": 0.4,
+   "daConfermare": null
+  },
+  {
+   "id": "counter",
+   "it": "Controvenda",
+   "isu": "Counter",
+   "varianti": null,
+   "collegamento": false,
+   "fili": 1,
+   "fluidita": 0.4,
+   "daConfermare": null
+  },
+  {
+   "id": "loop",
+   "it": "Boccola",
+   "isu": "Loop",
+   "varianti": null,
+   "collegamento": false,
+   "fili": 1,
+   "fluidita": 0.3,
+   "daConfermare": null
+  },
+  {
+   "id": "twizzle",
+   "it": "Twizzle",
+   "isu": "Twizzle",
+   "varianti": [
+    {
+     "id": "1",
+     "it": "1 giro",
+     "isu": "1 rotation",
+     "giri": 1
+    },
+    {
+     "id": "2",
+     "it": "2 giri",
+     "isu": "2 rotations",
+     "giri": 2
+    }
+   ],
+   "collegamento": false,
+   "fili": 0.5,
+   "fluidita": 0.4,
+   "daConfermare": "Solo giri interi, 1 o 2, verso la curva d’ingresso e con uscita uguale all’ingresso."
+  },
+  {
+   "id": "mohawk",
+   "it": "Mohawk",
+   "isu": "Mohawk",
+   "varianti": [
+    {
+     "id": "open",
+     "it": "aperto",
+     "isu": "open"
+    },
+    {
+     "id": "closed",
+     "it": "chiuso",
+     "isu": "closed"
+    },
+    {
+     "id": "swing",
+     "it": "swing",
+     "isu": "swing"
+    }
+   ],
+   "collegamento": false,
+   "fili": 0.3,
+   "fluidita": 0.7,
+   "daConfermare": "Senso di rotazione: verso la curva d’ingresso."
+  },
+  {
+   "id": "choctaw",
+   "it": "Choctaw",
+   "isu": "Choctaw",
+   "varianti": [
+    {
+     "id": "open",
+     "it": "aperto",
+     "isu": "open"
+    },
+    {
+     "id": "closed",
+     "it": "chiuso",
+     "isu": "closed"
+    }
+   ],
+   "collegamento": false,
+   "fili": 0.7,
+   "fluidita": 0.5,
+   "daConfermare": "Senso di rotazione: verso la curva d’ingresso."
+  },
+  {
+   "id": "change",
+   "it": "Cambio di filo",
+   "isu": "Change of Edge",
+   "varianti": null,
+   "collegamento": false,
+   "fili": 1,
+   "fluidita": 0.8,
+   "daConfermare": null
+  },
+  {
+   "id": "chasse",
+   "it": "Chassé",
+   "isu": "Chassé",
+   "varianti": null,
+   "collegamento": true,
+   "fili": 0.1,
+   "fluidita": 0.8,
+   "daConfermare": "Solo da esterno a interno dell’altro piede, sulla stessa curva."
+  },
+  {
+   "id": "progressive",
+   "it": "Progressivo",
+   "isu": "Progressive",
+   "varianti": null,
+   "collegamento": true,
+   "fili": 0.1,
+   "fluidita": 1,
+   "daConfermare": "Cambia piede e filo restando sulla stessa curva (esterno → interno e interno → esterno)."
+  },
+  {
+   "id": "crossover",
+   "it": "Crossover",
+   "isu": "Crossover",
+   "varianti": null,
+   "collegamento": true,
+   "fili": 0.1,
+   "fluidita": 1,
+   "daConfermare": "Spinta su esterno e incrocio su interno dell’altro piede, sulla stessa curva."
+  },
+  {
+   "id": "crossroll",
+   "it": "Cross Roll",
+   "isu": "Cross Roll",
+   "varianti": null,
+   "collegamento": true,
+   "fili": 0.5,
+   "fluidita": 1,
+   "daConfermare": "Solo da esterno a esterno dell’altro piede: la curva si inverte."
+  },
+  {
+   "id": "swingroll",
+   "it": "Swing Roll",
+   "isu": "Swing Roll",
+   "varianti": null,
+   "collegamento": true,
+   "fili": 0.6,
+   "fluidita": 1,
+   "daConfermare": "Piede e filo restano gli stessi."
+  }
+ ],
+ "elementi": [
+  {
+   "id": "three-L-FO",
+   "famiglia": "three",
+   "variante": null,
+   "ingresso": "L-FO",
+   "uscita": "L-BI",
+   "livello": "F",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "three-L-FI",
+   "famiglia": "three",
+   "variante": null,
+   "ingresso": "L-FI",
+   "uscita": "L-BO",
+   "livello": "F",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "three-L-BO",
+   "famiglia": "three",
+   "variante": null,
+   "ingresso": "L-BO",
+   "uscita": "L-FI",
+   "livello": "F",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "three-L-BI",
+   "famiglia": "three",
+   "variante": null,
+   "ingresso": "L-BI",
+   "uscita": "L-FO",
+   "livello": "F",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "three-R-FO",
+   "famiglia": "three",
+   "variante": null,
+   "ingresso": "R-FO",
+   "uscita": "R-BI",
+   "livello": "F",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "three-R-FI",
+   "famiglia": "three",
+   "variante": null,
+   "ingresso": "R-FI",
+   "uscita": "R-BO",
+   "livello": "F",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "three-R-BO",
+   "famiglia": "three",
+   "variante": null,
+   "ingresso": "R-BO",
+   "uscita": "R-FI",
+   "livello": "F",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "three-R-BI",
+   "famiglia": "three",
+   "variante": null,
+   "ingresso": "R-BI",
+   "uscita": "R-FO",
+   "livello": "F",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "bracket-L-FO",
+   "famiglia": "bracket",
+   "variante": null,
+   "ingresso": "L-FO",
+   "uscita": "L-BI",
+   "livello": "M",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "bracket-L-FI",
+   "famiglia": "bracket",
+   "variante": null,
+   "ingresso": "L-FI",
+   "uscita": "L-BO",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "bracket-L-BO",
+   "famiglia": "bracket",
+   "variante": null,
+   "ingresso": "L-BO",
+   "uscita": "L-FI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "bracket-L-BI",
+   "famiglia": "bracket",
+   "variante": null,
+   "ingresso": "L-BI",
+   "uscita": "L-FO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "bracket-R-FO",
+   "famiglia": "bracket",
+   "variante": null,
+   "ingresso": "R-FO",
+   "uscita": "R-BI",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "bracket-R-FI",
+   "famiglia": "bracket",
+   "variante": null,
+   "ingresso": "R-FI",
+   "uscita": "R-BO",
+   "livello": "M",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "bracket-R-BO",
+   "famiglia": "bracket",
+   "variante": null,
+   "ingresso": "R-BO",
+   "uscita": "R-FI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "bracket-R-BI",
+   "famiglia": "bracket",
+   "variante": null,
+   "ingresso": "R-BI",
+   "uscita": "R-FO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "rocker-L-FO",
+   "famiglia": "rocker",
+   "variante": null,
+   "ingresso": "L-FO",
+   "uscita": "L-BO",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "rocker-L-FI",
+   "famiglia": "rocker",
+   "variante": null,
+   "ingresso": "L-FI",
+   "uscita": "L-BI",
+   "livello": "M",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "rocker-L-BO",
+   "famiglia": "rocker",
+   "variante": null,
+   "ingresso": "L-BO",
+   "uscita": "L-FO",
+   "livello": "M",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "rocker-L-BI",
+   "famiglia": "rocker",
+   "variante": null,
+   "ingresso": "L-BI",
+   "uscita": "L-FI",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "rocker-R-FO",
+   "famiglia": "rocker",
+   "variante": null,
+   "ingresso": "R-FO",
+   "uscita": "R-BO",
+   "livello": "M",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "rocker-R-FI",
+   "famiglia": "rocker",
+   "variante": null,
+   "ingresso": "R-FI",
+   "uscita": "R-BI",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "rocker-R-BO",
+   "famiglia": "rocker",
+   "variante": null,
+   "ingresso": "R-BO",
+   "uscita": "R-FO",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "rocker-R-BI",
+   "famiglia": "rocker",
+   "variante": null,
+   "ingresso": "R-BI",
+   "uscita": "R-FI",
+   "livello": "M",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "counter-L-FO",
+   "famiglia": "counter",
+   "variante": null,
+   "ingresso": "L-FO",
+   "uscita": "L-BO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "counter-L-FI",
+   "famiglia": "counter",
+   "variante": null,
+   "ingresso": "L-FI",
+   "uscita": "L-BI",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "counter-L-BO",
+   "famiglia": "counter",
+   "variante": null,
+   "ingresso": "L-BO",
+   "uscita": "L-FO",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "counter-L-BI",
+   "famiglia": "counter",
+   "variante": null,
+   "ingresso": "L-BI",
+   "uscita": "L-FI",
+   "livello": "M",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "counter-R-FO",
+   "famiglia": "counter",
+   "variante": null,
+   "ingresso": "R-FO",
+   "uscita": "R-BO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "counter-R-FI",
+   "famiglia": "counter",
+   "variante": null,
+   "ingresso": "R-FI",
+   "uscita": "R-BI",
+   "livello": "M",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "counter-R-BO",
+   "famiglia": "counter",
+   "variante": null,
+   "ingresso": "R-BO",
+   "uscita": "R-FO",
+   "livello": "M",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "counter-R-BI",
+   "famiglia": "counter",
+   "variante": null,
+   "ingresso": "R-BI",
+   "uscita": "R-FI",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "loop-L-FO",
+   "famiglia": "loop",
+   "variante": null,
+   "ingresso": "L-FO",
+   "uscita": "L-FO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "loop-L-FI",
+   "famiglia": "loop",
+   "variante": null,
+   "ingresso": "L-FI",
+   "uscita": "L-FI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "loop-L-BO",
+   "famiglia": "loop",
+   "variante": null,
+   "ingresso": "L-BO",
+   "uscita": "L-BO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "loop-L-BI",
+   "famiglia": "loop",
+   "variante": null,
+   "ingresso": "L-BI",
+   "uscita": "L-BI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "loop-R-FO",
+   "famiglia": "loop",
+   "variante": null,
+   "ingresso": "R-FO",
+   "uscita": "R-FO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "loop-R-FI",
+   "famiglia": "loop",
+   "variante": null,
+   "ingresso": "R-FI",
+   "uscita": "R-FI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "loop-R-BO",
+   "famiglia": "loop",
+   "variante": null,
+   "ingresso": "R-BO",
+   "uscita": "R-BO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "loop-R-BI",
+   "famiglia": "loop",
+   "variante": null,
+   "ingresso": "R-BI",
+   "uscita": "R-BI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "twizzle-1-L-FO",
+   "famiglia": "twizzle",
+   "variante": "1",
+   "ingresso": "L-FO",
+   "uscita": "L-FO",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": 1
+  },
+  {
+   "id": "twizzle-1-L-FI",
+   "famiglia": "twizzle",
+   "variante": "1",
+   "ingresso": "L-FI",
+   "uscita": "L-FI",
+   "livello": "M",
+   "senso": "CW",
+   "giri": 1
+  },
+  {
+   "id": "twizzle-1-L-BO",
+   "famiglia": "twizzle",
+   "variante": "1",
+   "ingresso": "L-BO",
+   "uscita": "L-BO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 1
+  },
+  {
+   "id": "twizzle-1-L-BI",
+   "famiglia": "twizzle",
+   "variante": "1",
+   "ingresso": "L-BI",
+   "uscita": "L-BI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 1
+  },
+  {
+   "id": "twizzle-1-R-FO",
+   "famiglia": "twizzle",
+   "variante": "1",
+   "ingresso": "R-FO",
+   "uscita": "R-FO",
+   "livello": "M",
+   "senso": "CW",
+   "giri": 1
+  },
+  {
+   "id": "twizzle-1-R-FI",
+   "famiglia": "twizzle",
+   "variante": "1",
+   "ingresso": "R-FI",
+   "uscita": "R-FI",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": 1
+  },
+  {
+   "id": "twizzle-1-R-BO",
+   "famiglia": "twizzle",
+   "variante": "1",
+   "ingresso": "R-BO",
+   "uscita": "R-BO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 1
+  },
+  {
+   "id": "twizzle-1-R-BI",
+   "famiglia": "twizzle",
+   "variante": "1",
+   "ingresso": "R-BI",
+   "uscita": "R-BI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 1
+  },
+  {
+   "id": "twizzle-2-L-FO",
+   "famiglia": "twizzle",
+   "variante": "2",
+   "ingresso": "L-FO",
+   "uscita": "L-FO",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": 2
+  },
+  {
+   "id": "twizzle-2-L-FI",
+   "famiglia": "twizzle",
+   "variante": "2",
+   "ingresso": "L-FI",
+   "uscita": "L-FI",
+   "livello": "M",
+   "senso": "CW",
+   "giri": 2
+  },
+  {
+   "id": "twizzle-2-L-BO",
+   "famiglia": "twizzle",
+   "variante": "2",
+   "ingresso": "L-BO",
+   "uscita": "L-BO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 2
+  },
+  {
+   "id": "twizzle-2-L-BI",
+   "famiglia": "twizzle",
+   "variante": "2",
+   "ingresso": "L-BI",
+   "uscita": "L-BI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 2
+  },
+  {
+   "id": "twizzle-2-R-FO",
+   "famiglia": "twizzle",
+   "variante": "2",
+   "ingresso": "R-FO",
+   "uscita": "R-FO",
+   "livello": "M",
+   "senso": "CW",
+   "giri": 2
+  },
+  {
+   "id": "twizzle-2-R-FI",
+   "famiglia": "twizzle",
+   "variante": "2",
+   "ingresso": "R-FI",
+   "uscita": "R-FI",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": 2
+  },
+  {
+   "id": "twizzle-2-R-BO",
+   "famiglia": "twizzle",
+   "variante": "2",
+   "ingresso": "R-BO",
+   "uscita": "R-BO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 2
+  },
+  {
+   "id": "twizzle-2-R-BI",
+   "famiglia": "twizzle",
+   "variante": "2",
+   "ingresso": "R-BI",
+   "uscita": "R-BI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 2
+  },
+  {
+   "id": "mohawk-open-L-FO",
+   "famiglia": "mohawk",
+   "variante": "open",
+   "ingresso": "L-FO",
+   "uscita": "R-BO",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-open-L-FI",
+   "famiglia": "mohawk",
+   "variante": "open",
+   "ingresso": "L-FI",
+   "uscita": "R-BI",
+   "livello": "F",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-open-L-BO",
+   "famiglia": "mohawk",
+   "variante": "open",
+   "ingresso": "L-BO",
+   "uscita": "R-FO",
+   "livello": "M",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-open-L-BI",
+   "famiglia": "mohawk",
+   "variante": "open",
+   "ingresso": "L-BI",
+   "uscita": "R-FI",
+   "livello": "F",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-open-R-FO",
+   "famiglia": "mohawk",
+   "variante": "open",
+   "ingresso": "R-FO",
+   "uscita": "L-BO",
+   "livello": "M",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-open-R-FI",
+   "famiglia": "mohawk",
+   "variante": "open",
+   "ingresso": "R-FI",
+   "uscita": "L-BI",
+   "livello": "F",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-open-R-BO",
+   "famiglia": "mohawk",
+   "variante": "open",
+   "ingresso": "R-BO",
+   "uscita": "L-FO",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-open-R-BI",
+   "famiglia": "mohawk",
+   "variante": "open",
+   "ingresso": "R-BI",
+   "uscita": "L-FI",
+   "livello": "F",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-closed-L-FO",
+   "famiglia": "mohawk",
+   "variante": "closed",
+   "ingresso": "L-FO",
+   "uscita": "R-BO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-closed-L-FI",
+   "famiglia": "mohawk",
+   "variante": "closed",
+   "ingresso": "L-FI",
+   "uscita": "R-BI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-closed-L-BO",
+   "famiglia": "mohawk",
+   "variante": "closed",
+   "ingresso": "L-BO",
+   "uscita": "R-FO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-closed-L-BI",
+   "famiglia": "mohawk",
+   "variante": "closed",
+   "ingresso": "L-BI",
+   "uscita": "R-FI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-closed-R-FO",
+   "famiglia": "mohawk",
+   "variante": "closed",
+   "ingresso": "R-FO",
+   "uscita": "L-BO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-closed-R-FI",
+   "famiglia": "mohawk",
+   "variante": "closed",
+   "ingresso": "R-FI",
+   "uscita": "L-BI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-closed-R-BO",
+   "famiglia": "mohawk",
+   "variante": "closed",
+   "ingresso": "R-BO",
+   "uscita": "L-FO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-closed-R-BI",
+   "famiglia": "mohawk",
+   "variante": "closed",
+   "ingresso": "R-BI",
+   "uscita": "L-FI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-swing-L-FO",
+   "famiglia": "mohawk",
+   "variante": "swing",
+   "ingresso": "L-FO",
+   "uscita": "R-BO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-swing-L-FI",
+   "famiglia": "mohawk",
+   "variante": "swing",
+   "ingresso": "L-FI",
+   "uscita": "R-BI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-swing-L-BO",
+   "famiglia": "mohawk",
+   "variante": "swing",
+   "ingresso": "L-BO",
+   "uscita": "R-FO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-swing-L-BI",
+   "famiglia": "mohawk",
+   "variante": "swing",
+   "ingresso": "L-BI",
+   "uscita": "R-FI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-swing-R-FO",
+   "famiglia": "mohawk",
+   "variante": "swing",
+   "ingresso": "R-FO",
+   "uscita": "L-BO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-swing-R-FI",
+   "famiglia": "mohawk",
+   "variante": "swing",
+   "ingresso": "R-FI",
+   "uscita": "L-BI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-swing-R-BO",
+   "famiglia": "mohawk",
+   "variante": "swing",
+   "ingresso": "R-BO",
+   "uscita": "L-FO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "mohawk-swing-R-BI",
+   "famiglia": "mohawk",
+   "variante": "swing",
+   "ingresso": "R-BI",
+   "uscita": "L-FI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "choctaw-open-L-FO",
+   "famiglia": "choctaw",
+   "variante": "open",
+   "ingresso": "L-FO",
+   "uscita": "R-BI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "choctaw-open-L-FI",
+   "famiglia": "choctaw",
+   "variante": "open",
+   "ingresso": "L-FI",
+   "uscita": "R-BO",
+   "livello": "M",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "choctaw-open-L-BO",
+   "famiglia": "choctaw",
+   "variante": "open",
+   "ingresso": "L-BO",
+   "uscita": "R-FI",
+   "livello": "M",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "choctaw-open-L-BI",
+   "famiglia": "choctaw",
+   "variante": "open",
+   "ingresso": "L-BI",
+   "uscita": "R-FO",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "choctaw-open-R-FO",
+   "famiglia": "choctaw",
+   "variante": "open",
+   "ingresso": "R-FO",
+   "uscita": "L-BI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "choctaw-open-R-FI",
+   "famiglia": "choctaw",
+   "variante": "open",
+   "ingresso": "R-FI",
+   "uscita": "L-BO",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "choctaw-open-R-BO",
+   "famiglia": "choctaw",
+   "variante": "open",
+   "ingresso": "R-BO",
+   "uscita": "L-FI",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "choctaw-open-R-BI",
+   "famiglia": "choctaw",
+   "variante": "open",
+   "ingresso": "R-BI",
+   "uscita": "L-FO",
+   "livello": "M",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "choctaw-closed-L-FO",
+   "famiglia": "choctaw",
+   "variante": "closed",
+   "ingresso": "L-FO",
+   "uscita": "R-BI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "choctaw-closed-L-FI",
+   "famiglia": "choctaw",
+   "variante": "closed",
+   "ingresso": "L-FI",
+   "uscita": "R-BO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "choctaw-closed-L-BO",
+   "famiglia": "choctaw",
+   "variante": "closed",
+   "ingresso": "L-BO",
+   "uscita": "R-FI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "choctaw-closed-L-BI",
+   "famiglia": "choctaw",
+   "variante": "closed",
+   "ingresso": "L-BI",
+   "uscita": "R-FO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "choctaw-closed-R-FO",
+   "famiglia": "choctaw",
+   "variante": "closed",
+   "ingresso": "R-FO",
+   "uscita": "L-BI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "choctaw-closed-R-FI",
+   "famiglia": "choctaw",
+   "variante": "closed",
+   "ingresso": "R-FI",
+   "uscita": "L-BO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "choctaw-closed-R-BO",
+   "famiglia": "choctaw",
+   "variante": "closed",
+   "ingresso": "R-BO",
+   "uscita": "L-FI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": null
+  },
+  {
+   "id": "choctaw-closed-R-BI",
+   "famiglia": "choctaw",
+   "variante": "closed",
+   "ingresso": "R-BI",
+   "uscita": "L-FO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": null
+  },
+  {
+   "id": "change-L-FO",
+   "famiglia": "change",
+   "variante": null,
+   "ingresso": "L-FO",
+   "uscita": "L-FI",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "change-L-FI",
+   "famiglia": "change",
+   "variante": null,
+   "ingresso": "L-FI",
+   "uscita": "L-FO",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "change-L-BO",
+   "famiglia": "change",
+   "variante": null,
+   "ingresso": "L-BO",
+   "uscita": "L-BI",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "change-L-BI",
+   "famiglia": "change",
+   "variante": null,
+   "ingresso": "L-BI",
+   "uscita": "L-BO",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "change-R-FO",
+   "famiglia": "change",
+   "variante": null,
+   "ingresso": "R-FO",
+   "uscita": "R-FI",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "change-R-FI",
+   "famiglia": "change",
+   "variante": null,
+   "ingresso": "R-FI",
+   "uscita": "R-FO",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "change-R-BO",
+   "famiglia": "change",
+   "variante": null,
+   "ingresso": "R-BO",
+   "uscita": "R-BI",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "change-R-BI",
+   "famiglia": "change",
+   "variante": null,
+   "ingresso": "R-BI",
+   "uscita": "R-BO",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "chasse-L-FO",
+   "famiglia": "chasse",
+   "variante": null,
+   "ingresso": "L-FO",
+   "uscita": "R-FI",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "chasse-L-BO",
+   "famiglia": "chasse",
+   "variante": null,
+   "ingresso": "L-BO",
+   "uscita": "R-BI",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "chasse-R-FO",
+   "famiglia": "chasse",
+   "variante": null,
+   "ingresso": "R-FO",
+   "uscita": "L-FI",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "chasse-R-BO",
+   "famiglia": "chasse",
+   "variante": null,
+   "ingresso": "R-BO",
+   "uscita": "L-BI",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "progressive-L-FO",
+   "famiglia": "progressive",
+   "variante": null,
+   "ingresso": "L-FO",
+   "uscita": "R-FI",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "progressive-L-FI",
+   "famiglia": "progressive",
+   "variante": null,
+   "ingresso": "L-FI",
+   "uscita": "R-FO",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "progressive-L-BO",
+   "famiglia": "progressive",
+   "variante": null,
+   "ingresso": "L-BO",
+   "uscita": "R-BI",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "progressive-L-BI",
+   "famiglia": "progressive",
+   "variante": null,
+   "ingresso": "L-BI",
+   "uscita": "R-BO",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "progressive-R-FO",
+   "famiglia": "progressive",
+   "variante": null,
+   "ingresso": "R-FO",
+   "uscita": "L-FI",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "progressive-R-FI",
+   "famiglia": "progressive",
+   "variante": null,
+   "ingresso": "R-FI",
+   "uscita": "L-FO",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "progressive-R-BO",
+   "famiglia": "progressive",
+   "variante": null,
+   "ingresso": "R-BO",
+   "uscita": "L-BI",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "progressive-R-BI",
+   "famiglia": "progressive",
+   "variante": null,
+   "ingresso": "R-BI",
+   "uscita": "L-BO",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "crossover-L-FO",
+   "famiglia": "crossover",
+   "variante": null,
+   "ingresso": "L-FO",
+   "uscita": "R-FI",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "crossover-L-BO",
+   "famiglia": "crossover",
+   "variante": null,
+   "ingresso": "L-BO",
+   "uscita": "R-BI",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "crossover-R-FO",
+   "famiglia": "crossover",
+   "variante": null,
+   "ingresso": "R-FO",
+   "uscita": "L-FI",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "crossover-R-BO",
+   "famiglia": "crossover",
+   "variante": null,
+   "ingresso": "R-BO",
+   "uscita": "L-BI",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "crossroll-L-FO",
+   "famiglia": "crossroll",
+   "variante": null,
+   "ingresso": "L-FO",
+   "uscita": "R-FO",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "crossroll-L-BO",
+   "famiglia": "crossroll",
+   "variante": null,
+   "ingresso": "L-BO",
+   "uscita": "R-BO",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "crossroll-R-FO",
+   "famiglia": "crossroll",
+   "variante": null,
+   "ingresso": "R-FO",
+   "uscita": "L-FO",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "crossroll-R-BO",
+   "famiglia": "crossroll",
+   "variante": null,
+   "ingresso": "R-BO",
+   "uscita": "L-BO",
+   "livello": "F",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "swingroll-L-FO",
+   "famiglia": "swingroll",
+   "variante": null,
+   "ingresso": "L-FO",
+   "uscita": "L-FO",
+   "livello": "M",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "swingroll-L-FI",
+   "famiglia": "swingroll",
+   "variante": null,
+   "ingresso": "L-FI",
+   "uscita": "L-FI",
+   "livello": "M",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "swingroll-L-BO",
+   "famiglia": "swingroll",
+   "variante": null,
+   "ingresso": "L-BO",
+   "uscita": "L-BO",
+   "livello": "M",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "swingroll-L-BI",
+   "famiglia": "swingroll",
+   "variante": null,
+   "ingresso": "L-BI",
+   "uscita": "L-BI",
+   "livello": "M",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "swingroll-R-FO",
+   "famiglia": "swingroll",
+   "variante": null,
+   "ingresso": "R-FO",
+   "uscita": "R-FO",
+   "livello": "M",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "swingroll-R-FI",
+   "famiglia": "swingroll",
+   "variante": null,
+   "ingresso": "R-FI",
+   "uscita": "R-FI",
+   "livello": "M",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "swingroll-R-BO",
+   "famiglia": "swingroll",
+   "variante": null,
+   "ingresso": "R-BO",
+   "uscita": "R-BO",
+   "livello": "M",
+   "senso": null,
+   "giri": null
+  },
+  {
+   "id": "swingroll-R-BI",
+   "famiglia": "swingroll",
+   "variante": null,
+   "ingresso": "R-BI",
+   "uscita": "R-BI",
+   "livello": "M",
+   "senso": null,
+   "giri": null
+  }
+ ]
+}

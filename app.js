@@ -1,0 +1,323 @@
+// Interfaccia. Tutte le regole di pattinaggio stanno in motore/.
+import * as M from './motore/index.js';
+
+const $ = s => document.querySelector(s);
+const vista = $('#vista'), foglio = $('#foglio');
+const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+
+// ---- Memoria locale ----------------------------------------------------------
+
+const CHIAVE = 'pista-sequenze-v1';
+const MAX_STORICO = 10;
+const memoria = {
+  opzioni: structuredClone(M.OPZIONI_BASE),
+  impostazioni: { lingua: 'it', formato: 'compatto' },
+  storico: [], salvate: [], corrente: null, // corrente: id della sequenza aperta
+};
+try {
+  const letta = JSON.parse(localStorage.getItem(CHIAVE));
+  if (letta) {
+    const valida = v => M.verifica(v).length === 0;
+    Object.assign(memoria.opzioni, letta.opzioni);
+    Object.assign(memoria.impostazioni, letta.impostazioni);
+    memoria.storico = letta.storico.filter(valida);
+    memoria.salvate = letta.salvate.filter(valida);
+    memoria.corrente = letta.corrente;
+  }
+} catch { /* memoria assente o illeggibile: si parte da zero */ }
+
+let memoriaAttiva = true;
+function conserva() {
+  try { localStorage.setItem(CHIAVE, JSON.stringify(memoria)); memoriaAttiva = true; }
+  catch { memoriaAttiva = false; }
+}
+const nuovoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const trova = id => memoria.storico.find(v => v.id === id) ?? memoria.salvate.find(v => v.id === id);
+
+// ---- Testi ---------------------------------------------------------------------
+
+const TAG = { fili: 'Fili', direzione: 'Avanti / indietro', fluidita: 'Fluidità', varieta: 'Varietà' };
+const FOCUS = { L: 'Sinistro', R: 'Destro' };
+const RIPETI = { nessuna: 'Nessuna', ciclo: 'Ciclo', opposto: 'Piede opposto' };
+const ERRORI = {
+  partenza_esclusa: 'L’elemento di partenza è escluso nelle opzioni avanzate. Riammettilo o scegline un altro.',
+  partenza_livello: 'L’elemento di partenza non esiste nella difficoltà scelta. Cambia difficoltà o partenza.',
+  nessun_elemento: 'Con queste esclusioni e questa difficoltà non resta nessun elemento. Togli qualche esclusione.',
+  impossibile: 'Nessuna sequenza rispetta tutte queste scelte. Togli un’esclusione, cambia la ripetibilità o attiva i collegamenti.',
+};
+const lingua = () => memoria.impostazioni.lingua;
+const nome = e => M.nome(e, lingua());
+const nomeFamiglia = id => M.FAMIGLIA[id][lingua()];
+const stato = s => `<span class="${s[0]}">${M.stato(s, memoria.impostazioni.formato, lingua())}</span>`;
+const stati = e => `<span class="stati ${memoria.impostazioni.formato}">${stato(e.ingresso)} → ${stato(e.uscita)}</span>`;
+const quanti = n => `${n} element${n === 1 ? 'o' : 'i'}`;
+const titoloDi = v => v.nome || (v.stile === 'step' ? 'Step sequence libera' : v.tag.map(t => TAG[t]).join(' + ') || 'Allenamento libero');
+
+function quando(ms) {
+  const d = new Date(ms), oggi = new Date(), ieri = new Date();
+  ieri.setDate(ieri.getDate() - 1);
+  const giorno = d.toDateString() === oggi.toDateString() ? 'Oggi' : d.toDateString() === ieri.toDateString() ? 'Ieri'
+    : d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+  return `${giorno}, ${d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`;
+}
+
+// ---- Componenti ------------------------------------------------------------------
+
+// Ogni controllo dichiara data-a="azione" e data-v="valore": vedi AZIONI.
+const premi = (azione, valore, testo, attivo) =>
+  `<button data-a="${azione}" data-v="${valore}" aria-pressed="${!!attivo}">${testo}</button>`;
+const gruppo = (titolo, bottoni) => `<fieldset><legend>${titolo}</legend><div class="scelte">${bottoni.join('')}</div></fieldset>`;
+const riga = (azione, valore, testo, sotto = '', segno = '', attivo) =>
+  `<button class="riga" data-a="${azione}" data-v="${valore}"${attivo === undefined ? '' : ` aria-pressed="${attivo}"`}><span>${testo}${sotto && `<small>${sotto}</small>`}</span><i aria-hidden="true">${segno}</i></button>`;
+const testo = (azione, etichetta, valore = '') => `<button class="testo" data-a="${azione}" data-v="${valore}">${etichetta}</button>`;
+
+let contenutoFoglio = null;
+function apriFoglio(contenuto) {
+  contenutoFoglio = contenuto;
+  foglio.innerHTML = `<div class="foglio">${contenuto()}</div>`;
+  if (!foglio.open) foglio.showModal();
+  foglio.scrollTop = 0;
+}
+function ridisegnaFoglio() {
+  const y = foglio.scrollTop;
+  foglio.innerHTML = `<div class="foglio">${contenutoFoglio()}</div>`;
+  foglio.scrollTop = y;
+}
+const chiudi = () => foglio.open && foglio.close();
+foglio.addEventListener('click', e => { if (e.target === foglio) chiudi(); });
+
+// ---- Viste -------------------------------------------------------------------------
+
+let errore = null, modifica = false;
+
+const VISTE = {
+  genera() {
+    const o = memoria.opzioni, avanzate = [];
+    if (o.stile === 'step') avanzate.push('step sequence');
+    if (o.escluse.length) avanzate.push(`${o.escluse.length} esclus${o.escluse.length === 1 ? 'a' : 'e'}`);
+    if (o.collegamenti) avanzate.push('collegamenti attivi');
+    return ['Generatore', 'Crea una sequenza per l’allenamento', `
+      <h2>LUNGHEZZA</h2>
+      <div class="riga lunghezza"><output aria-live="polite">${o.lunghezza}</output>
+        <button data-a="lunghezza" data-v="-1" aria-label="Un elemento in meno" ${o.lunghezza <= M.LUNGHEZZA_MIN ? 'disabled' : ''}>−</button>
+        <button data-a="lunghezza" data-v="1" aria-label="Un elemento in più" ${o.lunghezza >= M.LUNGHEZZA_MAX ? 'disabled' : ''}>+</button></div>
+      <h2>ELEMENTO DI PARTENZA</h2>
+      ${riga('scegliPartenza', '', o.partenza ? nomeFamiglia(o.partenza) : 'Qualsiasi elemento', '', '⌄')}
+      ${gruppo('FOCUS PIEDE', [['', 'Nessuno'], ['L', 'Sinistro'], ['R', 'Destro']].map(([v, t]) => premi('focus', v, t, (o.focus ?? '') === v)))}
+      ${gruppo('OBIETTIVO', Object.entries(TAG).map(([v, t]) => premi('tag', v, t, o.tag.includes(v))))}
+      ${gruppo('DIFFICOLTÀ', [premi('livello', '', 'Tutte', !o.livelli.length), ...['F', 'M', 'D'].map(l => premi('livello', l, l, o.livelli.includes(l)))])}
+      ${gruppo('RIPETIBILITÀ', Object.entries(RIPETI).map(([v, t]) => premi('ripeti', v, t, o.ripetibilita === v)))}
+      ${o.ripetibilita === 'ciclo' ? '<p class="nota">Finisce nello stesso stato da cui parte.</p>' : ''}
+      ${o.ripetibilita === 'opposto' ? '<p class="nota">La seconda passata è speculare, sull’altro piede.</p>' : ''}
+      <div class="avanzate">${riga('avanzate', '', 'Opzioni avanzate', avanzate.join(' · ') || 'Esclusioni · varianti · collegamenti', '+')}</div>
+      ${errore ? `<p class="errore" role="alert">${ERRORI[errore]}</p>` : ''}
+      <button class="principale" data-a="genera">GENERA SEQUENZA</button>`];
+  },
+
+  risultato() {
+    const v = trova(memoria.corrente);
+    if (!v) return ['Sequenza', 'Nessuna sequenza aperta', '<button class="principale" data-a="vai" data-v="genera">VAI AL GENERATORE</button>'];
+    const lista = (passi, azione) => {
+      let n = 0;
+      return `<ol class="${modifica && azione ? 'modifica' : ''}">` + passi.map((p, i) => {
+        const e = M.ELEMENTO[p.id];
+        return `<li><button class="passo ${p.collegamento ? 'collegamento' : ''}" data-a="${azione ? 'passo' : 'dettaglio'}" data-v="${azione ? i : p.id}">
+          <span>${p.collegamento ? '+' : String(++n).padStart(2, '0')}</span><strong>${nome(e)}</strong>${stati(e)}</button></li>`;
+      }).join('') + '</ol>';
+    };
+    const sotto = [quanti(M.lunghezza(v)), v.focus && 'focus: ' + FOCUS[v.focus].toLowerCase(), v.ripetibilita !== 'nessuna' && RIPETI[v.ripetibilita].toLowerCase()];
+    return [v.nome || 'Sequenza pronta', sotto.filter(Boolean).join(' · '), `
+      <p class="scheda">${modifica ? 'TOCCA L’ELEMENTO DA SOSTITUIRE' : v.ripetibilita === 'opposto' ? 'PRIMA PASSATA' : 'SCHEDA'}</p>
+      ${lista(v.passi, true)}
+      ${v.passi.some(p => p.collegamento) ? '<p class="nota">+ passo di collegamento, non conta nella lunghezza</p>' : ''}
+      ${v.ripetibilita === 'ciclo' ? '<p class="nota">↻ Riparti dal numero 01.</p>' : ''}
+      ${v.ripetibilita === 'opposto' && !modifica ? `<p class="scheda">SECONDA PASSATA · SPECULARE</p>${lista(M.secondaPassata(v), false)}` : ''}
+      <div class="azioni">${modifica ? testo('modifica', 'FINE') : testo('modifica', 'MODIFICA') + testo('genera', 'NUOVA') + testo('salva', memoria.salvate.includes(v) ? 'RINOMINA' : 'SALVA', v.id)}</div>`];
+  },
+
+  storico() {
+    const carta = v => `<div class="carta"><button class="apri" data-a="apri" data-v="${v.id}"><strong>${esc(titoloDi(v))}</strong>
+      <small>${quanti(M.lunghezza(v))} · ${v.focus ? FOCUS[v.focus] : 'Nessun focus'}</small><small>${quando(v.creata)}</small></button>
+      <button class="menu" data-a="menu" data-v="${v.id}" aria-label="Azioni per ${esc(titoloDi(v))}">⋯</button></div>`;
+    return ['Storico', `Ultime ${MAX_STORICO} sequenze generate`, `
+      ${memoriaAttiva ? '' : '<p class="errore">Il telefono non permette di salvare: alla chiusura le sequenze andranno perse.</p>'}
+      ${memoria.storico.map(carta).join('') || '<h2>GENERATE</h2><p class="vuoto">Nessuna sequenza generata.</p>'}
+      <h2>SALVATE</h2>
+      ${memoria.salvate.map(carta).join('') || '<p class="vuoto">Nessuna sequenza salvata.<br>Salva una sequenza per ritrovarla qui.</p>'}`];
+  },
+
+  impostazioni() {
+    const i = memoria.impostazioni;
+    return ['Impostazioni', 'Preferenze locali', `
+      ${gruppo('NOMI DEGLI ELEMENTI', [premi('lingua', 'it', 'Italiano', i.lingua === 'it'), premi('lingua', 'isu', 'Ufficiale ISU', i.lingua === 'isu')])}
+      <p class="nota">Esempio: ${nomeFamiglia('bracket')}, ${nomeFamiglia('rocker')}, ${nomeFamiglia('loop')}</p>
+      ${gruppo('FORMATO STATI', [premi('formato', 'compatto', 'Compatto', i.formato === 'compatto'), premi('formato', 'esteso', 'Esteso', i.formato === 'esteso')])}
+      <p class="nota">Esempio: <b>${stato('L-FO')}</b></p>
+      <h2>STORICO</h2><p class="vuoto">Ultime ${MAX_STORICO} sequenze, salvate da sole su questo telefono. Quelle che salvi con un nome restano finché non le elimini.</p>
+      <h2>COLORI DEI PIEDI</h2><p class="colori"><span class="L">Sinistro (L)</span><span class="R">Destro (R)</span></p>
+      <h2>SIGLE</h2><p class="nota">L sinistro · R destro<br>F avanti · B indietro<br>O esterno · I interno</p>`];
+  },
+};
+
+const vistaAttuale = () => VISTE[location.hash.slice(1)] ? location.hash.slice(1) : 'genera';
+function disegna() {
+  const quale = vistaAttuale(), [titolo, sotto, corpo] = VISTE[quale]();
+  $('#titolo').textContent = titolo;
+  $('#sottotitolo').textContent = sotto;
+  // Dopo il ridisegno il fuoco torna sullo stesso controllo.
+  const f = document.activeElement?.dataset?.a ? { ...document.activeElement.dataset } : null;
+  vista.innerHTML = corpo;
+  if (f && !foglio.open) vista.querySelector(`[data-a="${f.a}"][data-v="${f.v ?? ''}"]`)?.focus({ preventScroll: true });
+  for (const a of document.querySelectorAll('nav a'))
+    a.toggleAttribute('aria-current', a.hash === '#' + (quale === 'risultato' ? 'genera' : quale));
+}
+function vai(dove) {
+  if (vistaAttuale() === dove) { disegna(); scrollTo(0, 0); } else location.hash = dove;
+}
+addEventListener('hashchange', () => {
+  chiudi(); modifica = false; errore = null;
+  disegna(); scrollTo(0, 0); $('#titolo').focus({ preventScroll: true });
+});
+
+// ---- Fogli ----------------------------------------------------------------------------
+
+const foglioPartenza = () => `<h2 id="foglio-titolo">Elemento di partenza</h2><div class="elenco">
+  ${riga('partenza', '', 'Qualsiasi elemento', '', '', !memoria.opzioni.partenza)}
+  ${M.FAMIGLIE.map(f => riga('partenza', f.id, f[lingua()], '', '', memoria.opzioni.partenza === f.id)).join('')}</div>`;
+
+const foglioAvanzate = () => {
+  const o = memoria.opzioni;
+  const varianti = f => gruppo(`${nomeFamiglia(f).toUpperCase()}: VARIANTI`, M.FAMIGLIA[f].varianti.map(v => premi('variante', `${f}:${v.id}`, v[lingua()], o.varianti[f].includes(v.id))));
+  return `<h2 id="foglio-titolo">Opzioni avanzate</h2>
+    ${gruppo('STILE', [premi('stile', 'libera', 'Libero', o.stile === 'libera'), premi('stile', 'step', 'Step sequence', o.stile === 'step')])}
+    ${o.stile === 'step' ? '<p class="nota">Più turni difficili, piedi e sensi di rotazione equilibrati. Per allenamento: non è una step sequence conforme ISU.</p>' : ''}
+    ${gruppo('PASSI DI COLLEGAMENTO', [premi('collegamenti', '', 'No', !o.collegamenti), premi('collegamenti', '1', 'Fino a 2 tra gli elementi', o.collegamenti)])}
+    ${varianti('mohawk')}${varianti('choctaw')}
+    <fieldset><legend>ELEMENTI AMMESSI (TOCCA PER ESCLUDERE)</legend><div class="scelte">
+    ${M.FAMIGLIE.map(f => premi('escludi', f.id, f[lingua()], !o.escluse.includes(f.id))).join('')}</div></fieldset>
+    <div class="azioni"><span></span>${testo('chiudi', 'FATTO')}</div>`;
+};
+
+const foglioDettaglio = (id, posizione) => () => {
+  const e = M.ELEMENTO[id];
+  return `<div class="testata"><h2 id="foglio-titolo">${nome(e)}</h2><span class="livello" aria-label="Livello ${e.livello}">${e.livello}</span></div>
+    ${stati(e)}<h3>In parole semplici</h3>${M.spiega(e).map(t => `<div>${t}</div>`).join('')}
+    <p class="riferimento"><small>Riferimento</small>Definizione ISU · voce ${M.FAMIGLIA[e.famiglia].isu}</p>
+    <div class="azioni">${posizione === undefined ? '<span></span>' : testo('sostituisci', 'SOSTITUISCI', posizione)}${testo('chiudi', 'CHIUDI')}</div>`;
+};
+
+const conseguenza = a => [a.rimossi > 0 ? `toglie ${a.rimossi === 1 ? 'l’elemento successivo' : `i ${a.rimossi} elementi successivi`}` : a.tronca && 'toglie il passo successivo',
+  a.perdeRipetibilita && 'la sequenza non è più ripetibile'].filter(Boolean).join(', ');
+
+const foglioSostituisci = i => () => {
+  const v = trova(memoria.corrente), alt = M.alternative(v, i), attuale = M.ELEMENTO[v.passi[i].id];
+  const voce = a => { const e = M.ELEMENTO[a.id]; return riga('scegli', `${i}:${a.id}`, `${nome(e)}<br>${stati(e)}`, conseguenza(a)); };
+  const pulite = alt.filter(a => !conseguenza(a)), altre = alt.filter(conseguenza);
+  return `<h2 id="foglio-titolo">Sostituisci ${nome(attuale)}</h2>${stati(attuale)}
+    <h3>COMPATIBILI</h3><div class="elenco">${pulite.map(voce).join('') || '<p class="vuoto">Nessuna alternativa lascia intatto il resto.</p>'}</div>
+    ${altre.length ? `<h3>CAMBIANO IL RESTO (CHIEDE CONFERMA)</h3><div class="elenco">${altre.map(voce).join('')}</div>` : ''}
+    <div class="azioni"><span></span>${testo('chiudi', 'ANNULLA')}</div>`;
+};
+
+const foglioConferma = (i, a) => () => `<h2 id="foglio-titolo">Confermi la sostituzione?</h2>
+  <p>${nome(M.ELEMENTO[a.id])}: ${conseguenza(a)}.</p>
+  <div class="azioni">${testo('sostituisci', 'INDIETRO', i)}${testo('conferma', 'CONFERMA', `${i}:${a.id}`)}</div>`;
+
+const foglioNome = (v, titolo) => () => `<h2 id="foglio-titolo">${titolo}</h2>
+  <form data-v="${v.id}"><label for="nome">Nome</label><input type="text" id="nome" maxlength="60" autocomplete="off" value="${esc(titoloDi(v))}">
+  <div class="azioni"><button type="button" class="testo" data-a="chiudi">ANNULLA</button><button class="testo">SALVA</button></div></form>`;
+
+const foglioMenu = v => () => `<h2 id="foglio-titolo">${esc(titoloDi(v))}</h2><div class="elenco">
+  ${riga('apri', v.id, 'Apri')}${riga('rinomina', v.id, 'Rinomina')}
+  ${memoria.salvate.includes(v) ? '' : riga('salva', v.id, 'Salva con un nome')}${riga('chiediElimina', v.id, 'Elimina')}</div>
+  <div class="azioni"><span></span>${testo('chiudi', 'CHIUDI')}</div>`;
+
+const foglioElimina = v => () => `<h2 id="foglio-titolo">Eliminare “${esc(titoloDi(v))}”?</h2>
+  <div class="azioni">${testo('chiudi', 'ANNULLA')}${testo('elimina', 'ELIMINA', v.id)}</div>`;
+
+// ---- Azioni ------------------------------------------------------------------------------
+
+const alterna = (lista, v) => lista.includes(v) ? lista.filter(x => x !== v) : [...lista, v];
+const opzione = cambia => v => { cambia(memoria.opzioni, v); errore = null; conserva(); disegna(); if (foglio.open) ridisegnaFoglio(); };
+const preferenza = campo => v => { memoria.impostazioni[campo] = v; conserva(); disegna(); };
+
+function sostituisci(i, a) {
+  Object.assign(trova(memoria.corrente), a.sequenza);
+  conserva(); chiudi(); disegna();
+}
+const scelta = v => { const [i, id] = v.split(':'); return [+i, M.alternative(trova(memoria.corrente), +i).find(a => a.id === id)]; };
+
+const AZIONI = {
+  vai, chiudi,
+  lunghezza: opzione((o, v) => { o.lunghezza = Math.min(M.LUNGHEZZA_MAX, Math.max(M.LUNGHEZZA_MIN, o.lunghezza + +v)); }),
+  focus: opzione((o, v) => { o.focus = v || null; }),
+  tag: opzione((o, v) => { o.tag = alterna(o.tag, v); }),
+  livello: opzione((o, v) => { o.livelli = v ? alterna(o.livelli, v) : []; if (o.livelli.length === 3) o.livelli = []; }),
+  ripeti: opzione((o, v) => { o.ripetibilita = v; }),
+  stile: opzione((o, v) => { o.stile = v; }),
+  collegamenti: opzione((o, v) => { o.collegamenti = !!v; }),
+  escludi: opzione((o, v) => { o.escluse = alterna(o.escluse, v); }),
+  variante: opzione((o, v) => { const [f, id] = v.split(':'); o.varianti = { ...o.varianti, [f]: alterna(o.varianti[f], id) }; }),
+  scegliPartenza: () => apriFoglio(foglioPartenza),
+  partenza: v => { chiudi(); opzione((o, x) => { o.partenza = x || null; })(v); },
+  avanzate: () => apriFoglio(foglioAvanzate),
+  lingua: preferenza('lingua'),
+  formato: preferenza('formato'),
+
+  genera() {
+    const o = memoria.opzioni, r = M.genera(o);
+    if (!r.ok) {
+      vai('genera');
+      // Dopo l'eventuale cambio di vista, che azzera l'errore.
+      setTimeout(() => { errore = r.errore; disegna(); $('.errore').scrollIntoView({ block: 'center' }); });
+      return;
+    }
+    const v = { id: nuovoId(), creata: Date.now(), nome: '', tag: o.tag, focus: o.focus, stile: o.stile, ...r.sequenza };
+    memoria.storico = [v, ...memoria.storico].slice(0, MAX_STORICO);
+    memoria.corrente = v.id;
+    modifica = false;
+    conserva(); vai('risultato');
+  },
+
+  passo: i => modifica ? apriFoglio(foglioSostituisci(+i)) : apriFoglio(foglioDettaglio(trova(memoria.corrente).passi[i].id, +i)),
+  dettaglio: id => apriFoglio(foglioDettaglio(id)),
+  modifica() { modifica = !modifica; disegna(); },
+  sostituisci: i => apriFoglio(foglioSostituisci(+i)),
+  scegli(v) { const [i, a] = scelta(v); conseguenza(a) ? apriFoglio(foglioConferma(i, a)) : sostituisci(i, a); },
+  conferma: v => sostituisci(...scelta(v)),
+
+  apri(id) { memoria.corrente = id; modifica = false; conserva(); chiudi(); vai('risultato'); },
+  menu: id => apriFoglio(foglioMenu(trova(id))),
+  salva: id => apriFoglio(foglioNome(trova(id), memoria.salvate.includes(trova(id)) ? 'Rinomina' : 'Salva sequenza')),
+  rinomina: id => { daRinominare = id; apriFoglio(foglioNome(trova(id), 'Rinomina')); },
+  chiediElimina: id => apriFoglio(foglioElimina(trova(id))),
+  elimina(id) {
+    memoria.storico = memoria.storico.filter(v => v.id !== id);
+    memoria.salvate = memoria.salvate.filter(v => v.id !== id);
+    conserva(); chiudi(); disegna();
+  },
+};
+
+let daRinominare = null; // impostato da "Rinomina": cambia il nome senza salvare una copia
+foglio.addEventListener('close', () => { daRinominare = null; });
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (b) AZIONI[b.dataset.a](b.dataset.v ?? '');
+});
+foglio.addEventListener('submit', e => {
+  e.preventDefault();
+  const v = trova(e.target.dataset.v), n = $('#nome').value.trim();
+  if (!n) return $('#nome').focus();
+  if (daRinominare || memoria.salvate.includes(v)) v.nome = n;
+  else {
+    const copia = { ...structuredClone(v), id: nuovoId(), nome: n };
+    memoria.salvate.unshift(copia);
+    if (memoria.corrente === v.id) memoria.corrente = copia.id;
+    navigator.storage?.persist?.().catch(() => {}); // chiede al telefono di non cancellare i dati
+  }
+  conserva(); chiudi(); disegna();
+});
+
+disegna();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pista / Sequenze</title>
+<meta name="description" content="Generatore di sequenze di allenamento per il pattinaggio su ghiaccio.">
+<meta name="theme-color" content="#F7F6F1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone/icona-192.png">
+<link rel="apple-touch-icon" href="icone/icona-180.png">
+<meta name="apple-mobile-web-app-title" content="Sequenze">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<header>
+  <p>PISTA / SEQUENZE</p>
+  <h1 id="titolo" tabindex="-1"></h1>
+  <p id="sottotitolo"></p>
+</header>
+<main id="vista"></main>
+<nav aria-label="Sezioni">
+  <a href="#genera"><b aria-hidden="true">+</b>GENERA</a>
+  <a href="#storico"><b aria-hidden="true">↻</b>STORICO</a>
+  <a href="#impostazioni"><b aria-hidden="true">⚙&#xFE0E;</b>IMPOSTAZ.</a>
+</nav>
+<dialog id="foglio" aria-labelledby="foglio-titolo"></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
