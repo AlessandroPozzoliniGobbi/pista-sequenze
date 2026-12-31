@@ -78,7 +78,7 @@ legend { margin-top: 0; }
 button:disabled { opacity: .35; }
 .avanzate { margin-top: 16px; }
 .avanzate .riga { background: none; border: 1px solid var(--bordo); }
-.lancio { position: sticky; z-index: 1; bottom: 0; margin: 6px -20px -20px; padding: 14px 20px calc(16px + var(--sotto)); background: linear-gradient(transparent, var(--ghiaccio) 26%); }
+.lancio { position: sticky; z-index: 1; bottom: 0; margin: 6px -20px -20px; padding: 14px 20px calc(16px + var(--sotto)); background: linear-gradient(transparent, var(--ghiaccio) 14px); }
 .principale { width: 100%; min-height: 60px; border: 0; border-radius: 30px; background: var(--notte); color: var(--su-notte); font-size: 17px; font-weight: 800; }
 :is(.principale, .testo, .riga, .scelte button, .segmenti button):active { filter: brightness(.9); }
 .nota { color: var(--grigio); font-size: 14px; margin: 10px 0 0; }
@@ -281,3 +281,33 @@ dialog::backdrop { background: rgb(6 18 34 / .62); }
   .segmenti button, .scelte button { font-size: 13px; }
   .testo { font-size: 14px; }
 }
+
+/* ---- Anteprima grafica ---- */
+/* le copie della linea ereditano da qui: le regole di .disegno path non entrano in <use> */
+.disegno use { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.solco-luce { stroke: #FFF; } .solco-ombra { stroke: #0C2340; opacity: .26; }
+[data-tema=notte] .solco-luce { stroke: #9CC4F0; opacity: .28; } [data-tema=notte] .solco-ombra { stroke: #000; opacity: .7; }
+.guidato :is(.solco-luce, .solco-ombra) { opacity: .1; }
+.disegno .suola { fill: var(--piede); stroke: var(--bianco); stroke-width: 2.2; } .disegno .ferro { stroke: var(--testo); stroke-width: 2.4; } .disegno .lacci { stroke: var(--bianco); stroke-width: 1.5; }
+.brina circle { fill: #8DB9E2; } [data-tema=notte] .brina circle { fill: #E8F4FF; }
+.simbolo { flex: none; width: 31px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.passo .simbolo { margin-right: 3px; opacity: .8; } .riga .simbolo { margin-right: 12px; vertical-align: -5px; }
+h2 .simbolo { width: 38px; height: 27px; margin-right: 10px; vertical-align: -4px; }
+[data-g~="3"]:not([data-grafica=semplice]) #traccia { height: 158px; margin: -8px 0 0; background: linear-gradient(var(--testata), color-mix(in srgb, var(--riflesso) 55%, var(--testata))); }
+[data-g~="3"]:not([data-grafica=semplice]) #traccia path { stroke-width: 4; stroke-dasharray: 100; animation: nasce .5s calc(var(--n) * .16s + .2s) both linear; }
+[data-g~="3"]:not([data-grafica=semplice]) #traccia .dietro { opacity: .6; }
+@keyframes nasce { from { stroke-dashoffset: 100; visibility: hidden; } }
+[data-g~="5"] { --grigio: #64768A; }
+[data-g~="5"][data-tema=notte] { --grigio: #94AAC0; }
+[data-g~="5"] main { padding-top: 10px; }
+[data-g~="5"] main :is(h2, legend) { font-size: 20px; font-weight: 800; letter-spacing: -.4px; margin-bottom: 10px; }
+[data-g~="5"] main > h2 { margin-top: 32px; } [data-g~="5"] main fieldset { margin-top: 32px; } [data-g~="5"] main > :first-child { margin-top: 14px; }
+[data-g~="5"] main > .scheda { font-size: 26px; font-weight: 800; letter-spacing: -.7px; margin-top: 38px; }
+[data-g~="5"] h1 { font-size: 29px; } [data-g~="5"] [data-vista=genera] h1 { font-size: 42px; letter-spacing: -1.4px; }
+[data-g~="5"] .preset strong { font-size: 20px; } [data-g~="5"] .preset button { min-height: 100px; }
+[data-g~="5"] .passo { min-height: 66px; --y: 33px; } [data-g~="5"] .passo strong { font-size: 19px; }
+[data-g~="5"] .filtri :is(h2, legend) { font-size: 15px; } [data-g~="5"] .filtri fieldset { margin-top: 14px; }
+[data-g~="5"] .foglio h2 { font-size: 30px; } [data-g~="5"] .carta strong { font-size: 19px; }
+[data-grafica=semplice] body, [data-grafica=semplice] #pista { background: var(--ghiaccio); }
+[data-grafica=semplice] :is(.fissi, .comandi .testo, #guida, #avviso) { box-shadow: 0 0 0 1px var(--bordo); }
+[data-grafica=semplice] *, [data-grafica=semplice] ::backdrop { animation: none !important; transition: none !important; }

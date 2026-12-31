@@ -1,7 +1,8 @@
 // Interfaccia. Tutte le regole di pattinaggio stanno in motore/.
 import * as M from './motore/index.js';
 import { completa, disegnaTutto, disegnaPasso, inquadra, primoPiano, rimostra } from './animazione.js';
-import { immagine } from './immagine.js';
+import { immagine, locandina } from './immagine.js';
+import { G, copertina, simbolo } from './grafica.js';
 import { parla as pronuncia, preparaVoce, zitta } from './voce.js';
 
 const $ = s => document.querySelector(s);
@@ -14,7 +15,7 @@ const CHIAVE = 'pista-sequenze-v1';
 const MAX_STORICO = 10;
 const memoria = {
   opzioni: structuredClone(M.OPZIONI_BASE),
-  impostazioni: { lingua: 'it', formato: 'compatto', sequenza: 'passi', tema: 'chiaro', voce: true, debole: null }, // sequenza: 'passi' | 'disegno'; tema: 'chiaro' | 'notte'
+  impostazioni: { lingua: 'it', formato: 'compatto', sequenza: 'passi', tema: 'chiaro', grafica: 'completa', voce: true, debole: null }, // sequenza: 'passi' | 'disegno'; tema: 'chiaro' | 'notte'
   storico: [], salvate: [], corrente: null, // corrente: id della sequenza aperta
   preset: null, // ultimo preset usato: "Nuova" ne genera un'altra uguale
 };
@@ -32,6 +33,8 @@ try {
     memoria.corrente = letta.corrente;
   }
 } catch { /* memoria assente o illeggibile: si parte da zero */ }
+
+document.documentElement.dataset.grafica = memoria.impostazioni.grafica;
 
 let memoriaAttiva = true;
 function conserva() {
@@ -148,7 +151,8 @@ function tela(passi, azione, conNomi = true) {
       let a = lungo.findIndex(x => x >= fino - 1e-6); if (a < 0) a = punti.length - 1;
       while (a > da) {
         const fino = Math.min(a, giri.find(g => g > da) ?? a);
-        strati.push(`<path class="${piede}" stroke-width="${(spesso * u).toFixed(2)}" d="M${punti.slice(da, fino + 1).map(P).join('L')}"/>`);
+        const verso = (direzione === 'B') !== (giri.filter(g => g <= da).length % 2 === 1) ? 'B' : 'F';
+        strati.push(`<path class="${piede}" data-v="${verso}" stroke-width="${(spesso * u).toFixed(2)}" d="M${punti.slice(da, fino + 1).map(P).join('L')}"/>`);
         da = fino;
       }
     };
@@ -170,7 +174,7 @@ function tela(passi, azione, conNomi = true) {
   const ritaglio = `<mask id="${id}" maskUnits="userSpaceOnUse" ${riquadro}><rect ${riquadro} fill="#fff"/><g class="ritaglio" style="stroke-width:${8 * u};stroke-dasharray:${5 * u} ${9 * u}">${indietro.join('')}</g></mask>`;
   let n = 0;
   return `<svg class="disegno" data-passi="${passi.map(p => p.id)}" viewBox="0 0 ${largo.toFixed(1)} ${alto.toFixed(1)}" style="width:${(largo / u).toFixed()}px" role="img" aria-label="Traccia della sequenza, partenza in basso">
-    ${ritaglio}<g class="linea" mask="url(#${id})">${linee}</g>
+    ${ritaglio}${G(1) ? `<use class="solco-luce" href="#linea${telaio}" transform="translate(${1.3 * u} ${1.7 * u})"/><use class="solco-ombra" href="#linea${telaio}" transform="translate(${-.9 * u} ${-1.1 * u})"/>` : ''}<g class="linea" id="linea${telaio}" mask="url(#${id})">${linee}</g>
     <circle class="partenza ${M.ELEMENTO[passi[0].id].ingresso[0]}" r="5" ${colloca(t.tratti[0].punti[0])}/>
     ${t.fili.map(f => `<path class="freccia ${f.stato[0]}" d="M-6-5L6 0L-6 5Z" ${colloca(f.punto, ` rotate(${(-f.angolo * 180 / Math.PI).toFixed(1)})`)}/><text class="${f.stato[0]}" ${colloca(accanto(f, 28))} dy=".35em">${f.stato}</text>`).join('')}
     ${t.elementi.map((e, i) => {
@@ -264,7 +268,7 @@ const VISTE = {
         const e = M.ELEMENTO[p.id];
         const colore = s => s[0] === 'L' ? 'var(--sinistro)' : 'var(--destro)';
         return `<li style="--i:${i};--entra:${colore(e.ingresso)};--esce:${colore(e.uscita)}"><button class="passo ${lungo} ${p.collegamento ? 'collegamento' : ''}" data-a="${azione ? 'passo' : 'dettaglio'}" data-v="${azione ? i : p.id}" data-i="${i}">
-          <span class="numero">${p.collegamento ? '+' : ++n}</span><strong>${nome(e)}</strong>${stati(e)}</button></li>`;
+          <span class="numero">${p.collegamento ? '+' : ++n}</span>${simbolo(e.famiglia)}<strong>${nome(e)}</strong>${stati(e)}</button></li>`;
       }).join('') + '</ol>';
     };
     const sotto = [quanti(M.lunghezza(v)), v.focus && 'focus: ' + FOCUS[v.focus].toLowerCase(), v.ripetibilita !== 'nessuna' && RIPETI[v.ripetibilita].toLowerCase()];
@@ -309,6 +313,7 @@ const VISTE = {
       ${gruppo('Formato stati', [premi('formato', 'compatto', 'Compatto', i.formato === 'compatto'), premi('formato', 'esteso', 'Esteso', i.formato === 'esteso')])}
       <p class="nota">Esempio: ${stato('L-FO')}</p>
       ${gruppo('Tema', [premi('tema', 'chiaro', 'Chiaro', i.tema !== 'notte'), premi('tema', 'notte', 'Pista di notte', i.tema === 'notte')])}
+      ${G(7) ? `${gruppo('Grafica', [premi('grafica', 'completa', 'Completa', i.grafica !== 'semplice'), premi('grafica', 'semplice', 'Semplice', i.grafica === 'semplice')])}<p class="nota">Semplice toglie effetti e animazioni automatiche: consuma meno batteria ed è più scorrevole sui telefoni lenti.</p>` : ''}
       ${gruppo('Piede debole', [premi('debole', 'L', 'Sinistro', i.debole === 'L'), premi('debole', 'R', 'Destro', i.debole === 'R')])}
       <p class="nota">Lo usa il preset “Piede debole”.</p>
       <h2>Storico</h2><p class="vuoto">Ultime ${MAX_STORICO} sequenze, salvate da sole su questo telefono. Le preferite e quelle che salvi con un nome restano finché non le elimini.</p>
@@ -337,7 +342,7 @@ function mostraPasso(svg, i) {
   const seguente = [...vista.querySelectorAll('.disegno')].at(1);
   const ultimo = i === ids.length - 1, altra = ultimo && seguente && seguente !== svg;
   const [piede, , ...resto] = M.spiega(e); // direzione e filo si leggono già nelle sigle
-  pannello.innerHTML = `<div class="testata"><h2>${nome(e)}</h2>${tastoVoce()}<button class="chiudi" data-a="fineGuida" aria-label="Chiudi">✕</button></div>
+  pannello.innerHTML = `<div class="testata"><h2>${simbolo(e.famiglia)}${nome(e)}</h2>${tastoVoce()}<button class="chiudi" data-a="fineGuida" aria-label="Chiudi">✕</button></div>
     <div class="riepilogo">${stati(e)}<span>${posto === '+' ? 'Collegamento' : `Elemento ${posto} di ${numeri.filter(n => n !== '+').length}`}</span></div>
     <p>${[piede, ...resto].join(' ')}</p>
     <div class="azioni"><button class="testo" data-a="vaiPasso" data-v="${i - 1}" ${i ? '' : 'disabled'}>Indietro</button>${testo('vaiPasso', 'Ripeti', i)}
@@ -374,7 +379,7 @@ function disegna() {
     appenaGenerata = false;
     if (memoria.impostazioni.voce) preparaVoce();
     const svg = vista.querySelector('.disegno');
-    if (svg && !modifica && !inPista && !giaViste.has(svg.dataset.passi)) {
+    if (svg && !modifica && !inPista && memoria.impostazioni.grafica !== 'semplice' && !giaViste.has(svg.dataset.passi)) {
       giaViste.add(svg.dataset.passi);
       requestAnimationFrame(() => svg.isConnected && disegnaTutto(svg)); // dopo lo scorrimento in cima
     }
@@ -397,7 +402,7 @@ addEventListener('hashchange', () => {
   chiudi(); if (pista.open) pista.close();
   modifica = false; errore = null; togliAvviso();
   disegna(); scrollTo(0, 0);
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) vista.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 240, easing: 'ease-out' });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && memoria.impostazioni.grafica !== 'semplice') vista.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 240, easing: 'ease-out' });
   $('#titolo').focus({ preventScroll: true });
 });
 
@@ -405,7 +410,7 @@ addEventListener('hashchange', () => {
 
 const foglioPartenza = () => `<h2 id="foglio-titolo">Elemento di partenza</h2><div class="elenco">
   ${riga('partenza', '', 'Qualsiasi elemento', '', '', !memoria.opzioni.partenza)}
-  ${M.FAMIGLIE.map(f => riga('partenza', f.id, f[lingua()], '', '', memoria.opzioni.partenza === f.id)).join('')}</div>`;
+  ${M.FAMIGLIE.map(f => riga('partenza', f.id, simbolo(f.id) + f[lingua()], '', '', memoria.opzioni.partenza === f.id)).join('')}</div>`;
 
 const foglioAvanzate = () => {
   const o = memoria.opzioni;
@@ -422,7 +427,7 @@ const foglioAvanzate = () => {
 
 const foglioDettaglio = (id, posizione, passi, i) => () => {
   const e = M.ELEMENTO[id];
-  return `<div class="testata"><h2 id="foglio-titolo">${nome(e)}</h2><span class="livello" aria-label="Livello ${e.livello}">${e.livello}</span></div>
+  return `<div class="testata"><h2 id="foglio-titolo">${simbolo(e.famiglia)}${nome(e)}</h2><span class="livello" aria-label="Livello ${e.livello}">${e.livello}</span></div>
     ${stati(e)}${passi ? `<div class="zoom" data-i="${i}">${tela(passi, '', false)}</div>` : ''}<h3>In parole semplici</h3>${M.spiega(e).map(t => `<div>${t}</div>`).join('')}
     <p class="riferimento"><small>Riferimento</small>Definizione ISU · voce ${M.FAMIGLIA[e.famiglia].isu}</p>
     <div class="azioni">${posizione === undefined ? '' : testo('sostituisci', 'Sostituisci', posizione)}${testo('chiudi', 'Chiudi')}</div>`;
@@ -513,13 +518,13 @@ async function condividi() {
   pronta = null;
   apriFoglio(foglioCondividi);
   const quadro = document.createElement('div');
-  quadro.innerHTML = tela(v.passi, '', false);
+  quadro.innerHTML = tela(v.passi, '', G(6));
   let n = 0;
   const righe = v.passi.map(p => { const e = M.ELEMENTO[p.id]; return { numero: p.collegamento ? '+' : String(++n), nome: nome(e), entra: e.ingresso, esce: e.uscita }; });
   try {
-    const blob = await immagine(quadro.firstElementChild, {
+    const blob = await (G(6) ? locandina : immagine)(quadro.firstElementChild, {
       titolo: titoloDi(v), righe,
-      sotto: `${quanti(M.lunghezza(v))} · partenza in basso · tratteggio: indietro`,
+      sotto: `${quanti(M.lunghezza(v))} · partenza in basso${G(6) ? '' : ' · tratteggio: indietro'}`,
       nota: v.ripetibilita === 'opposto' ? 'Poi si ripete, speculare, con l’altro piede.' : v.ripetibilita === 'ciclo' ? 'Si ripete da capo: finisce come comincia.' : '',
     });
     const file = new File([blob], `${titoloDi(v).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || 'sequenza'}.png`, { type: 'image/png' });
@@ -631,6 +636,7 @@ const AZIONI = {
   formato: preferenza('formato'),
   sequenza: preferenza('sequenza'),
   tema: preferenza('tema'),
+  grafica: v => { memoria.impostazioni.grafica = v; conserva(); location.reload(); }, // la copertina si prepara all'avvio
   voce(_, b) {
     memoria.impostazioni.voce = !memoria.impostazioni.voce; conserva(); b.outerHTML = tastoVoce();
     if (!memoria.impostazioni.voce) zitta();
@@ -727,5 +733,6 @@ foglio.addEventListener('submit', e => {
 });
 
 disegna();
+if (G(3)) copertina($('#traccia'));
 if (primaVolta) { conserva(); setTimeout(() => { if (!foglio.open) apriFoglio(foglioBenvenuto(0)); }, 1300); } // dopo l'apertura
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
