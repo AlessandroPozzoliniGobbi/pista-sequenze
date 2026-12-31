@@ -5,24 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pista / Sequenze</title>
 <meta name="description" content="Generatore di sequenze di allenamento per il pattinaggio su ghiaccio.">
-<meta name="theme-color" content="#F7F6F1">
+<meta name="theme-color" content="#0C2340">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone/icona-192.png">
 <link rel="apple-touch-icon" href="icone/icona-180.png">
 <meta name="apple-mobile-web-app-title" content="Sequenze">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="stile.css">
 </head>
 <body>
 <header>
-  <p>PISTA / SEQUENZE</p>
   <h1 id="titolo" tabindex="-1"></h1>
   <p id="sottotitolo"></p>
+  <!-- Esterni avanti alternati: sinistro (blu), destro (rosso) -->
+  <svg id="traccia" viewBox="0 0 390 62" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="asse" d="M0 31H480"/><path class="sx" d="M-12 32A36 28 0 0 0 52 32"/><path class="dx" d="M58 30A36 28 0 0 1 122 30"/><path class="sx" d="M128 32A36 28 0 0 0 192 32"/><path class="dx" d="M198 30A36 28 0 0 1 262 30"/><path class="sx" d="M268 32A36 28 0 0 0 332 32"/><path class="dx" d="M338 30A36 28 0 0 1 402 30"/><path class="sx" d="M408 32A36 28 0 0 0 472 32"/><path class="dx" d="M478 30A36 28 0 0 1 542 30"/></svg>
 </header>
 <main id="vista"></main>
 <nav aria-label="Sezioni">
-  <a href="#genera"><b aria-hidden="true">+</b>GENERA</a>
-  <a href="#storico"><b aria-hidden="true">↻</b>STORICO</a>
-  <a href="#impostazioni"><b aria-hidden="true">⚙&#xFE0E;</b>IMPOSTAZ.</a>
+  <a href="#genera"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Genera</a>
+  <a href="#storico"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 3M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18"/></svg>Storico</a>
+  <a href="#impostazioni"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M15 4v6M3 17h3M12 17h9M9 14v6"/></svg>Impostazioni</a>
 </nav>
 <dialog id="foglio" aria-labelledby="foglio-titolo"></dialog>
 <script type="module" src="app.js"></script>
