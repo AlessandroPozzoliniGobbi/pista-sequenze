@@ -309,3 +309,9 @@ main > .scheda { font-size: 26px; font-weight: 800; letter-spacing: -.7px; margi
 [data-grafica=semplice] body, [data-grafica=semplice] #pista { background: var(--ghiaccio); }
 [data-grafica=semplice] :is(.fissi, .comandi .testo, #guida, #avviso) { box-shadow: 0 0 0 1px var(--bordo); }
 [data-grafica=semplice] *, [data-grafica=semplice] ::backdrop { animation: none !important; transition: none !important; }
+
+/* ---- Sequenze corte: i pulsanti restano comunque in fondo allo schermo ---- */
+[data-vista=risultato] { display: flex; flex-direction: column; }
+[data-vista=risultato] main { flex: 1; display: flex; flex-direction: column; }
+[data-vista=risultato] main > :is(.fissi, .lancio) { margin-top: auto; }
+[data-vista=risultato] main > :nth-last-child(2) { margin-bottom: 18px; }
