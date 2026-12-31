@@ -104,10 +104,9 @@ function disegno(passi, azione) {
     return strati.join('');
   };
   const semplice = x => `<path class="${x.piede}" stroke-width="${3 * u}" d="M${x.punti.map(P).join('L')}"/>`;
-  const solco = G.has('2') ? t.tratti.map(x => `<path class="solco" stroke-width="${8 * u}" d="M${x.punti.map(P).join('L')}"/>`).join('') : '';
   let n = 0;
   return `<svg class="disegno" data-passi="${passi.map(p => p.id)}" viewBox="0 0 ${largo.toFixed(1)} ${alto.toFixed(1)}" style="width:${(largo / u).toFixed()}px" role="img" aria-label="Traccia della sequenza, partenza in basso">
-    <g class="solchi">${solco}</g><g class="linea">${t.tratti.map(G.has('1') ? lama : semplice).join('')}</g>
+    <g class="linea">${t.tratti.map(G.has('1') ? lama : semplice).join('')}</g>
     <circle class="partenza ${M.ELEMENTO[passi[0].id].ingresso[0]}" r="5" ${colloca(t.tratti[0].punti[0])}/>
     ${t.fili.map(f => `<path class="freccia ${f.stato[0]}" d="M-6-5L6 0L-6 5Z" ${colloca(f.punto, ` rotate(${(-f.angolo * 180 / Math.PI).toFixed(1)})`)}/><text class="${f.stato[0]}" ${colloca(accanto(f, 28))} dy=".35em">${f.stato}</text>`).join('')}
     ${t.elementi.map((e, i) => {

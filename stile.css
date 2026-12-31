@@ -182,7 +182,6 @@ dialog::backdrop { background: rgb(12 35 64 / .6); }
 [data-g~="2"] body { background: url(ghiaccio.svg) 50% 0 / 480px 900px var(--ghiaccio); }
 [data-g~="2"] header { background: radial-gradient(120% 140% at 85% -30%, #2B5C8C, transparent 62%), var(--testata); }
 [data-g~="2"] .lancio { background: linear-gradient(transparent, var(--ghiaccio) 26%); }
-.disegno .solco { stroke: var(--ghiaccio); opacity: .85; }
 
 /* 3. Traccia che si disegna */
 .disegno .attesa { opacity: 0; }
