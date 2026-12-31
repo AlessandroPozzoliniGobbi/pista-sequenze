@@ -306,6 +306,7 @@ const VISTE = {
   impostazioni() {
     const i = memoria.impostazioni;
     return ['Impostazioni', 'Preferenze locali', `
+      ${riga('benvenuto', '', 'Vedi tutorial', 'Sigle, disegno e modalità pista in tre schermate', '›')}
       ${gruppo('Nomi degli elementi', [premi('lingua', 'it', 'Italiano', i.lingua === 'it'), premi('lingua', 'isu', 'Ufficiale ISU', i.lingua === 'isu')])}
       <p class="nota">Esempio: ${nomeFamiglia('bracket')}, ${nomeFamiglia('rocker')}, ${nomeFamiglia('loop')}</p>
       ${gruppo('Formato stati', [premi('formato', 'compatto', 'Compatto', i.formato === 'compatto'), premi('formato', 'esteso', 'Esteso', i.formato === 'esteso')])}
@@ -315,7 +316,6 @@ const VISTE = {
       ${gruppo('Piede debole', [premi('debole', 'L', 'Sinistro', i.debole === 'L'), premi('debole', 'R', 'Destro', i.debole === 'R')])}
       <p class="nota">Lo usa il preset “Piede debole”.</p>
       <h2>Storico</h2><p class="vuoto">Ultime ${MAX_STORICO} sequenze, salvate da sole su questo telefono. Le preferite e quelle che salvi con un nome restano finché non le elimini.</p>
-      <div class="azioni">${testo('benvenuto', 'Rivedi la guida iniziale')}</div>
       <h2>Come si leggono le sigle</h2><dl class="sigle">
       <dt><span class="stato L F">L</span> <span class="stato R F">R</span></dt><dd>piede sinistro, piede destro</dd>
       <dt><span class="stato L F">F</span> <span class="stato L B">B</span></dt><dd>avanti (pieno), indietro (contorno)</dd>
