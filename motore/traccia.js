@@ -10,10 +10,11 @@ const SENZA_TRACCIA = ['chasse', 'progressive', 'crossover', 'crossroll', 'swing
 export const provvisoria = e => SENZA_TRACCIA.includes(e.famiglia) || e.variante === 'swing';
 
 const segno = stato => curva(stato) === 'CCW' ? 1 : -1;
-const sfuma = (u, w, h, p) => h * Math.max(0, 1 - Math.abs(u) / w) ** p;
+// Con p = 3 la spalla si stacca dalla curva senza salti di curvatura: niente spigoli dove comincia la cuspide.
+const sfuma = (u, w, h, p = 3) => h * Math.max(0, 1 - Math.abs(u) / w) ** p;
 // Profilo della cuspide a distanza u dalla punta. Dal lato interno della curva la spalla è ampia, come nei
 // template dei tre; dal lato esterno il filo piega al contrario solo vicino alla punta, come nel controtre.
-const cuspide = (u, interna) => interna ? sfuma(u, 62, 12, 2) + sfuma(u, 24, 9, 1.6) : sfuma(u, 28, 18, 2.4);
+const cuspide = (u, h, interna) => sfuma(u, interna ? 62 : 42, h);
 
 /**
  * passi: [{ id }], già concatenati. Restituisce
@@ -72,42 +73,43 @@ export function traccia(passi) {
   el.forEach((e, i) => {
     const c = posti[i], entra = segno(e.ingresso), esce = segno(e.uscita);
     const verso = e.senso === 'CCW' ? 1 : e.senso ? -1 : 0; // la cuspide punta dal lato verso cui si ruota
-    const punta = s => verso * cuspide(s - c, verso === (s < c ? entra : esce));
+    // Le due metà arrivano alla stessa altezza, altrimenti la punta si spezza.
+    const altezza = verso === entra || verso === esce ? 21 : 18;
+    const punta = prima => s => verso * cuspide(s - c, altezza, verso === (prima ? entra : esce));
     let dopo = c;
     filo(e.ingresso, c);
 
     if (DUE_PIEDI.includes(e.famiglia)) {
       // Due tratti. Nel mohawk aperto non si incrociano; nel mohawk chiuso e nel choctaw sì.
       const incrocio = e.variante === 'closed' || e.famiglia === 'choctaw' ? 9 : 0;
-      const sale = (u, h) => verso * h * Math.max(0, (34 - u) / (34 + incrocio)) ** 2.2;
-      linea(da, c - 34);
-      linea(c - 34, c + incrocio, s => sale(c - s, incrocio ? 18 : 11));
+      const sale = (u, h) => verso * h * Math.max(0, (50 - u) / (50 + incrocio)) ** 3;
+      linea(da, c - 50);
+      linea(c - 50, c + incrocio, s => sale(c - s, incrocio ? 18 : 11));
       tratti.push({ piede: e.uscita[0], punti: [] });
-      linea(c - incrocio, dopo = c + 34, s => sale(s - c, 20));
+      linea(c - incrocio, dopo = c + 50, s => sale(s - c, 20));
     } else if (e.famiglia === 'twizzle') {
       const n = 2 * e.giri, largo = 19; // due cuspidi per giro
-      linea(da, c - n * largo / 2);
-      for (let k = 0; k < n; k++) {
-        const m = c + largo * (k + .5 - n / 2), dente = s => verso * sfuma(s - m, largo / 2, 11, 2);
-        linea(m - largo / 2, m, dente); linea(m, m + largo / 2, dente);
-      }
-      dopo = c + n * largo / 2;
+      const m = k => c + largo * (k + .5 - n / 2), ampia = 34; // la prima e l'ultima spalla si raccordano alla curva
+      const dente = (k, w, p) => s => verso * sfuma(s - m(k), w, 11, p);
+      linea(da, m(0) - ampia); linea(m(0) - ampia, m(0), dente(0, ampia));
+      for (let k = 0; k < n - 1; k++) { linea(m(k), m(k) + largo / 2, dente(k, largo / 2, 2)); linea(m(k) + largo / 2, m(k + 1), dente(k + 1, largo / 2, 2)); }
+      linea(m(n - 1), dopo = m(n - 1) + ampia, dente(n - 1, ampia));
     } else if (e.famiglia === 'loop') {
-      const spalla = s => verso * sfuma(s - c, 30, 10, 3);
-      linea(da, c - 30); linea(c - 30, c, spalla);
-      const P = [[0, 10], [30, 40], [24, 54], [0, 54], [-24, 54], [-30, 40], [0, 10]]; // due curve di Bézier
+      const spalla = s => verso * sfuma(s - c, 45, 15);
+      linea(da, c - 45); linea(c - 45, c, spalla);
+      const P = [[0, 15], [30, 45], [24, 59], [0, 59], [-24, 59], [-30, 45], [0, 15]]; // due curve di Bézier
       for (const o of [0, 3]) for (let k = 1; k <= 24; k++) {
         const t = k / 24, m = 1 - t;
         const b = j => m ** 3 * P[o][j] + 3 * m * m * t * P[o + 1][j] + 3 * m * t * t * P[o + 2][j] + t ** 3 * P[o + 3][j];
         tratti.at(-1).punti.push(punto(c + b(0), verso * b(1)));
       }
-      linea(c, dopo = c + 30, spalla);
+      linea(c, dopo = c + 45, spalla);
     } else if (verso) {
-      linea(da, c - 62); linea(c - 62, c, punta); linea(c, dopo = c + 62, punta);
+      linea(da, c - 62); linea(c - 62, c, punta(true)); linea(c, dopo = c + 62, punta(false));
     } else if (e.ingresso[0] !== e.uscita[0]) {
       linea(da, c + 8); // appoggio dell'altro piede: forma provvisoria
       tratti.push({ piede: e.uscita[0], punti: [] });
-      linea(c - 8, dopo = c + 40, s => esce * sfuma(s - c + 8, 48, 9, 2));
+      linea(c - 8, dopo = c + 52, s => esce * sfuma(s - c + 8, 60, 9));
     } else linea(da, c);
     da = dopo;
     elementi.push({ punto: punto(c), fuori: versore(c, -(verso || entra)) });

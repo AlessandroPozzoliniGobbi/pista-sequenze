@@ -1,5 +1,9 @@
 // Interfaccia. Tutte le regole di pattinaggio stanno in motore/.
 import * as M from './motore/index.js';
+import { traccia as tracciaPrima } from './motore/traccia-prima.js';
+
+// Proposte grafiche in prova, da 1 a 6: <html data-g="1 2 3">. Tolte le prove, restano solo quelle scelte.
+const G = new Set((document.documentElement.dataset.g ?? '').split(' '));
 
 const $ = s => document.querySelector(s);
 const vista = $('#vista'), foglio = $('#foglio');
@@ -11,7 +15,7 @@ const CHIAVE = 'pista-sequenze-v1';
 const MAX_STORICO = 10;
 const memoria = {
   opzioni: structuredClone(M.OPZIONI_BASE),
-  impostazioni: { lingua: 'it', formato: 'compatto', sequenza: 'passi' }, // sequenza: 'passi' | 'disegno'
+  impostazioni: { lingua: 'it', formato: 'compatto', sequenza: 'passi', tema: 'chiaro' }, // sequenza: 'passi' | 'disegno'; tema: 'chiaro' | 'notte'
   storico: [], salvate: [], corrente: null, // corrente: id della sequenza aperta
 };
 try {
@@ -74,7 +78,7 @@ const testo = (azione, etichetta, valore = '', forte) => `<button class="testo $
 
 // Traccia della sequenza: blu piede sinistro, rosso piede destro. Scritte e linee restano leggibili a ogni scala.
 function disegno(passi, azione) {
-  const t = M.traccia(passi), punti = t.tratti.flatMap(x => x.punti);
+  const t = (G.has('1') ? M.traccia : tracciaPrima)(passi), punti = t.tratti.flatMap(x => x.punti);
   const xs = punti.map(p => p[0]), ys = punti.map(p => p[1]);
   const u = Math.max(1, (Math.max(...xs) - Math.min(...xs)) / 236), margine = 46 * u; // u: unità del disegno per ogni pixel sullo schermo
   const x0 = Math.min(...xs) - margine, y0 = Math.min(...ys) - margine;
@@ -82,9 +86,28 @@ function disegno(passi, azione) {
   const P = ([x, y]) => `${(x - x0).toFixed(1)} ${(alto - y + y0).toFixed(1)}`;
   const colloca = (p, resto = '') => `transform="translate(${P(p)}) scale(${u.toFixed(3)})${resto}"`;
   const accanto = (x, px) => [x.punto[0] + x.fuori[0] * px * u, x.punto[1] + x.fuori[1] * px * u];
+  // La linea si assottiglia dove la lama prende e lascia il ghiaccio.
+  const lama = ({ piede, punti }) => {
+    const quanto = 40 * u, passo = 8, strati = [];
+    const lungo = [0];
+    punti.forEach((p, i) => { if (i) lungo.push(lungo[i - 1] + Math.hypot(p[0] - punti[i - 1][0], p[1] - punti[i - 1][1])); });
+    const totale = lungo.at(-1), punta = Math.min(quanto, totale / 2);
+    let da = 0;
+    const pezzo = (fino, spesso) => {
+      let a = lungo.findIndex(x => x >= fino - 1e-6); if (a < 0) a = punti.length - 1;
+      if (a > da) { strati.push(`<path class="${piede}" stroke-width="${(spesso * u).toFixed(2)}" d="M${punti.slice(da, a + 1).map(P).join('L')}"/>`); da = a; }
+    };
+    const largo = k => .9 + 2.9 * Math.sin(Math.PI / 2 * k);
+    for (let k = 1; k <= passo; k++) pezzo(punta * k / passo, largo((k - .5) / passo));
+    pezzo(totale - punta, 3.8);
+    for (let k = passo; k > 0; k--) pezzo(totale - punta * (k - 1) / passo, largo((k - .5) / passo));
+    return strati.join('');
+  };
+  const semplice = x => `<path class="${x.piede}" stroke-width="${3 * u}" d="M${x.punti.map(P).join('L')}"/>`;
+  const solco = G.has('2') ? t.tratti.map(x => `<path class="solco" stroke-width="${8 * u}" d="M${x.punti.map(P).join('L')}"/>`).join('') : '';
   let n = 0;
-  return `<svg class="disegno" viewBox="0 0 ${largo.toFixed(1)} ${alto.toFixed(1)}" style="width:${(largo / u).toFixed()}px" role="img" aria-label="Traccia della sequenza, partenza in basso">
-    ${t.tratti.map(x => `<path class="${x.piede}" d="M${x.punti.map(P).join('L')}"/>`).join('')}
+  return `<svg class="disegno" data-passi="${passi.map(p => p.id)}" viewBox="0 0 ${largo.toFixed(1)} ${alto.toFixed(1)}" style="width:${(largo / u).toFixed()}px" role="img" aria-label="Traccia della sequenza, partenza in basso">
+    <g class="solchi">${solco}</g><g class="linea">${t.tratti.map(G.has('1') ? lama : semplice).join('')}</g>
     <circle class="partenza ${M.ELEMENTO[passi[0].id].ingresso[0]}" r="5" ${colloca(t.tratti[0].punti[0])}/>
     ${t.fili.map(f => `<path class="freccia ${f.stato[0]}" d="M-6-5L6 0L-6 5Z" ${colloca(f.punto, ` rotate(${(-f.angolo * 180 / Math.PI).toFixed(1)})`)}/><text class="${f.stato[0]}" ${colloca(accanto(f, 28))} dy=".35em">${f.stato}</text>`).join('')}
     ${t.elementi.map((e, i) => {
@@ -92,6 +115,65 @@ function disegno(passi, azione) {
       return `<g class="posto ${el.ingresso[0]} ${M.provvisoria(el) ? 'provvisoria' : ''}" ${colloca(accanto(e, 28))} data-a="${azione ? 'passo' : 'dettaglio'}" data-v="${azione ? i : el.id}">
         <circle class="tocco" r="21"/><circle r="${c ? 8 : 11}"/><text dy=".35em">${c ? '+' : ++n}</text></g>`;
     }).join('')}</svg>`;
+}
+
+// Proposta 3: la traccia si disegna dalla partenza e la pagina segue la lama. Un tocco la completa subito.
+const giaViste = new Set();
+let ferma = () => {};
+function pattina(svg) {
+  ferma();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ns = 'http://www.w3.org/2000/svg';
+  let totale = 0;
+  const pezzi = [...svg.querySelectorAll('.linea path')].map(p => {
+    const lungo = p.getTotalLength(), x = { p, da: totale, lungo };
+    totale += lungo;
+    p.style.strokeDasharray = `${lungo} ${lungo + 50}`;
+    p.style.visibility = 'hidden';
+    return x;
+  });
+  // Ogni scritta compare quando la lama passa nel punto più vicino.
+  const campioni = pezzi.flatMap(x => { const q = []; for (let l = 0; l <= x.lungo; l += 6) { const a = x.p.getPointAtLength(l); q.push([a.x, a.y, x.da + l]); } return q; });
+  const scritte = [...svg.querySelectorAll('[transform]')].map(nodo => {
+    const { e, f } = nodo.transform.baseVal[0].matrix;
+    const vicino = campioni.reduce((m, c) => { const d = (c[0] - e) ** 2 + (c[1] - f) ** 2; return d < m[0] ? [d, c[2]] : m; }, [Infinity, 0]);
+    nodo.classList.add('attesa');
+    return { nodo, a: vicino[1] };
+  });
+  const scala = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+  const punta = svg.appendChild(document.createElementNS(ns, 'circle'));
+  punta.setAttribute('class', 'lama'); punta.setAttribute('r', 6 / scala);
+  svg.classList.add('incorso');
+  const durata = Math.min(7000, Math.max(1800, totale * scala / .42));
+  let inizio = null, attivo = true, segue = true;
+  const cima = () => svg.getBoundingClientRect().top + scrollY;
+  const inquadra = y => { if (segue) scrollTo(0, Math.max(0, cima() + y * scala - innerHeight * .5)); };
+  const fino = L => {
+    for (const x of pezzi) {
+      const f = Math.min(x.lungo, L - x.da);
+      if (f <= 0) break;
+      if (x.fatto) continue;
+      x.p.style.visibility = ''; x.p.style.strokeDashoffset = x.lungo - f;
+      if (f === x.lungo) { x.fatto = true; x.p.style.strokeDasharray = ''; }
+    }
+    for (const x of scritte) if (x.a <= L) x.nodo.classList.remove('attesa');
+  };
+  const fine = () => { if (!attivo) return; attivo = false; fino(Infinity); punta.remove(); svg.classList.remove('incorso'); removeEventListener('wheel', libera); removeEventListener('touchmove', libera); };
+  const libera = () => { segue = false; };
+  addEventListener('wheel', libera, { passive: true }); addEventListener('touchmove', libera, { passive: true });
+  ferma = fine;
+  const quadro = ora => {
+    if (!attivo || !svg.isConnected) return fine();
+    inizio ??= ora + 250;
+    const t = Math.min(1, Math.max(0, (ora - inizio) / durata)), L = totale * (t - Math.sin(2 * Math.PI * t) / (2 * Math.PI) * .5);
+    const x = pezzi.findLast(x => x.da <= L), q = x.p.getPointAtLength(L - x.da);
+    fino(L); inquadra(q.y);
+    punta.setAttribute('cx', q.x); punta.setAttribute('cy', q.y); punta.classList.toggle('R', x.p.classList.contains('R')); punta.classList.toggle('L', x.p.classList.contains('L'));
+    t < 1 ? requestAnimationFrame(quadro) : fine();
+  };
+  const p0 = pezzi[0].p.getPointAtLength(0);
+  inquadra(p0.y);
+  requestAnimationFrame(quadro);
 }
 
 let contenutoFoglio = null;
@@ -158,6 +240,7 @@ const VISTE = {
     return [v.nome || 'Sequenza pronta', sotto.filter(Boolean).join(' · '), `
       ${gruppo('Vista', [premi('sequenza', 'passi', 'Passi', !disegnata), premi('sequenza', 'disegno', 'Disegno', disegnata)])}
       ${intestazione(modifica ? `Tocca ${disegnata ? 'il numero' : 'l’elemento'} da sostituire` : v.ripetibilita === 'opposto' ? 'Prima passata' : '')}
+      ${G.has('3') && disegnata && !modifica ? testo('rivedi', 'Rivedi la traccia') : ''}
       ${lista(v.passi, true)}
       ${disegnata ? '<p class="nota">Partenza in basso, dal pallino. Tocca un numero per sapere che elemento è.</p>' : ''}
       ${disegnata && v.passi.some(p => M.provvisoria(M.ELEMENTO[p.id])) ? '<p class="nota">Numero tratteggiato: forma provvisoria, manca la traccia ufficiale.</p>' : ''}
@@ -186,6 +269,7 @@ const VISTE = {
       <p class="nota">Esempio: ${nomeFamiglia('bracket')}, ${nomeFamiglia('rocker')}, ${nomeFamiglia('loop')}</p>
       ${gruppo('Formato stati', [premi('formato', 'compatto', 'Compatto', i.formato === 'compatto'), premi('formato', 'esteso', 'Esteso', i.formato === 'esteso')])}
       <p class="nota">Esempio: ${stato('L-FO')}</p>
+      ${G.has('6') ? gruppo('Tema', [premi('tema', 'chiaro', 'Chiaro', i.tema !== 'notte'), premi('tema', 'notte', 'Pista di notte', i.tema === 'notte')]) : ''}
       <h2>Storico</h2><p class="vuoto">Ultime ${MAX_STORICO} sequenze, salvate da sole su questo telefono. Quelle che salvi con un nome restano finché non le elimini.</p>
       <h2>Come si leggono le sigle</h2><dl class="sigle">
       <dt><span class="stato L F">L</span> <span class="stato R F">R</span></dt><dd>piede sinistro, piede destro</dd>
@@ -202,8 +286,16 @@ function disegna() {
   // Dopo il ridisegno il fuoco torna sullo stesso controllo.
   const f = document.activeElement?.dataset?.a ? { ...document.activeElement.dataset } : null;
   document.body.dataset.vista = quale;
+  document.documentElement.dataset.tema = G.has('6') ? memoria.impostazioni.tema : 'chiaro';
   vista.innerHTML = corpo;
-  if (quale === 'risultato') appenaGenerata = false;
+  if (quale === 'risultato') {
+    appenaGenerata = false;
+    const svg = vista.querySelector('.disegno');
+    if (G.has('3') && svg && !modifica && !giaViste.has(svg.dataset.passi)) {
+      giaViste.add(svg.dataset.passi);
+      requestAnimationFrame(() => svg.isConnected && pattina(svg)); // dopo lo scorrimento in cima
+    }
+  }
   if (f && !foglio.open) vista.querySelector(`[data-a="${f.a}"][data-v="${f.v ?? ''}"]`)?.focus({ preventScroll: true });
   for (const a of document.querySelectorAll('nav a'))
     a.hash === '#' + (quale === 'risultato' ? 'genera' : quale) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
@@ -301,6 +393,8 @@ const AZIONI = {
   lingua: preferenza('lingua'),
   formato: preferenza('formato'),
   sequenza: preferenza('sequenza'),
+  tema: preferenza('tema'),
+  rivedi: () => pattina(vista.querySelector('.disegno')),
 
   genera() {
     const o = memoria.opzioni, r = M.genera(o);
@@ -342,6 +436,7 @@ let daRinominare = null; // impostato da "Rinomina": cambia il nome senza salvar
 foglio.addEventListener('close', () => { daRinominare = null; });
 
 document.addEventListener('click', e => {
+  ferma();
   const b = e.target.closest('[data-a]');
   if (b) AZIONI[b.dataset.a](b.dataset.v ?? '');
 });

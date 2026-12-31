@@ -125,7 +125,7 @@ li:only-child .passo::before { display: none; }
 
 /* ---- Disegno ---- */
 .disegno { display: block; max-width: 100%; height: auto; margin: 12px auto 0; }
-.disegno path { fill: none; stroke: var(--piede); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.disegno path { fill: none; stroke: var(--piede); stroke-linecap: round; stroke-linejoin: round; }
 .disegno .freccia, .disegno .partenza { fill: var(--piede); stroke: none; }
 .disegno text { fill: var(--piede); font-size: 11px; font-weight: 700; text-anchor: middle; }
 .posto { cursor: pointer; }
@@ -172,3 +172,87 @@ dialog::backdrop { background: rgb(12 35 64 / .6); }
   .stati { font-size: 11px; gap: 3px; } .stato { padding: 3px 4px; } .passo strong { font-size: 13px; }
   .segmenti button, .scelte button { font-size: 12px; }
 }
+
+/* ==== Proposte grafiche in prova (data-g) ==== */
+:root { --su-notte: #fff; --su-piede: #fff; --testata: #0C2340; }
+
+
+/* 2. Ghiaccio */
+[data-g~="2"] { --ghiaccio: #E6EFF5; }
+[data-g~="2"] body { background: url(ghiaccio.svg) 50% 0 / 480px 900px var(--ghiaccio); }
+[data-g~="2"] header { background: radial-gradient(120% 140% at 85% -30%, #2B5C8C, transparent 62%), var(--testata); }
+[data-g~="2"] .lancio { background: linear-gradient(transparent, var(--ghiaccio) 26%); }
+.disegno .solco { stroke: var(--ghiaccio); opacity: .85; }
+
+/* 3. Traccia che si disegna */
+.disegno .attesa { opacity: 0; }
+.incorso [transform] { transition: opacity .18s; }
+.disegno .lama { fill: var(--bianco); stroke: var(--piede); stroke-width: 3; }
+[data-g~="3"] .testo[data-a=rivedi] { display: block; margin: 12px 0 0 auto; flex: none; min-height: 44px; padding: 0 14px; }
+
+/* 4. Carattere */
+@font-face { font-family: Figtree; src: url(font/figtree.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+[data-g~="4"] body { font-family: Figtree, system-ui, sans-serif; font-size: 15px; }
+[data-g~="4"] :is(.stato, .stati, .disegno text, .sigle dt) { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; }
+[data-g~="4"] h1 { font-size: 34px; letter-spacing: -.8px; }
+[data-g~="4"] header p { font-size: 15px; }
+[data-g~="4"] :is(h2, legend, .foglio h3, .scheda) { font-size: 15px; }
+[data-g~="4"] :is(.scelte, .segmenti) button { font-size: 15px; }
+[data-g~="4"] .passo strong { font-size: 17px; }
+[data-g~="4"] .collegamento strong { font-size: 15px; }
+[data-g~="4"] :is(.nota, .carta small, .sigle) { font-size: 14px; }
+[data-g~="4"] :is(.testo, .riga) { font-size: 16px; }
+[data-g~="4"] .riga small { font-size: 14px; }
+[data-g~="4"] .foglio h2 { font-size: 25px; }
+
+/* 5. Forme */
+[data-g~="5"] :is(.riga, .vuoto, .sigle, .carta, .errore, .riferimento) { border-radius: 16px; border-color: transparent; }
+[data-g~="5"] .errore { border-color: var(--destro); }
+[data-g~="5"] :is(.scelte button) { border-radius: 22px; border-color: transparent; padding: 0 16px; }
+[data-g~="5"] .segmenti { border: 0; border-radius: 23px; padding: 3px; background: color-mix(in srgb, var(--testata) 11%, transparent); }
+[data-g~="5"] .segmenti button { background: none; border: 0; border-radius: 20px; min-height: 42px; }
+[data-g~="5"] .segmenti button[aria-pressed=true] { background: var(--notte); }
+[data-g~="5"] .lunghezza { padding: 5px; border-radius: 34px; }
+[data-g~="5"] .lunghezza button { width: 56px; height: 56px; border-radius: 50%; }
+[data-g~="5"] .principale { border-radius: 30px; min-height: 60px; }
+[data-g~="5"] .testo { border-radius: 26px; border-color: transparent; background: none; }
+[data-g~="5"] .testo.forte { background: var(--notte); }
+[data-g~="5"] .testo[data-a=rivedi] { background: var(--bianco); }
+[data-g~="5"] .stato { border-radius: 7px; }
+[data-g~="5"] .impronta i { border-radius: 5px; }
+[data-g~="5"] .livello { border-radius: 14px; }
+[data-g~="5"] dialog { border-top: 0; border-radius: 26px 26px 0 0; }
+[data-g~="5"] .elenco { background: var(--bianco); border-radius: 18px; overflow: hidden; }
+[data-g~="5"] .elenco .riga { border-radius: 0; border: 0; }
+[data-g~="5"] .elenco .riga + .riga { border-top: 1px solid var(--bordo); }
+[data-g~="5"] .foglio input[type=text] { border-radius: 14px; }
+[data-g~="5"] nav { border-top: 0; box-shadow: 0 -6px 24px rgb(12 35 64 / .09); }
+[data-g~="5"] nav a[aria-current]::before { top: 0; height: 4px; border-radius: 0 0 4px 4px; }
+[data-g~="5"] .avanzate .riga { background: none; border-color: var(--bordo); }
+
+/* 6. Identità: apertura e pista di notte */
+#apertura { display: none; }
+[data-g~="6"] #apertura { display: grid; place-items: center; position: fixed; z-index: 9; inset: 0; background: #0C2340; pointer-events: none; animation: via .3s 1.15s ease-in both; }
+#apertura svg { width: 210px; height: 210px; }
+#apertura path { fill: none; stroke: #fff; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; animation: solca .85s .1s ease-in-out both; }
+#apertura circle { fill: #E8434D; opacity: .75; transform-origin: 101.9px 100px; animation: punta .3s .5s ease-out both; }
+@keyframes solca { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes punta { from { opacity: 0; } }
+@keyframes via { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { [data-g~="6"] #apertura { display: none; } }
+
+.scelte button[aria-pressed=true], .segmenti button[aria-pressed=true], .elenco .riga[aria-pressed=true], .principale, .testo.forte, .livello { color: var(--su-notte); }
+.stato.F, .numero, .segmenti button[data-a=focus]:not([data-v=""])[aria-pressed=true] { color: var(--su-piede); }
+.disegno .posto text { fill: var(--su-piede); }
+.disegno .provvisoria text { fill: var(--piede); }
+header { background: var(--testata); }
+[data-tema=notte] {
+  color-scheme: dark;
+  --ghiaccio: #0A1A2C; --bianco: #13293F; --testo: #EAF2F9; --grigio: #A3B8CC; --bordo: #2A445E; --testata: #050F1C;
+  --notte: #DCEBF8; --su-notte: #0A1A2C; --sinistro: #78ABFF; --destro: #FF858B; --su-piede: #0A1A2C;
+}
+[data-tema=notte][data-g~="2"] body { background-image: url(ghiaccio-notte.svg); }
+[data-tema=notte][data-g~="2"] header { background: radial-gradient(120% 140% at 85% -30%, #1E4B78, transparent 62%), var(--testata); }
+[data-tema=notte] .foglio input[type=text] { background: var(--bianco); }
+[data-tema=notte][data-g~="5"] .segmenti { background: rgb(255 255 255 / .09); }
+[data-tema=notte] dialog::backdrop { background: rgb(0 0 0 / .65); }
