@@ -29,6 +29,7 @@ button, input { font: inherit; color: inherit; border-radius: 0; }
 button { cursor: pointer; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--sinistro); outline-offset: 2px; }
 h1:focus { outline: none; }
+#titolo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .L { --piede: var(--sinistro); }
 .R { --piede: var(--destro); }
 
@@ -147,26 +148,44 @@ li:only-child .passo::before { display: none; }
   position: fixed; z-index: 2; inset: auto 0 0; margin: 0 auto; max-width: 480px; padding: 16px 20px calc(14px + var(--sotto));
   background: var(--bianco); border-radius: 26px 26px 0 0; box-shadow: 0 -8px 30px rgb(12 35 64 / .16);
 }
-#guida h2 { font-size: 25px; line-height: 1.1; font-weight: 800; letter-spacing: -.5px; margin: 6px 0 0; }
+#guida h2 { flex: 1; font-size: 25px; line-height: 1.1; font-weight: 800; letter-spacing: -.5px; margin: 6px 0 0; }
 #guida .chiudi { flex: none; width: 44px; height: 44px; margin: -4px -10px 0 0; border: 0; background: none; font-size: 18px; }
 #guida .riepilogo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; color: var(--grigio); font-weight: 600; }
 #guida p { margin: 10px 0 0; min-height: 4.35em; }
 #guida .azioni { margin-top: 12px; }
 
-/* ---- Anteprima: linea all'indietro, pulsanti sempre visibili, voce ---- */
+/* ---- Linea all'indietro, pulsanti sempre visibili, voce ---- */
 .disegno .ritaglio path { stroke: #000; stroke-linecap: butt; }
-[data-pulsanti] header { display: contents; }
-[data-pulsanti] :is(.barra, #sottotitolo, #traccia) { background: var(--testata); }
-[data-pulsanti] .barra { position: sticky; z-index: 2; top: 0; padding: calc(10px + env(safe-area-inset-top)) 20px 10px; }
-[data-pulsanti] #sottotitolo { padding: 0 20px 14px; }
-[data-pulsanti] #traccia { width: 100%; height: 66px; margin: -4px 0 0; }
-[data-pulsanti=tutti] .comandi { position: sticky; z-index: 1; top: calc(72px + env(safe-area-inset-top)); }
-[data-pulsanti=tutti] .comandi .testo { box-shadow: 0 2px 10px rgb(12 35 64 / .16); }
-.fissi { position: sticky; z-index: 1; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr) 1.25fr; gap: 2px; margin: 18px -20px -20px; padding: 7px 8px calc(7px + var(--sotto)); background: var(--bianco); box-shadow: 0 -4px 18px rgb(12 35 64 / .12); }
-.fissi button { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 54px; padding: 0; border: 0; border-radius: 16px; background: none; font-size: 12px; font-weight: 600; }
-.fissi .forte { background: var(--notte); color: var(--su-notte); font-weight: 700; }
+header { display: contents; }
+:is(.barra, #sottotitolo, #traccia) { background: var(--testata); }
+.barra { position: sticky; z-index: 2; top: 0; padding: calc(10px + env(safe-area-inset-top)) 20px 10px; }
+#sottotitolo { padding: 0 20px 14px; }
+#traccia { width: 100%; height: 66px; margin: -4px 0 0; }
+.comandi { position: sticky; z-index: 1; top: calc(var(--barra, 64px) + 20px); }
+.con-guida .comandi { visibility: hidden; }
+.comandi .testo { box-shadow: 0 2px 10px rgb(12 35 64 / .16); }
+.fissi { position: sticky; z-index: 1; bottom: 0; display: grid; grid-template-columns: 1fr 1fr 2.4fr; gap: 6px; margin: 18px -20px -20px; padding: 8px 14px calc(8px + var(--sotto)); background: var(--bianco); box-shadow: 0 -4px 18px rgb(12 35 64 / .12); }
+.fissi button { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 58px; padding: 0; border: 0; border-radius: 20px; background: none; font-size: 13px; font-weight: 600; }
+.fissi .forte { grid-auto-flow: column; align-items: center; justify-content: center; gap: 8px; background: var(--notte); color: var(--su-notte); font-size: 18px; font-weight: 700; }
+.fissi path[d^="M5 12h.01"] { stroke-width: 4; }
+.disegno .posto .nome { fill: var(--testo); font: 600 12px Figtree, system-ui, sans-serif; stroke: var(--ghiaccio); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
 .voce { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -4px; border: 0; border-radius: 50%; background: var(--ghiaccio); }
 .cima .voce { margin: 0; }
+
+/* ---- Preset, riepilogo, annulla ---- */
+.preset { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 26px; }
+.preset button { min-height: 84px; padding: 14px 16px; border: 0; border-radius: 20px; background: var(--bianco); text-align: left; }
+.preset button:active { filter: brightness(.94); }
+.preset strong { display: block; font-size: 18px; line-height: 1.15; font-weight: 800; letter-spacing: -.3px; }
+.preset small { display: block; margin-top: 4px; color: var(--grigio); font-size: 14px; line-height: 1.25; }
+.riepilogo-frase { margin: 0 0 8px; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.3; }
+#avviso { position: fixed; z-index: 3; inset: auto 14px calc(92px + var(--sotto)); max-width: 452px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 20px; border-radius: 26px; background: var(--notte); color: var(--su-notte); font-weight: 600; box-shadow: 0 8px 26px rgb(12 35 64 / .3); }
+#avviso span { flex: 1; }
+#avviso button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: color-mix(in srgb, var(--su-notte) 18%, transparent); font-weight: 700; }
+.foglio .grande { margin: 18px 0; text-align: center; font-size: 34px; } .grande .stato { font-size: 34px; padding: 8px 16px; border-radius: 14px; }
+.foglio .sigle + p, .zoom.esempio + p { margin-top: 14px; }
+.zoom.esempio .disegno { height: 230px; padding: 6px 0; }
+.finita .base { grid-template-columns: 1fr 1fr 1fr; } .finita .base .testo { font-size: 20px; padding: 0 6px; } .finita .base .forte { grid-column: 1 / -1; }
 
 /* ---- Zoom sull'elemento ---- */
 .zoom { margin: 12px 0 0; border-radius: 16px; overflow: hidden; background: var(--bianco); }
@@ -201,13 +220,16 @@ a.testo { display: grid; place-items: center; text-decoration: none; }
 
 /* ---- Storico ---- */
 .carta { position: relative; background: var(--bianco); border-radius: 16px; margin-top: 12px; }
-.carta .apri { display: block; width: 100%; padding: 14px 56px 14px 16px; border: 0; background: none; text-align: left; }
+.carta .apri { display: block; width: 100%; padding: 14px 96px 14px 16px; border: 0; background: none; text-align: left; }
 .carta strong { display: block; font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
 .carta small { display: block; color: var(--grigio); font-size: 14px; }
 .carta .menu { position: absolute; top: 0; right: 0; width: 52px; height: 52px; border: 0; background: none; font-size: 20px; font-weight: 800; }
 .impronta { display: flex; gap: 3px; margin: 10px 0 8px; }
 .impronta i { flex: 0 1 16px; height: 16px; border: 2px solid var(--piede); border-radius: 5px; }
 .impronta i.F { background: var(--piede); }
+.carta .stella { position: absolute; top: 0; right: 46px; display: grid; place-items: center; width: 46px; height: 52px; border: 0; background: none; color: var(--grigio); }
+.carta .stella[aria-pressed=true] { color: var(--testo); } .stella[aria-pressed=true] path { fill: currentColor; }
+.carta small b { color: var(--testo); font-weight: 700; }
 .vuoto { padding: 14px 16px; background: var(--bianco); border-radius: 16px; margin: 0; color: var(--grigio); }
 .sigle { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: center; margin: 0; padding: 14px 16px; background: var(--bianco); border-radius: 16px; font-size: 14px; }
 .sigle dt { justify-self: start; }
@@ -253,7 +275,7 @@ dialog::backdrop { background: rgb(6 18 34 / .62); }
 @media (prefers-reduced-motion: reduce) { #apertura { display: none; } }
 @media (max-width: 359px) {
   main, .foglio { padding-inline: 14px; }
-  .lancio { margin-inline: -14px; padding-inline: 14px; }
+  .lancio, .fissi { margin-inline: -14px; padding-inline: 14px; }
   h1, [data-vista=genera] h1 { font-size: 24px; }
   .stati { font-size: 11px; gap: 3px; } .stato { padding: 3px 4px; } .passo strong { font-size: 15px; }
   .segmenti button, .scelte button { font-size: 13px; }

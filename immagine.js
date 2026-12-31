@@ -38,11 +38,19 @@ export async function immagine(svg, { titolo, sotto, righe, nota }) {
   c.save();
   c.translate(30 + (spazio - l * scala) / 2, cima + 20 + (corpo - a * scala) / 2);
   c.scale(scala, scala);
-  c.lineCap = c.lineJoin = 'round';
   const colore = n => COLORI[n.classList.contains('R') ? 'R' : 'L'];
+  // La linea va su un foglio a parte, dove i tratti all'indietro si possono ritagliare senza toccare il ghiaccio.
+  const l2 = Object.assign(document.createElement('canvas'), { width: LARGO, height: alto }).getContext('2d');
+  l2.setTransform(c.getTransform());
+  l2.lineCap = l2.lineJoin = 'round';
   for (const p of svg.querySelectorAll('.linea path')) {
-    c.strokeStyle = colore(p); c.lineWidth = p.getAttribute('stroke-width'); c.stroke(new Path2D(p.getAttribute('d')));
+    l2.strokeStyle = colore(p); l2.lineWidth = p.getAttribute('stroke-width'); l2.stroke(new Path2D(p.getAttribute('d')));
   }
+  const ritaglio = svg.querySelector('.ritaglio');
+  l2.globalCompositeOperation = 'destination-out'; l2.lineCap = 'butt';
+  l2.lineWidth = parseFloat(ritaglio.style.strokeWidth); l2.setLineDash(ritaglio.style.strokeDasharray.split(/[ ,]+/).map(parseFloat));
+  for (const p of ritaglio.children) l2.stroke(new Path2D(p.getAttribute('d')));
+  c.save(); c.resetTransform(); c.drawImage(l2.canvas, 0, 0); c.restore();
   for (const n of svg.querySelectorAll('[transform]')) {
     const m = n.transform.baseVal.consolidate().matrix;
     c.save();

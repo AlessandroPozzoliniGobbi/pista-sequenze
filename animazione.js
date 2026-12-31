@@ -165,7 +165,7 @@ export function disegnaPasso(svg, i, spazioSotto) {
   const vicino = spazioSotto === undefined, scala = pixelPerUnita(svg, vicino ? riquadro(svg, i) : misura(svg).intero);
   const punto = s => { const x = pezzi.findLast(x => x.da <= s); return x.p.getPointAtLength(s - x.da).y; };
   if (vicino) inquadra(svg, i, 500);
-  else scrollTo({ top: altezza(svg, (punto(da) + punto(a)) / 2) - (innerHeight - spazioSotto) / 2, behavior: fermo() ? 'instant' : 'smooth' });
+  else scrollTo({ top: altezza(svg, (punto(da) + punto(a)) / 2) - (innerHeight - spazioSotto + document.querySelector('.barra').offsetHeight) / 2, behavior: fermo() ? 'instant' : 'smooth' });
   if (fermo()) return passa(a);
   corri(svg, { da, a, scala: vicino ? Math.min(scala, 1.2) : scala, velocita: LENTA, minimo: 1500, massimo: 6000, attesa: 450, passa });
 }
