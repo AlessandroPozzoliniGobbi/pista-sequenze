@@ -11,7 +11,7 @@ const CHIAVE = 'pista-sequenze-v1';
 const MAX_STORICO = 10;
 const memoria = {
   opzioni: structuredClone(M.OPZIONI_BASE),
-  impostazioni: { lingua: 'it', formato: 'compatto' },
+  impostazioni: { lingua: 'it', formato: 'compatto', sequenza: 'passi' }, // sequenza: 'passi' | 'disegno'
   storico: [], salvate: [], corrente: null, // corrente: id della sequenza aperta
 };
 try {
@@ -72,6 +72,28 @@ const riga = (azione, valore, testo, sotto = '', segno = '', attivo) =>
   `<button class="riga" data-a="${azione}" data-v="${valore}"${attivo === undefined ? '' : ` aria-pressed="${attivo}"`}><span>${testo}${sotto && `<small>${sotto}</small>`}</span><i aria-hidden="true">${segno}</i></button>`;
 const testo = (azione, etichetta, valore = '', forte) => `<button class="testo ${forte ? 'forte' : ''}" data-a="${azione}" data-v="${valore}">${etichetta}</button>`;
 
+// Traccia della sequenza: blu piede sinistro, rosso piede destro. Scritte e linee restano leggibili a ogni scala.
+function disegno(passi, azione) {
+  const t = M.traccia(passi), punti = t.tratti.flatMap(x => x.punti);
+  const xs = punti.map(p => p[0]), ys = punti.map(p => p[1]);
+  const u = Math.max(1, (Math.max(...xs) - Math.min(...xs)) / 236), margine = 46 * u; // u: unità del disegno per ogni pixel sullo schermo
+  const x0 = Math.min(...xs) - margine, y0 = Math.min(...ys) - margine;
+  const largo = Math.max(...xs) + margine - x0, alto = Math.max(...ys) + margine - y0;
+  const P = ([x, y]) => `${(x - x0).toFixed(1)} ${(alto - y + y0).toFixed(1)}`;
+  const colloca = (p, resto = '') => `transform="translate(${P(p)}) scale(${u.toFixed(3)})${resto}"`;
+  const accanto = (x, px) => [x.punto[0] + x.fuori[0] * px * u, x.punto[1] + x.fuori[1] * px * u];
+  let n = 0;
+  return `<svg class="disegno" viewBox="0 0 ${largo.toFixed(1)} ${alto.toFixed(1)}" style="width:${(largo / u).toFixed()}px" role="img" aria-label="Traccia della sequenza, partenza in basso">
+    ${t.tratti.map(x => `<path class="${x.piede}" d="M${x.punti.map(P).join('L')}"/>`).join('')}
+    <circle class="partenza ${M.ELEMENTO[passi[0].id].ingresso[0]}" r="5" ${colloca(t.tratti[0].punti[0])}/>
+    ${t.fili.map(f => `<path class="freccia ${f.stato[0]}" d="M-6-5L6 0L-6 5Z" ${colloca(f.punto, ` rotate(${(-f.angolo * 180 / Math.PI).toFixed(1)})`)}/><text class="${f.stato[0]}" ${colloca(accanto(f, 28))} dy=".35em">${f.stato}</text>`).join('')}
+    ${t.elementi.map((e, i) => {
+      const el = M.ELEMENTO[passi[i].id], c = passi[i].collegamento;
+      return `<g class="posto ${el.ingresso[0]} ${M.provvisoria(el) ? 'provvisoria' : ''}" ${colloca(accanto(e, 28))} data-a="${azione ? 'passo' : 'dettaglio'}" data-v="${azione ? i : el.id}">
+        <circle class="tocco" r="21"/><circle r="${c ? 8 : 11}"/><text dy=".35em">${c ? '+' : ++n}</text></g>`;
+    }).join('')}</svg>`;
+}
+
 let contenutoFoglio = null;
 function apriFoglio(contenuto) {
   contenutoFoglio = contenuto;
@@ -120,7 +142,9 @@ const VISTE = {
     const v = trova(memoria.corrente);
     if (!v) return ['Sequenza', 'Nessuna sequenza aperta', '<button class="principale" data-a="vai" data-v="genera">Vai al generatore</button>'];
     const intestazione = t => t && `<p class="scheda">${t}</p>`;
+    const disegnata = memoria.impostazioni.sequenza === 'disegno';
     const lista = (passi, azione) => {
+      if (disegnata) return disegno(passi, azione);
       let n = 0;
       const lungo = memoria.impostazioni.formato === 'esteso' ? 'lungo' : '';
       return `<ol class="${modifica && azione ? 'modifica' : ''} ${appenaGenerata ? 'entra' : ''}">` + passi.map((p, i) => {
@@ -132,8 +156,11 @@ const VISTE = {
     };
     const sotto = [quanti(M.lunghezza(v)), v.focus && 'focus: ' + FOCUS[v.focus].toLowerCase(), v.ripetibilita !== 'nessuna' && RIPETI[v.ripetibilita].toLowerCase()];
     return [v.nome || 'Sequenza pronta', sotto.filter(Boolean).join(' · '), `
-      ${intestazione(modifica ? 'Tocca l’elemento da sostituire' : v.ripetibilita === 'opposto' ? 'Prima passata' : '')}
+      ${gruppo('Vista', [premi('sequenza', 'passi', 'Passi', !disegnata), premi('sequenza', 'disegno', 'Disegno', disegnata)])}
+      ${intestazione(modifica ? `Tocca ${disegnata ? 'il numero' : 'l’elemento'} da sostituire` : v.ripetibilita === 'opposto' ? 'Prima passata' : '')}
       ${lista(v.passi, true)}
+      ${disegnata ? '<p class="nota">Partenza in basso, dal pallino. Tocca un numero per sapere che elemento è.</p>' : ''}
+      ${disegnata && v.passi.some(p => M.provvisoria(M.ELEMENTO[p.id])) ? '<p class="nota">Numero tratteggiato: forma provvisoria, manca la traccia ufficiale.</p>' : ''}
       ${v.passi.some(p => p.collegamento) ? '<p class="nota">+ passo di collegamento, non conta nella lunghezza</p>' : ''}
       ${v.ripetibilita === 'ciclo' ? '<p class="nota">↻ Riparti dal numero 01.</p>' : ''}
       ${v.ripetibilita === 'opposto' && !modifica ? `<p class="scheda">Seconda passata, speculare</p>${lista(M.secondaPassata(v), false)}` : ''}
@@ -273,6 +300,7 @@ const AZIONI = {
   avanzate: () => apriFoglio(foglioAvanzate),
   lingua: preferenza('lingua'),
   formato: preferenza('formato'),
+  sequenza: preferenza('sequenza'),
 
   genera() {
     const o = memoria.opzioni, r = M.genera(o);

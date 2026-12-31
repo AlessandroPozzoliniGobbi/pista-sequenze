@@ -1,8 +1,8 @@
 // Uso offline: tutti i file vengono copiati sul telefono alla prima apertura.
 // A ogni modifica dell'app va aumentata VERSIONE, altrimenti i telefoni restano alla copia vecchia.
-const VERSIONE = 'sequenze-2';
+const VERSIONE = 'sequenze-3';
 const FILE = ['./', 'index.html', 'stile.css', 'app.js', 'manifest.webmanifest', 'font/jetbrains-mono.woff2',
-  'motore/index.js', 'motore/catalogo.js', 'motore/motore.js', 'motore/testi.js',
+  'motore/index.js', 'motore/catalogo.js', 'motore/motore.js', 'motore/testi.js', 'motore/traccia.js',
   'icone/icona-180.png', 'icone/icona-192.png', 'icone/icona-512.png'];
 
 self.addEventListener('install', e => e.waitUntil((async () => {

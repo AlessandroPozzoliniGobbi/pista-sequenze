@@ -123,6 +123,18 @@ li:only-child .passo::before { display: none; }
   @keyframes sale { from { transform: translateY(40px); opacity: 0; } }
 }
 
+/* ---- Disegno ---- */
+.disegno { display: block; max-width: 100%; height: auto; margin: 12px auto 0; }
+.disegno path { fill: none; stroke: var(--piede); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.disegno .freccia, .disegno .partenza { fill: var(--piede); stroke: none; }
+.disegno text { fill: var(--piede); font-size: 11px; font-weight: 700; text-anchor: middle; }
+.posto { cursor: pointer; }
+.posto circle { fill: var(--piede); }
+.posto .tocco { fill: transparent; }
+.disegno .posto text { fill: #fff; }
+.provvisoria circle:not(.tocco) { fill: var(--ghiaccio); stroke: var(--piede); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.disegno .provvisoria text { fill: var(--piede); }
+
 /* ---- Storico ---- */
 .carta { position: relative; background: var(--bianco); border: 1px solid var(--bordo); margin-top: 12px; }
 .carta .apri { display: block; width: 100%; padding: 14px 56px 14px 16px; border: 0; background: none; text-align: left; }

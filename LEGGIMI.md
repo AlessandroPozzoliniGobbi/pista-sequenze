@@ -1,6 +1,6 @@
 # Pista / Sequenze
 
-Generatore di sequenze di allenamento. Il disegno delle sequenze non è incluso.
+Generatore di sequenze di allenamento. Ogni sequenza si può vedere come elenco di passi o come traccia disegnata.
 
 - `motore/`: catalogo, regole e ricerca. Non dipende dall'app: per usarlo altrove basta questa cartella (`import { genera } from './motore/index.js'`). `catalogo.json` serve a chi non usa JavaScript.
 - `index.html`, `app.js`, `stile.css`: l'app per telefono.
@@ -20,6 +20,16 @@ e poi http://localhost:8000 nel browser.
 1. Livelli, uscite e pesi dei tag (`fili`, `fluidita`) stanno in `motore/catalogo.js`.
 2. `node strumenti/esporta-catalogo.mjs` aggiorna le tabelle, `npm test` controlla il motore.
 3. Aumentare `VERSIONE` in `sw.js`, altrimenti i telefoni tengono la versione vecchia.
+
+## Come disegna
+
+`motore/traccia.js` calcola un'unica traccia per tutta la sequenza, senza disegni già pronti:
+
+1. comincia una curva nuova solo quando il verso si inverte;
+2. mette gli elementi a distanza costante, quindi la curva si allarga se ne contiene di più;
+3. modifica la curva intorno a ogni elemento (cuspide, anello, cambio di piede).
+
+Chassé, Progressivo, Crossover, Cross Roll, Swing Roll e Mohawk swing hanno una forma provvisoria: mancano le tracce ufficiali. Nel disegno il loro numero è tratteggiato.
 
 ## Come sceglie
 
