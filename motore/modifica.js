@@ -13,15 +13,15 @@ const pesca = (lista, peso, caso) => {
 
 // Gli elementi ammessi in un posto. Quello che c'è già resta sempre possibile: così una soluzione esiste comunque.
 function candidati(passo, o, livelli) {
-  return CATALOGO.filter(e => e.id === passo.id || (!o.escluse.includes(e.famiglia)
+  return [ELEMENTO[passo.id], ...CATALOGO.filter(e => e.id !== passo.id && !o.escluse.includes(e.famiglia)
     && (!o.varianti[e.famiglia] || o.varianti[e.famiglia].includes(e.variante))
-    && (passo.collegamento ? FAMIGLIA[e.famiglia].collegamento : !livelli.length || livelli.includes(e.livello))));
+    && (passo.collegamento ? FAMIGLIA[e.famiglia].collegamento : !livelli.length || livelli.includes(e.livello)))];
 }
 const complete = opzioni => ({ ...OPZIONI_BASE, ...opzioni, varianti: { ...OPZIONI_BASE.varianti, ...opzioni.varianti } });
 
 /**
  * Cambia tutti i passi tranne quelli bloccati (indici). Restituisce i nuovi passi, oppure null se non c'è
- * un'altra sequenza possibile tra quei passi.
+ * un'altra sequenza possibile tra quei passi. opzioni.ammessa(passi), se c'è, scarta i risultati che non la rispettano.
  */
 export function rigenera(seq, bloccati, opzioni = {}, caso = Math.random) {
   const o = complete(opzioni), n = seq.passi.length;
@@ -48,7 +48,7 @@ export function rigenera(seq, bloccati, opzioni = {}, caso = Math.random) {
       passi.push({ ...seq.passi[i], id: e.id });
     }
     const diversi = passi.filter((p, i) => p.id !== seq.passi[i].id).length;
-    if (!diversi) continue;
+    if (!diversi || (o.ammessa && !o.ammessa(passi))) continue;
     const p = punteggio(passi, o) + diversi / n - .25 * doppioni(passi) + .2 * caso();
     if (p > massimo) { migliore = passi; massimo = p; }
   }
@@ -67,7 +67,7 @@ export function cambiaDifficolta(seq, verso, opzioni = {}, caso = Math.random) {
   const posti = seq.passi.map(p => candidati(p, o, []));
   const ora = fatica(seq.passi), salto = Math.max(1, Math.round(seq.passi.filter(p => !p.collegamento).length / 4));
   let migliore = null, meno = Infinity;
-  for (let giro = 0; giro < 5; giro++) {
+  for (let giro = 0; giro < (o.ammessa ? 60 : 5); giro++) {
     const gusto = posti.map(l => new Map(l.map(e => [e.id, 3 * caso()]))), memo = new Map();
     // Il modo migliore di completare dal posto i con una certa difficoltà ancora da spendere.
     const completa = (i, s, resto) => {
@@ -89,6 +89,7 @@ export function cambiaDifficolta(seq, verso, opzioni = {}, caso = Math.random) {
       let x = completa(0, inizio, ora + verso * d);
       if (!x) continue;
       const passi = seq.passi.map(p => { const q = { ...p, id: x.id }; x = x.poi; return q; });
+      if (o.ammessa && !o.ammessa(passi)) continue;
       if (doppioni(passi) - d < meno) { migliore = passi; meno = doppioni(passi) - d; }
       break;
     }

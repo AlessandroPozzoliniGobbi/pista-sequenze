@@ -36,7 +36,11 @@ e poi http://localhost:8000 nel browser.
 2. mette gli elementi a distanza costante, quindi la curva si allarga se ne contiene di più;
 3. modifica la curva intorno a ogni elemento (cuspide, anello, cambio di piede).
 
-Chassé, Progressivo, Crossover, Cross Roll, Swing Roll e Mohawk swing hanno una forma provvisoria: mancano le tracce ufficiali. Nel disegno il loro numero è tratteggiato.
+Crossover e Cross Roll hanno una forma provvisoria. Nel disegno il loro numero è tratteggiato.
+
+## Cluster
+
+Il pulsante **Cluster** crea due combinazioni di tre turni difficili, una per piede, con un passo di collegamento in mezzo. Segue il manuale ISU 2026-27 per il Technical Panel di singolo: valgono venda, controvenda, controtre, boccola e twizzle da almeno 2 giri; il filo d'uscita di un turno è quello d'ingresso del successivo; tra le due combinazioni si può ripetere un solo tipo di turno. La regola è in `motore/cluster.js`.
 
 ## Come sceglie
 
@@ -44,7 +48,7 @@ Il motore calcola prima quali strade portano a una sequenza completa, quindi se 
 
 - **Fili**: elementi che lavorano sul filo, e tutti e quattro i fili toccati.
 - **Avanti / indietro**: quanti elementi cambiano direzione.
-- **Fluidità**: passi e turni che scorrono (Progressivo, Crossover, Cross Roll, Swing Roll…).
+- **Fluidità**: passi e turni che scorrono (Chassé, Crossover, Cross Roll, Swing Roll…).
 - **Varietà**: quante famiglie diverse compaiono.
 - **Step sequence**: turni difficili diversi, piedi e sensi di rotazione equilibrati, varietà. Non è conforme ISU.
 

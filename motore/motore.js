@@ -14,7 +14,7 @@ export const OPZIONI_BASE = {
   livelli: [],               // vuoto = tutti; altrimenti sottoinsieme di F, M, D
   ripetibilita: 'nessuna',   // 'nessuna' | 'ciclo' | 'opposto'
   escluse: [],               // id famiglie
-  varianti: { mohawk: ['open'], choctaw: ['open'] },
+  varianti: { mohawk: ['open'], choctaw: ['open'], twizzle: ['1', '1.5', '2'] },
   collegamenti: false,       // consente al massimo 2 passi tra due elementi
   stile: 'libera',           // 'libera' | 'step' (step sequence libera, non ISU)
 };

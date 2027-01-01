@@ -32,6 +32,9 @@ try {
     memoria.preset = letta.preset ?? null;
     const valida = v => M.verifica(v).length === 0;
     Object.assign(memoria.opzioni, letta.opzioni);
+    memoria.opzioni.varianti = { ...M.OPZIONI_BASE.varianti, ...letta.opzioni?.varianti };
+    memoria.opzioni.escluse = memoria.opzioni.escluse.filter(f => !M.FAMIGLIA[f]?.ritirata);
+    if (M.FAMIGLIA[memoria.opzioni.partenza]?.ritirata) memoria.opzioni.partenza = null;
     Object.assign(memoria.impostazioni, letta.impostazioni);
     memoria.storico = letta.storico.filter(valida);
     memoria.salvate = letta.salvate.filter(valida);
@@ -68,6 +71,7 @@ const PRESET = {
   tre: { nome: 'Solo tre', sotto: '6 tre di fila', opzioni: { lunghezza: 6, escluse: M.FAMIGLIE.map(f => f.id).filter(f => f !== 'three') } },
   debole: { nome: 'Piede debole', sotto: 'Scegli il tuo piede', opzioni: { lunghezza: 8 } }, // il focus viene dalle impostazioni
   sfida: { nome: 'Sfida', sotto: '12 elementi, media e difficile', opzioni: { lunghezza: 12, livelli: ['M', 'D'], tag: ['varieta'] } },
+  cluster: { nome: 'Cluster', sotto: '3 turni difficili per piede, secondo la regola ISU', crea: M.generaCluster },
 };
 const RIPETI = { nessuna: 'Nessuna', ciclo: 'Ciclo', opposto: 'Piede opposto' };
 const ERRORI = {
@@ -291,7 +295,8 @@ const VISTE = {
       ${intestazione(bloccati ? `Tocca ${disegnata ? 'i numeri' : 'gli elementi'} da tenere` : modifica ? `Tocca ${disegnata ? 'il numero' : 'l’elemento'} da sostituire` : v.ripetibilita === 'opposto' ? 'Prima passata' : '')}
       ${lista(v.passi, true)}
       ${disegnata ? '<p class="nota">Partenza in basso, dal pallino. Linea piena: avanti. Tratteggiata: indietro. Tocca un numero per sapere che elemento è.</p>' : ''}
-      ${disegnata && v.passi.some(p => M.provvisoria(M.ELEMENTO[p.id])) ? '<p class="nota">Numero tratteggiato: forma provvisoria, manca la traccia ufficiale.</p>' : ''}
+      ${disegnata && v.passi.some(p => M.provvisoria(M.ELEMENTO[p.id])) ? '<p class="nota">Numero tratteggiato: forma provvisoria.</p>' : ''}
+      ${v.preset === 'cluster' ? `<p class="nota">${M.eCluster(v.passi) ? 'Due cluster, uno per piede: tre turni di fila senza cambiare piede, al massimo un tipo di turno ripetuto. Regola ISU 2026-27 per il singolo.' : 'Dopo le tue modifiche non sono più due cluster secondo la regola ISU.'}</p>` : ''}
       ${v.passi.some(p => p.collegamento) ? '<p class="nota">+ passo di collegamento, non conta nella lunghezza</p>' : ''}
       ${v.ripetibilita === 'ciclo' ? '<p class="nota">↻ Riparti dal numero 01.</p>' : ''}
       ${v.ripetibilita === 'opposto' && !modifica && !bloccati ? `<p class="scheda">Seconda passata, speculare</p>${lista(M.secondaPassata(v), false)}` : ''}
@@ -475,12 +480,12 @@ const foglioPartenza = () => `<h2 id="foglio-titolo">Elemento di partenza</h2><d
 
 const foglioAvanzate = () => {
   const o = memoria.opzioni;
-  const varianti = f => gruppo(`Varianti di ${nomeFamiglia(f)}`, M.FAMIGLIA[f].varianti.map(v => premi('variante', `${f}:${v.id}`, v[lingua()], o.varianti[f].includes(v.id))));
+  const varianti = f => gruppo(`Varianti di ${nomeFamiglia(f)}`, M.FAMIGLIA[f].varianti.map(v => premi('variante', `${f}:${v.id}`, v[lingua()], o.varianti[f].includes(v.id))), f === 'twizzle' ? 'scelte' : 'segmenti');
   return `<h2 id="foglio-titolo">Opzioni avanzate</h2>
     ${gruppo('Stile', [premi('stile', 'libera', 'Libero', o.stile === 'libera'), premi('stile', 'step', 'Step sequence', o.stile === 'step')])}
     ${o.stile === 'step' ? '<p class="nota">Più turni difficili, piedi e sensi di rotazione equilibrati. Per allenamento: non è una step sequence conforme ISU.</p>' : ''}
     ${gruppo('Passi di collegamento', [premi('collegamenti', '', 'No', !o.collegamenti), premi('collegamenti', '1', 'Fino a 2 tra elementi', o.collegamenti)])}
-    ${varianti('mohawk')}${varianti('choctaw')}
+    ${varianti('mohawk')}${varianti('choctaw')}${varianti('twizzle')}
     <fieldset><legend>Elementi ammessi (tocca per escludere)</legend><div class="scelte">
     ${M.FAMIGLIE.map(f => premi('escludi', f.id, f[lingua()], !o.escluse.includes(f.id))).join('')}</div></fieldset>
     <div class="azioni">${testo('chiudi', 'Fatto', '', true)}</div>`;
@@ -496,7 +501,7 @@ const foglioDettaglio = (id, posizione, passi, i) => () => {
 
 // Scheda di una famiglia: disegno, spiegazione ed errori. Si sceglie da quale filo partire.
 function apriScheda(f, variante, s) {
-  const tutte = M.CATALOGO.filter(e => e.famiglia === f), fam = M.FAMIGLIA[f], t = scheda(f);
+  const tutte = Object.values(M.ELEMENTO).filter(e => e.famiglia === f), fam = M.FAMIGLIA[f], t = scheda(f);
   const e = tutte.find(e => (e.variante ?? '') === variante && e.ingresso === s) ?? tutte.find(e => (e.variante ?? '') === variante) ?? tutte[0];
   const va = e.variante ?? '', altra = fam[lingua() === 'it' ? 'isu' : 'it'];
   const y = foglio.open && contenutoFoglio?.scheda === f ? foglio.scrollTop : 0;
@@ -504,7 +509,7 @@ function apriScheda(f, variante, s) {
     ${altra === nomeFamiglia(f) ? '' : `<p class="nota">${lingua() === 'it' ? 'Nome ISU' : 'In italiano'}: ${altra}</p>`}
     <div class="zoom" data-i="0">${tela([{ id: e.id }], '', false)}</div>
     <h3>Da quale filo parti</h3><div class="partenze">${M.STATI.map(x => `<button data-a="scheda" data-v="${f}:${va}:${x}" aria-pressed="${x === e.ingresso}" ${tutte.some(y => y.ingresso === x) ? '' : 'disabled'}>${stato(x)}</button>`).join('')}</div>
-    ${fam.varianti ? gruppo('Variante', fam.varianti.map(v => premi('scheda', `${f}:${v.id}:${e.ingresso}`, v[lingua()], v.id === va))) : ''}
+    ${fam.varianti ? gruppo('Variante', fam.varianti.map(v => premi('scheda', `${f}:${v.id}:${e.ingresso}`, v[lingua()], v.id === va)), fam.varianti.length > 3 ? 'scelte' : 'segmenti') : ''}
     <h3>Come si riconosce</h3><p>${t.come}</p>
     <h3>${stati(e)}</h3>${M.spiega(e).slice(0, -1).map(x => `<div>${x}</div>`).join('')}
     <h3>Errori più comuni</h3><ul class="errori">${t.errori.map(x => `<li>${x}</li>`).join('')}</ul>${t.nota ? `<p class="nota">${t.nota}</p>` : ''}
@@ -687,7 +692,8 @@ function sostituisci(i, a) {
 function opzioniDi(v) {
   const presenti = [...new Set(v.passi.filter(p => !p.collegamento).map(p => M.ELEMENTO[p.id].livello))], o = v.opzioni;
   const livelli = o ? o.livelli.length ? [...new Set([...o.livelli, ...presenti])] : [] : v.manuale ? [] : presenti;
-  return { ...o, livelli, tag: v.tag, focus: v.focus, stile: v.stile };
+  const cluster = v.preset === 'cluster' && M.eCluster(v.passi) && { escluse: M.FAMIGLIE.map(f => f.id).filter(f => !M.TURNI_CLUSTER.includes(f)), livelli: [], varianti: { twizzle: ['2', '2.5', '3', '3.5'] }, ammessa: M.eCluster };
+  return { ...o, livelli, tag: v.tag, focus: v.focus, stile: v.stile, ...cluster };
 }
 function cambiaPassi(v, passi, frase) {
   const prima = fotografa();
@@ -776,7 +782,7 @@ const AZIONI = {
 
   genera() {
     const scelto = PRESET[memoria.preset];
-    const o = scelto ? { ...M.OPZIONI_BASE, ...scelto.opzioni, ...(memoria.preset === 'debole' && { focus: memoria.impostazioni.debole }) } : memoria.opzioni, r = M.genera(o);
+    const o = scelto ? { ...M.OPZIONI_BASE, ...scelto.opzioni, ...(memoria.preset === 'debole' && { focus: memoria.impostazioni.debole }) } : memoria.opzioni, r = scelto?.crea ? { ok: true, sequenza: scelto.crea() } : M.genera(o);
     if (!r.ok) {
       vai('genera');
       // Dopo l'eventuale cambio di vista, che azzera l'errore.

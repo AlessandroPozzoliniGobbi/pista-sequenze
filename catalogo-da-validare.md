@@ -1,6 +1,6 @@
-# Catalogo da validare
+# Catalogo
 
-132 varianti. Le note "Da confermare" sono scelte che i documenti lasciavano aperte.
+172 varianti.
 
 ## Tre (Three-turn)
 
@@ -69,8 +69,6 @@
 
 ## Twizzle (Twizzle)
 
-**Da confermare:** Solo giri interi, 1 o 2, verso la curva d’ingresso e con uscita uguale all’ingresso.
-
 | Variante | Ingresso | Uscita | Rotazione | Livello |
 |---|---|---|---|:---:|
 | Twizzle 1 giro | L-FO | L-FO | antioraria | M |
@@ -81,6 +79,14 @@
 | Twizzle 1 giro | R-FI | R-FI | antioraria | M |
 | Twizzle 1 giro | R-BO | R-BO | antioraria | D |
 | Twizzle 1 giro | R-BI | R-BI | oraria | D |
+| Twizzle 1 giro e mezzo | L-FO | L-BI | antioraria | M |
+| Twizzle 1 giro e mezzo | L-FI | L-BO | oraria | M |
+| Twizzle 1 giro e mezzo | L-BO | L-FI | oraria | D |
+| Twizzle 1 giro e mezzo | L-BI | L-FO | antioraria | D |
+| Twizzle 1 giro e mezzo | R-FO | R-BI | oraria | M |
+| Twizzle 1 giro e mezzo | R-FI | R-BO | antioraria | M |
+| Twizzle 1 giro e mezzo | R-BO | R-FI | antioraria | D |
+| Twizzle 1 giro e mezzo | R-BI | R-FO | oraria | D |
 | Twizzle 2 giri | L-FO | L-FO | antioraria | M |
 | Twizzle 2 giri | L-FI | L-FI | oraria | M |
 | Twizzle 2 giri | L-BO | L-BO | oraria | D |
@@ -89,10 +95,48 @@
 | Twizzle 2 giri | R-FI | R-FI | antioraria | M |
 | Twizzle 2 giri | R-BO | R-BO | antioraria | D |
 | Twizzle 2 giri | R-BI | R-BI | oraria | D |
+| Twizzle 2 giri e mezzo | L-FO | L-BI | antioraria | M |
+| Twizzle 2 giri e mezzo | L-FI | L-BO | oraria | M |
+| Twizzle 2 giri e mezzo | L-BO | L-FI | oraria | D |
+| Twizzle 2 giri e mezzo | L-BI | L-FO | antioraria | D |
+| Twizzle 2 giri e mezzo | R-FO | R-BI | oraria | M |
+| Twizzle 2 giri e mezzo | R-FI | R-BO | antioraria | M |
+| Twizzle 2 giri e mezzo | R-BO | R-FI | antioraria | D |
+| Twizzle 2 giri e mezzo | R-BI | R-FO | oraria | D |
+| Twizzle 3 giri | L-FO | L-FO | antioraria | D |
+| Twizzle 3 giri | L-FI | L-FI | oraria | D |
+| Twizzle 3 giri | L-BO | L-BO | oraria | D |
+| Twizzle 3 giri | L-BI | L-BI | antioraria | D |
+| Twizzle 3 giri | R-FO | R-FO | oraria | D |
+| Twizzle 3 giri | R-FI | R-FI | antioraria | D |
+| Twizzle 3 giri | R-BO | R-BO | antioraria | D |
+| Twizzle 3 giri | R-BI | R-BI | oraria | D |
+| Twizzle 3 giri e mezzo | L-FO | L-BI | antioraria | D |
+| Twizzle 3 giri e mezzo | L-FI | L-BO | oraria | D |
+| Twizzle 3 giri e mezzo | L-BO | L-FI | oraria | D |
+| Twizzle 3 giri e mezzo | L-BI | L-FO | antioraria | D |
+| Twizzle 3 giri e mezzo | R-FO | R-BI | oraria | D |
+| Twizzle 3 giri e mezzo | R-FI | R-BO | antioraria | D |
+| Twizzle 3 giri e mezzo | R-BO | R-FI | antioraria | D |
+| Twizzle 3 giri e mezzo | R-BI | R-FO | oraria | D |
+| Twizzle 4 giri | L-FO | L-FO | antioraria | D |
+| Twizzle 4 giri | L-FI | L-FI | oraria | D |
+| Twizzle 4 giri | L-BO | L-BO | oraria | D |
+| Twizzle 4 giri | L-BI | L-BI | antioraria | D |
+| Twizzle 4 giri | R-FO | R-FO | oraria | D |
+| Twizzle 4 giri | R-FI | R-FI | antioraria | D |
+| Twizzle 4 giri | R-BO | R-BO | antioraria | D |
+| Twizzle 4 giri | R-BI | R-BI | oraria | D |
+| Twizzle 4 giri e mezzo | L-FO | L-BI | antioraria | D |
+| Twizzle 4 giri e mezzo | L-FI | L-BO | oraria | D |
+| Twizzle 4 giri e mezzo | L-BO | L-FI | oraria | D |
+| Twizzle 4 giri e mezzo | L-BI | L-FO | antioraria | D |
+| Twizzle 4 giri e mezzo | R-FO | R-BI | oraria | D |
+| Twizzle 4 giri e mezzo | R-FI | R-BO | antioraria | D |
+| Twizzle 4 giri e mezzo | R-BO | R-FI | antioraria | D |
+| Twizzle 4 giri e mezzo | R-BI | R-FO | oraria | D |
 
 ## Mohawk (Mohawk)
-
-**Da confermare:** Senso di rotazione: verso la curva d’ingresso.
 
 | Variante | Ingresso | Uscita | Rotazione | Livello |
 |---|---|---|---|:---:|
@@ -122,8 +166,6 @@
 | Mohawk swing | R-BI | L-FI | oraria | D |
 
 ## Choctaw (Choctaw)
-
-**Da confermare:** Senso di rotazione: verso la curva d’ingresso.
 
 | Variante | Ingresso | Uscita | Rotazione | Livello |
 |---|---|---|---|:---:|
@@ -159,8 +201,6 @@
 
 ## Chassé (Chassé)
 
-**Da confermare:** Solo da esterno a interno dell’altro piede, sulla stessa curva.
-
 | Variante | Ingresso | Uscita | Rotazione | Livello |
 |---|---|---|---|:---:|
 | Chassé | L-FO | R-FI | — | F |
@@ -168,24 +208,7 @@
 | Chassé | R-FO | L-FI | — | F |
 | Chassé | R-BO | L-BI | — | F |
 
-## Progressivo (Progressive)
-
-**Da confermare:** Cambia piede e filo restando sulla stessa curva (esterno → interno e interno → esterno).
-
-| Variante | Ingresso | Uscita | Rotazione | Livello |
-|---|---|---|---|:---:|
-| Progressivo | L-FO | R-FI | — | F |
-| Progressivo | L-FI | R-FO | — | F |
-| Progressivo | L-BO | R-BI | — | F |
-| Progressivo | L-BI | R-BO | — | F |
-| Progressivo | R-FO | L-FI | — | F |
-| Progressivo | R-FI | L-FO | — | F |
-| Progressivo | R-BO | L-BI | — | F |
-| Progressivo | R-BI | L-BO | — | F |
-
 ## Crossover (Crossover)
-
-**Da confermare:** Spinta su esterno e incrocio su interno dell’altro piede, sulla stessa curva.
 
 | Variante | Ingresso | Uscita | Rotazione | Livello |
 |---|---|---|---|:---:|
@@ -196,8 +219,6 @@
 
 ## Cross Roll (Cross Roll)
 
-**Da confermare:** Solo da esterno a esterno dell’altro piede: la curva si inverte.
-
 | Variante | Ingresso | Uscita | Rotazione | Livello |
 |---|---|---|---|:---:|
 | Cross Roll | L-FO | R-FO | — | F |
@@ -206,8 +227,6 @@
 | Cross Roll | R-BO | L-BO | — | F |
 
 ## Swing Roll (Swing Roll)
-
-**Da confermare:** Piede e filo restano gli stessi.
 
 | Variante | Ingresso | Uscita | Rotazione | Livello |
 |---|---|---|---|:---:|

@@ -357,3 +357,4 @@ main .preset { margin-bottom: 14px; }
 .foglio .nota a { color: inherit; }
 .riferimento-scheda { margin-top: 16px; }
 .muta.nuova { padding-left: 18px; gap: 6px; background: var(--bianco); color: var(--testo); } .muta.nuova button { background: var(--ghiaccio); } .muta.nuova button:last-child { background: var(--notte); color: var(--su-notte); }
+.preset [data-v=cluster] { grid-column: 1 / -1; min-height: 76px; }

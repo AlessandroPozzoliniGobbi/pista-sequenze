@@ -30,9 +30,9 @@ test('la curva è coerente con i lobi descritti nel documento', () => {
 
 test('livelli personali con le eccezioni', () => {
   const l = id => el[id].livello;
-  assert.deepEqual(['three-L-BO', 'bracket-L-FO', 'bracket-R-BI', 'counter-R-FO', 'counter-R-FI', 'twizzle-2-L-FI', 'twizzle-1-L-BI',
+  assert.deepEqual(['three-L-BO', 'bracket-L-FO', 'bracket-R-BI', 'counter-R-FO', 'counter-R-FI', 'twizzle-2-L-FI', 'twizzle-1-L-BI', 'twizzle-3.5-L-FO',
     'mohawk-open-L-FI', 'mohawk-open-L-BI', 'mohawk-open-L-FO', 'mohawk-closed-L-FI', 'choctaw-open-L-FO', 'choctaw-open-L-FI', 'swingroll-L-FO'].map(l),
-    ['F', 'M', 'D', 'D', 'M', 'M', 'D', 'F', 'F', 'M', 'D', 'D', 'M', 'M']);
+    ['F', 'M', 'D', 'D', 'M', 'M', 'D', 'D', 'F', 'F', 'M', 'D', 'D', 'M', 'M']);
 });
 
 test('ogni elemento ha lo speculare con lo stesso livello', () => {
@@ -92,7 +92,7 @@ test('sostituzioni sempre valide, troncate solo se serve', () => {
     const prima = JSON.stringify(s);
     s.passi.forEach((p, i) => {
       const alt = M.alternative(s, i);
-      assert.ok(alt.length);
+      assert.ok(alt.length || p.collegamento); // da un filo interno c'è un solo passo di collegamento
       for (const a of alt) {
         assert.deepEqual(M.verifica(a.sequenza), [], a.id);
         if (!a.tronca) assert.equal(a.sequenza.passi.length, s.passi.length);

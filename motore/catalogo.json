@@ -8,7 +8,7 @@
    "collegamento": false,
    "fili": 0.5,
    "fluidita": 0.6,
-   "daConfermare": null
+   "ritirata": false
   },
   {
    "id": "bracket",
@@ -18,7 +18,7 @@
    "collegamento": false,
    "fili": 0.8,
    "fluidita": 0.2,
-   "daConfermare": null
+   "ritirata": false
   },
   {
    "id": "rocker",
@@ -28,7 +28,7 @@
    "collegamento": false,
    "fili": 1,
    "fluidita": 0.4,
-   "daConfermare": null
+   "ritirata": false
   },
   {
    "id": "counter",
@@ -38,7 +38,7 @@
    "collegamento": false,
    "fili": 1,
    "fluidita": 0.4,
-   "daConfermare": null
+   "ritirata": false
   },
   {
    "id": "loop",
@@ -48,7 +48,7 @@
    "collegamento": false,
    "fili": 1,
    "fluidita": 0.3,
-   "daConfermare": null
+   "ritirata": false
   },
   {
    "id": "twizzle",
@@ -62,16 +62,52 @@
      "giri": 1
     },
     {
+     "id": "1.5",
+     "it": "1 giro e mezzo",
+     "isu": "1.5 rotations",
+     "giri": 1.5
+    },
+    {
      "id": "2",
      "it": "2 giri",
      "isu": "2 rotations",
      "giri": 2
+    },
+    {
+     "id": "2.5",
+     "it": "2 giri e mezzo",
+     "isu": "2.5 rotations",
+     "giri": 2.5
+    },
+    {
+     "id": "3",
+     "it": "3 giri",
+     "isu": "3 rotations",
+     "giri": 3
+    },
+    {
+     "id": "3.5",
+     "it": "3 giri e mezzo",
+     "isu": "3.5 rotations",
+     "giri": 3.5
+    },
+    {
+     "id": "4",
+     "it": "4 giri",
+     "isu": "4 rotations",
+     "giri": 4
+    },
+    {
+     "id": "4.5",
+     "it": "4 giri e mezzo",
+     "isu": "4.5 rotations",
+     "giri": 4.5
     }
    ],
    "collegamento": false,
    "fili": 0.5,
    "fluidita": 0.4,
-   "daConfermare": "Solo giri interi, 1 o 2, verso la curva d’ingresso e con uscita uguale all’ingresso."
+   "ritirata": false
   },
   {
    "id": "mohawk",
@@ -97,7 +133,7 @@
    "collegamento": false,
    "fili": 0.3,
    "fluidita": 0.7,
-   "daConfermare": "Senso di rotazione: verso la curva d’ingresso."
+   "ritirata": false
   },
   {
    "id": "choctaw",
@@ -118,7 +154,7 @@
    "collegamento": false,
    "fili": 0.7,
    "fluidita": 0.5,
-   "daConfermare": "Senso di rotazione: verso la curva d’ingresso."
+   "ritirata": false
   },
   {
    "id": "change",
@@ -128,7 +164,7 @@
    "collegamento": false,
    "fili": 1,
    "fluidita": 0.8,
-   "daConfermare": null
+   "ritirata": false
   },
   {
    "id": "chasse",
@@ -138,17 +174,7 @@
    "collegamento": true,
    "fili": 0.1,
    "fluidita": 0.8,
-   "daConfermare": "Solo da esterno a interno dell’altro piede, sulla stessa curva."
-  },
-  {
-   "id": "progressive",
-   "it": "Progressivo",
-   "isu": "Progressive",
-   "varianti": null,
-   "collegamento": true,
-   "fili": 0.1,
-   "fluidita": 1,
-   "daConfermare": "Cambia piede e filo restando sulla stessa curva (esterno → interno e interno → esterno)."
+   "ritirata": false
   },
   {
    "id": "crossover",
@@ -158,7 +184,7 @@
    "collegamento": true,
    "fili": 0.1,
    "fluidita": 1,
-   "daConfermare": "Spinta su esterno e incrocio su interno dell’altro piede, sulla stessa curva."
+   "ritirata": false
   },
   {
    "id": "crossroll",
@@ -168,7 +194,7 @@
    "collegamento": true,
    "fili": 0.5,
    "fluidita": 1,
-   "daConfermare": "Solo da esterno a esterno dell’altro piede: la curva si inverte."
+   "ritirata": false
   },
   {
    "id": "swingroll",
@@ -178,7 +204,7 @@
    "collegamento": true,
    "fili": 0.6,
    "fluidita": 1,
-   "daConfermare": "Piede e filo restano gli stessi."
+   "ritirata": false
   }
  ],
  "elementi": [
@@ -663,6 +689,86 @@
    "giri": 1
   },
   {
+   "id": "twizzle-1.5-L-FO",
+   "famiglia": "twizzle",
+   "variante": "1.5",
+   "ingresso": "L-FO",
+   "uscita": "L-BI",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": 1.5
+  },
+  {
+   "id": "twizzle-1.5-L-FI",
+   "famiglia": "twizzle",
+   "variante": "1.5",
+   "ingresso": "L-FI",
+   "uscita": "L-BO",
+   "livello": "M",
+   "senso": "CW",
+   "giri": 1.5
+  },
+  {
+   "id": "twizzle-1.5-L-BO",
+   "famiglia": "twizzle",
+   "variante": "1.5",
+   "ingresso": "L-BO",
+   "uscita": "L-FI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 1.5
+  },
+  {
+   "id": "twizzle-1.5-L-BI",
+   "famiglia": "twizzle",
+   "variante": "1.5",
+   "ingresso": "L-BI",
+   "uscita": "L-FO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 1.5
+  },
+  {
+   "id": "twizzle-1.5-R-FO",
+   "famiglia": "twizzle",
+   "variante": "1.5",
+   "ingresso": "R-FO",
+   "uscita": "R-BI",
+   "livello": "M",
+   "senso": "CW",
+   "giri": 1.5
+  },
+  {
+   "id": "twizzle-1.5-R-FI",
+   "famiglia": "twizzle",
+   "variante": "1.5",
+   "ingresso": "R-FI",
+   "uscita": "R-BO",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": 1.5
+  },
+  {
+   "id": "twizzle-1.5-R-BO",
+   "famiglia": "twizzle",
+   "variante": "1.5",
+   "ingresso": "R-BO",
+   "uscita": "R-FI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 1.5
+  },
+  {
+   "id": "twizzle-1.5-R-BI",
+   "famiglia": "twizzle",
+   "variante": "1.5",
+   "ingresso": "R-BI",
+   "uscita": "R-FO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 1.5
+  },
+  {
    "id": "twizzle-2-L-FO",
    "famiglia": "twizzle",
    "variante": "2",
@@ -741,6 +847,406 @@
    "livello": "D",
    "senso": "CW",
    "giri": 2
+  },
+  {
+   "id": "twizzle-2.5-L-FO",
+   "famiglia": "twizzle",
+   "variante": "2.5",
+   "ingresso": "L-FO",
+   "uscita": "L-BI",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": 2.5
+  },
+  {
+   "id": "twizzle-2.5-L-FI",
+   "famiglia": "twizzle",
+   "variante": "2.5",
+   "ingresso": "L-FI",
+   "uscita": "L-BO",
+   "livello": "M",
+   "senso": "CW",
+   "giri": 2.5
+  },
+  {
+   "id": "twizzle-2.5-L-BO",
+   "famiglia": "twizzle",
+   "variante": "2.5",
+   "ingresso": "L-BO",
+   "uscita": "L-FI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 2.5
+  },
+  {
+   "id": "twizzle-2.5-L-BI",
+   "famiglia": "twizzle",
+   "variante": "2.5",
+   "ingresso": "L-BI",
+   "uscita": "L-FO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 2.5
+  },
+  {
+   "id": "twizzle-2.5-R-FO",
+   "famiglia": "twizzle",
+   "variante": "2.5",
+   "ingresso": "R-FO",
+   "uscita": "R-BI",
+   "livello": "M",
+   "senso": "CW",
+   "giri": 2.5
+  },
+  {
+   "id": "twizzle-2.5-R-FI",
+   "famiglia": "twizzle",
+   "variante": "2.5",
+   "ingresso": "R-FI",
+   "uscita": "R-BO",
+   "livello": "M",
+   "senso": "CCW",
+   "giri": 2.5
+  },
+  {
+   "id": "twizzle-2.5-R-BO",
+   "famiglia": "twizzle",
+   "variante": "2.5",
+   "ingresso": "R-BO",
+   "uscita": "R-FI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 2.5
+  },
+  {
+   "id": "twizzle-2.5-R-BI",
+   "famiglia": "twizzle",
+   "variante": "2.5",
+   "ingresso": "R-BI",
+   "uscita": "R-FO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 2.5
+  },
+  {
+   "id": "twizzle-3-L-FO",
+   "famiglia": "twizzle",
+   "variante": "3",
+   "ingresso": "L-FO",
+   "uscita": "L-FO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 3
+  },
+  {
+   "id": "twizzle-3-L-FI",
+   "famiglia": "twizzle",
+   "variante": "3",
+   "ingresso": "L-FI",
+   "uscita": "L-FI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 3
+  },
+  {
+   "id": "twizzle-3-L-BO",
+   "famiglia": "twizzle",
+   "variante": "3",
+   "ingresso": "L-BO",
+   "uscita": "L-BO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 3
+  },
+  {
+   "id": "twizzle-3-L-BI",
+   "famiglia": "twizzle",
+   "variante": "3",
+   "ingresso": "L-BI",
+   "uscita": "L-BI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 3
+  },
+  {
+   "id": "twizzle-3-R-FO",
+   "famiglia": "twizzle",
+   "variante": "3",
+   "ingresso": "R-FO",
+   "uscita": "R-FO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 3
+  },
+  {
+   "id": "twizzle-3-R-FI",
+   "famiglia": "twizzle",
+   "variante": "3",
+   "ingresso": "R-FI",
+   "uscita": "R-FI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 3
+  },
+  {
+   "id": "twizzle-3-R-BO",
+   "famiglia": "twizzle",
+   "variante": "3",
+   "ingresso": "R-BO",
+   "uscita": "R-BO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 3
+  },
+  {
+   "id": "twizzle-3-R-BI",
+   "famiglia": "twizzle",
+   "variante": "3",
+   "ingresso": "R-BI",
+   "uscita": "R-BI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 3
+  },
+  {
+   "id": "twizzle-3.5-L-FO",
+   "famiglia": "twizzle",
+   "variante": "3.5",
+   "ingresso": "L-FO",
+   "uscita": "L-BI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 3.5
+  },
+  {
+   "id": "twizzle-3.5-L-FI",
+   "famiglia": "twizzle",
+   "variante": "3.5",
+   "ingresso": "L-FI",
+   "uscita": "L-BO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 3.5
+  },
+  {
+   "id": "twizzle-3.5-L-BO",
+   "famiglia": "twizzle",
+   "variante": "3.5",
+   "ingresso": "L-BO",
+   "uscita": "L-FI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 3.5
+  },
+  {
+   "id": "twizzle-3.5-L-BI",
+   "famiglia": "twizzle",
+   "variante": "3.5",
+   "ingresso": "L-BI",
+   "uscita": "L-FO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 3.5
+  },
+  {
+   "id": "twizzle-3.5-R-FO",
+   "famiglia": "twizzle",
+   "variante": "3.5",
+   "ingresso": "R-FO",
+   "uscita": "R-BI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 3.5
+  },
+  {
+   "id": "twizzle-3.5-R-FI",
+   "famiglia": "twizzle",
+   "variante": "3.5",
+   "ingresso": "R-FI",
+   "uscita": "R-BO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 3.5
+  },
+  {
+   "id": "twizzle-3.5-R-BO",
+   "famiglia": "twizzle",
+   "variante": "3.5",
+   "ingresso": "R-BO",
+   "uscita": "R-FI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 3.5
+  },
+  {
+   "id": "twizzle-3.5-R-BI",
+   "famiglia": "twizzle",
+   "variante": "3.5",
+   "ingresso": "R-BI",
+   "uscita": "R-FO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 3.5
+  },
+  {
+   "id": "twizzle-4-L-FO",
+   "famiglia": "twizzle",
+   "variante": "4",
+   "ingresso": "L-FO",
+   "uscita": "L-FO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 4
+  },
+  {
+   "id": "twizzle-4-L-FI",
+   "famiglia": "twizzle",
+   "variante": "4",
+   "ingresso": "L-FI",
+   "uscita": "L-FI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 4
+  },
+  {
+   "id": "twizzle-4-L-BO",
+   "famiglia": "twizzle",
+   "variante": "4",
+   "ingresso": "L-BO",
+   "uscita": "L-BO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 4
+  },
+  {
+   "id": "twizzle-4-L-BI",
+   "famiglia": "twizzle",
+   "variante": "4",
+   "ingresso": "L-BI",
+   "uscita": "L-BI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 4
+  },
+  {
+   "id": "twizzle-4-R-FO",
+   "famiglia": "twizzle",
+   "variante": "4",
+   "ingresso": "R-FO",
+   "uscita": "R-FO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 4
+  },
+  {
+   "id": "twizzle-4-R-FI",
+   "famiglia": "twizzle",
+   "variante": "4",
+   "ingresso": "R-FI",
+   "uscita": "R-FI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 4
+  },
+  {
+   "id": "twizzle-4-R-BO",
+   "famiglia": "twizzle",
+   "variante": "4",
+   "ingresso": "R-BO",
+   "uscita": "R-BO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 4
+  },
+  {
+   "id": "twizzle-4-R-BI",
+   "famiglia": "twizzle",
+   "variante": "4",
+   "ingresso": "R-BI",
+   "uscita": "R-BI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 4
+  },
+  {
+   "id": "twizzle-4.5-L-FO",
+   "famiglia": "twizzle",
+   "variante": "4.5",
+   "ingresso": "L-FO",
+   "uscita": "L-BI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 4.5
+  },
+  {
+   "id": "twizzle-4.5-L-FI",
+   "famiglia": "twizzle",
+   "variante": "4.5",
+   "ingresso": "L-FI",
+   "uscita": "L-BO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 4.5
+  },
+  {
+   "id": "twizzle-4.5-L-BO",
+   "famiglia": "twizzle",
+   "variante": "4.5",
+   "ingresso": "L-BO",
+   "uscita": "L-FI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 4.5
+  },
+  {
+   "id": "twizzle-4.5-L-BI",
+   "famiglia": "twizzle",
+   "variante": "4.5",
+   "ingresso": "L-BI",
+   "uscita": "L-FO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 4.5
+  },
+  {
+   "id": "twizzle-4.5-R-FO",
+   "famiglia": "twizzle",
+   "variante": "4.5",
+   "ingresso": "R-FO",
+   "uscita": "R-BI",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 4.5
+  },
+  {
+   "id": "twizzle-4.5-R-FI",
+   "famiglia": "twizzle",
+   "variante": "4.5",
+   "ingresso": "R-FI",
+   "uscita": "R-BO",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 4.5
+  },
+  {
+   "id": "twizzle-4.5-R-BO",
+   "famiglia": "twizzle",
+   "variante": "4.5",
+   "ingresso": "R-BO",
+   "uscita": "R-FI",
+   "livello": "D",
+   "senso": "CCW",
+   "giri": 4.5
+  },
+  {
+   "id": "twizzle-4.5-R-BI",
+   "famiglia": "twizzle",
+   "variante": "4.5",
+   "ingresso": "R-BI",
+   "uscita": "R-FO",
+   "livello": "D",
+   "senso": "CW",
+   "giri": 4.5
   },
   {
    "id": "mohawk-open-L-FO",
@@ -1258,86 +1764,6 @@
    "variante": null,
    "ingresso": "R-BO",
    "uscita": "L-BI",
-   "livello": "F",
-   "senso": null,
-   "giri": null
-  },
-  {
-   "id": "progressive-L-FO",
-   "famiglia": "progressive",
-   "variante": null,
-   "ingresso": "L-FO",
-   "uscita": "R-FI",
-   "livello": "F",
-   "senso": null,
-   "giri": null
-  },
-  {
-   "id": "progressive-L-FI",
-   "famiglia": "progressive",
-   "variante": null,
-   "ingresso": "L-FI",
-   "uscita": "R-FO",
-   "livello": "F",
-   "senso": null,
-   "giri": null
-  },
-  {
-   "id": "progressive-L-BO",
-   "famiglia": "progressive",
-   "variante": null,
-   "ingresso": "L-BO",
-   "uscita": "R-BI",
-   "livello": "F",
-   "senso": null,
-   "giri": null
-  },
-  {
-   "id": "progressive-L-BI",
-   "famiglia": "progressive",
-   "variante": null,
-   "ingresso": "L-BI",
-   "uscita": "R-BO",
-   "livello": "F",
-   "senso": null,
-   "giri": null
-  },
-  {
-   "id": "progressive-R-FO",
-   "famiglia": "progressive",
-   "variante": null,
-   "ingresso": "R-FO",
-   "uscita": "L-FI",
-   "livello": "F",
-   "senso": null,
-   "giri": null
-  },
-  {
-   "id": "progressive-R-FI",
-   "famiglia": "progressive",
-   "variante": null,
-   "ingresso": "R-FI",
-   "uscita": "L-FO",
-   "livello": "F",
-   "senso": null,
-   "giri": null
-  },
-  {
-   "id": "progressive-R-BO",
-   "famiglia": "progressive",
-   "variante": null,
-   "ingresso": "R-BO",
-   "uscita": "L-BI",
-   "livello": "F",
-   "senso": null,
-   "giri": null
-  },
-  {
-   "id": "progressive-R-BI",
-   "famiglia": "progressive",
-   "variante": null,
-   "ingresso": "R-BI",
-   "uscita": "L-BO",
    "livello": "F",
    "senso": null,
    "giri": null

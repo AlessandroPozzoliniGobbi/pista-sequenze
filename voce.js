@@ -3,7 +3,7 @@ import { nome } from './motore/index.js';
 
 const sintesi = globalThis.speechSynthesis;
 // Come scrivere i nomi perché la voce italiana li dica bene. Sullo schermo restano quelli veri.
-const DETTO = { Controtre: 'Controtré', Choctaw: 'Cioctó', '1 giro': 'un giro', '2 giri': 'due giri' };
+const DETTO = { Controtre: 'Controtré', Choctaw: 'Cioctó', '1 giro': 'un giro', '2 giri': 'due giri', '3 giri': 'tre giri', '4 giri': 'quattro giri' };
 const piede = s => s[0] === 'L' ? 'piede sinistro' : 'piede destro';
 const come = s => `${s[2] === 'F' ? 'avanti' : 'indietro'} ${s[3] === 'O' ? 'esterno' : 'interno'}`;
 
