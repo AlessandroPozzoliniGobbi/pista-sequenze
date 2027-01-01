@@ -358,3 +358,8 @@ main .preset { margin-bottom: 14px; }
 .riferimento-scheda { margin-top: 16px; }
 .muta.nuova { padding-left: 18px; gap: 6px; background: var(--bianco); color: var(--testo); } .muta.nuova button { background: var(--ghiaccio); } .muta.nuova button:last-child { background: var(--notte); color: var(--su-notte); }
 .preset [data-v=cluster] { grid-column: 1 / -1; min-height: 76px; }
+.passo strong small { display: block; color: var(--grigio); font-size: 13px; font-weight: 600; }
+.in-cluster { margin-top: 14px; }
+
+/* ---- Voto sotto la sequenza ---- */
+.voto { margin-top: 26px; } .voto h2 { margin: 0 0 10px; } .voto .scelte { display: grid; grid-template-columns: repeat(3, 1fr); } .voto .scelte button { padding: 0 6px; min-height: 48px; border-radius: 24px; }

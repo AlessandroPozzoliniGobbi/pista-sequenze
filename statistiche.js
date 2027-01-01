@@ -1,4 +1,4 @@
-// Conta che cosa si è allenato davvero: solo le sequenze provate in pista. Nessuna interfaccia.
+// Conta che cosa si è allenato davvero: solo le sequenze a cui si è dato un voto. Nessuna interfaccia.
 import { ELEMENTO, FAMIGLIA, FAMIGLIE } from './motore/index.js';
 
 /** diario: [{ quando, esito, passi: [id] }]. da: istante da cui contare. */

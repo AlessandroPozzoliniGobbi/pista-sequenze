@@ -1,5 +1,6 @@
 // Motore: genera, verifica e modifica sequenze. Modulo puro, senza interfaccia.
 import { CATALOGO, ELEMENTO, FAMIGLIA, FAMIGLIE, STATI, specchia, elementoSpeculare } from './catalogo.js';
+import { clusterIntatti, inserisciCluster, quantiElementi } from './cluster.js';
 
 export const LUNGHEZZA_MIN = 2;
 export const LUNGHEZZA_MAX = 24;
@@ -15,6 +16,7 @@ export const OPZIONI_BASE = {
   ripetibilita: 'nessuna',   // 'nessuna' | 'ciclo' | 'opposto'
   escluse: [],               // id famiglie
   varianti: { mohawk: ['open'], choctaw: ['open'], twizzle: ['1', '1.5', '2'] },
+  cluster: false,            // un elemento diventa un cluster: tre turni difficili, contati come uno
   collegamenti: false,       // consente al massimo 2 passi tra due elementi
   stile: 'libera',           // 'libera' | 'step' (step sequence libera, non ISU)
 };
@@ -88,7 +90,7 @@ function ammessi(o) {
 
 /**
  * Restituisce { ok: true, sequenza } oppure { ok: false, errore }.
- * errore: 'lunghezza' | 'partenza_esclusa' | 'partenza_livello' | 'nessun_elemento' | 'impossibile'
+ * errore: 'lunghezza' | 'partenza_esclusa' | 'partenza_livello' | 'nessun_elemento' | 'impossibile' | 'cluster'
  */
 export function genera(opzioni = {}, caso = Math.random) {
   const o = { ...OPZIONI_BASE, ...opzioni, varianti: { ...OPZIONI_BASE.varianti, ...opzioni.varianti } };
@@ -158,7 +160,20 @@ export function genera(opzioni = {}, caso = Math.random) {
     if (p > massimoPunti + 1e-9) { migliori = [passi]; massimoPunti = p; }
     else if (p > massimoPunti - 1e-9) migliori.push(passi);
   }
-  const sequenza = { passi: migliori[Math.floor(caso() * migliori.length)], ripetibilita: o.ripetibilita };
+  let passi = migliori[Math.floor(caso() * migliori.length)];
+  if (o.cluster) {
+    // Il cluster prende il posto di un elemento che parte e arriva sugli stessi fili, così il resto non cambia.
+    const metti = p => {
+      const posti = p.map((_, i) => i).filter(i => i || !o.partenza), prova = () => posti.splice(Math.floor(caso() * posti.length), 1)[0];
+      while (posti.length) { const q = inserisciCluster(p, prova(), o.escluse, caso); if (q) return q; }
+      return null;
+    };
+    let con = metti(passi);
+    for (let i = 0; i < 80 && !con; i++) con = metti(tentativo());
+    if (!con) return { ok: false, errore: 'cluster' };
+    passi = con;
+  }
+  const sequenza = { passi, ripetibilita: o.ripetibilita };
   const difetti = verifica(sequenza);
   if (difetti.length) throw new Error('Sequenza non valida: ' + difetti.join('; '));
   return { ok: true, sequenza };
@@ -166,7 +181,7 @@ export function genera(opzioni = {}, caso = Math.random) {
 
 // ---- Verifica --------------------------------------------------------------
 
-export const lunghezza = seq => principali(seq.passi).length;
+export const lunghezza = seq => quantiElementi(seq.passi);
 
 /** Elenco dei difetti strutturali; vuoto se la sequenza è valida. */
 export function verifica({ passi, ripetibilita }) {
@@ -206,7 +221,7 @@ function applica(seq, i, id) {
   const perdeRipetibilita = !seRipetibile(elementi(passi), seq.ripetibilita);
   return {
     id, tronca, perdeRipetibilita,
-    rimossi: lunghezza(seq) - passi.filter(p => !p.collegamento).length,
+    rimossi: lunghezza(seq) - quantiElementi(passi),
     sequenza: { ...seq, passi, ripetibilita: perdeRipetibilita ? 'nessuna' : seq.ripetibilita },
   };
 }
@@ -223,5 +238,6 @@ export function alternative(seq, i) {
       && (i === 0 || e.ingresso === attuale.ingresso))
     .map(e => applica(seq, i, e.id))
     // Il primo elemento può partire da un altro stato solo se il seguito resta intatto.
-    .filter(a => !a.tronca || ELEMENTO[a.id].ingresso === attuale.ingresso);
+    .filter(a => !a.tronca || ELEMENTO[a.id].ingresso === attuale.ingresso)
+    .filter(a => clusterIntatti(a.sequenza.passi));
 }

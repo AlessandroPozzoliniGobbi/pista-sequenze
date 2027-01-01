@@ -68,15 +68,16 @@ const ESITI = { facile: 'Facile', giusta: 'Giusta', difficile: 'Difficile' };
 // Preset: scelte pronte che non toccano le opzioni del generatore.
 const PRESET = {
   riscaldamento: { nome: 'Riscaldamento', sotto: '6 elementi facili e fluidi', opzioni: { lunghezza: 6, livelli: ['F'], tag: ['fluidita'] } },
-  tre: { nome: 'Solo tre', sotto: '6 tre di fila', opzioni: { lunghezza: 6, escluse: M.FAMIGLIE.map(f => f.id).filter(f => f !== 'three') } },
   debole: { nome: 'Piede debole', sotto: 'Scegli il tuo piede', opzioni: { lunghezza: 8 } }, // il focus viene dalle impostazioni
-  sfida: { nome: 'Sfida', sotto: '12 elementi, media e difficile', opzioni: { lunghezza: 12, livelli: ['M', 'D'], tag: ['varieta'] } },
-  cluster: { nome: 'Cluster', sotto: '3 turni difficili per piede, secondo la regola ISU', crea: M.generaCluster },
+  cluster: { nome: 'Cluster', sotto: '3 turni difficili di fila, sullo stesso piede', crea: M.generaCluster },
 };
+const RITIRATI = { tre: 'Solo tre', sfida: 'Sfida' }; // preset non più proposti: le sequenze salvate tengono il loro titolo
+const nomePreset = id => PRESET[id]?.nome ?? RITIRATI[id];
 const RIPETI = { nessuna: 'Nessuna', ciclo: 'Ciclo', opposto: 'Piede opposto' };
 const ERRORI = {
   partenza_esclusa: 'L’elemento di partenza è escluso nelle opzioni avanzate. Riammettilo o scegline un altro.',
   partenza_livello: 'L’elemento di partenza non esiste nella difficoltà scelta. Cambia difficoltà o partenza.',
+  cluster: 'Con queste scelte il cluster non entra nella sequenza. Riammetti qualche turno difficile, allunga la sequenza o togli il cluster.',
   nessun_elemento: 'Con queste esclusioni e questa difficoltà non resta nessun elemento. Togli qualche esclusione.',
   impossibile: 'Nessuna sequenza rispetta tutte queste scelte. Togli un’esclusione, cambia la ripetibilità o attiva i collegamenti.',
 };
@@ -87,7 +88,7 @@ const nomeFamiglia = id => M.FAMIGLIA[id][lingua()];
 const stato = s => `<span class="stato ${s[0]} ${s[2]}">${M.stato(s, memoria.impostazioni.formato, lingua())}</span>`;
 const stati = e => `<span class="stati ${memoria.impostazioni.formato}">${stato(e.ingresso)}<i>→</i>${stato(e.uscita)}</span>`;
 const quanti = n => `${n} element${n === 1 ? 'o' : 'i'}`;
-const titoloDi = v => v.nome || PRESET[v.preset]?.nome || (v.manuale ? 'Costruita a mano' : v.stile === 'step' ? 'Step sequence libera' : v.tag.map(t => TAG[t]).join(' + ') || 'Allenamento libero');
+const titoloDi = v => v.nome || nomePreset(v.preset) || (v.manuale ? 'Costruita a mano' : v.stile === 'step' ? 'Step sequence libera' : v.tag.map(t => TAG[t]).join(' + ') || 'Allenamento libero');
 
 function quando(ms) {
   const d = new Date(ms), oggi = new Date(), ieri = new Date();
@@ -187,7 +188,7 @@ function tela(passi, azione, conNomi = true) {
   };
   const linee = t.tratti.map(lama).join(''), id = `ritaglio${telaio++}`, riquadro = `x="0" y="0" width="${largo.toFixed(1)}" height="${alto.toFixed(1)}"`;
   const ritaglio = `<mask id="${id}" maskUnits="userSpaceOnUse" ${riquadro}><rect ${riquadro} fill="#fff"/><g class="ritaglio" style="stroke-width:${8 * u};stroke-dasharray:${5 * u} ${9 * u}">${indietro.join('')}</g></mask>`;
-  let n = 0;
+  const cifre = M.numeri(passi);
   return `<svg class="disegno" data-passi="${passi.map(p => p.id)}" viewBox="0 0 ${largo.toFixed(1)} ${alto.toFixed(1)}" style="width:${(largo / u).toFixed()}px" role="img" aria-label="Traccia della sequenza, partenza in basso">
     ${ritaglio}${!semplice() ? `<use class="solco-luce" href="#linea${telaio}" transform="translate(${1.3 * u} ${1.7 * u})"/><use class="solco-ombra" href="#linea${telaio}" transform="translate(${-.9 * u} ${-1.1 * u})"/>` : ''}<g class="linea" id="linea${telaio}" mask="url(#${id})">${linee}</g>
     <circle class="partenza ${M.ELEMENTO[passi[0].id].ingresso[0]}" r="5" ${colloca(t.tratti[0].punti[0])}/>
@@ -195,7 +196,7 @@ function tela(passi, azione, conNomi = true) {
     ${t.elementi.map((e, i) => {
       const el = M.ELEMENTO[passi[i].id], c = passi[i].collegamento;
       return `<g class="posto ${el.ingresso[0]} ${M.provvisoria(el) ? 'provvisoria' : ''} ${azione && bloccati?.has(i) ? 'fermo' : ''}" ${colloca(accanto(e, 28))} data-a="${azione ? 'passo' : 'dettaglio'}" data-v="${azione ? i : el.id}" data-i="${i}">
-        <circle class="tocco" r="21"/><circle r="${c ? 8 : 11}"/><text class="cifra" dy=".35em">${c ? '+' : ++n}</text>${nomi[i] ? nomi[i].righe.map((t, k, l) => `<text class="nome" x="${nomi[i].dx}" y="${nomi[i].dy + (k - (l.length - 1) / 2) * 14}" dy=".35em" style="text-anchor:${nomi[i].lato}">${t}</text>`).join('') : ''}</g>`;
+        <circle class="tocco" r="21"/><circle r="${c ? 8 : 11}"/><text class="cifra" dy=".35em">${cifre[i]}</text>${nomi[i] ? nomi[i].righe.map((t, k, l) => `<text class="nome" x="${nomi[i].dx}" y="${nomi[i].dy + (k - (l.length - 1) / 2) * 14}" dy=".35em" style="text-anchor:${nomi[i].lato}">${t}</text>`).join('') : ''}</g>`;
     }).join('')}</svg>`;
 }
 const disegno = (passi, azione) => `<div class="traccia">${modifica || bloccati ? '' : `<div class="comandi">${testo('rivedi', 'Rivedi')}${testo('guida', 'Passo per passo')}</div>`}${tela(passi, azione)}</div>`;
@@ -231,7 +232,7 @@ const fissi = () => bloccati ? `<div class="lancio due"><button class="testo" da
 // Che cosa si sta per generare, in una frase.
 function riepilogo(o) {
   const livelli = o.livelli.length ? `difficoltà ${['F', 'M', 'D'].filter(l => o.livelli.includes(l)).map(l => LIVELLI[l]).join(' e ')}` : 'ogni difficoltà';
-  return [quanti(o.lunghezza), livelli, o.focus && `focus ${FOCUS[o.focus].toLowerCase()}`, o.partenza && `si parte da ${nomeFamiglia(o.partenza)}`,
+  return [quanti(o.lunghezza), o.cluster && 'con un cluster', livelli, o.focus && `focus ${FOCUS[o.focus].toLowerCase()}`, o.partenza && `si parte da ${nomeFamiglia(o.partenza)}`,
     ...o.tag.map(t => TAG[t].toLowerCase()), o.ripetibilita !== 'nessuna' && RIPETI[o.ripetibilita].toLowerCase()].filter(Boolean).join(', ');
 }
 
@@ -253,7 +254,7 @@ const VISTE = {
     if (o.collegamenti) avanzate.push('collegamenti attivi');
     return ['Generatore', 'Crea una sequenza per l’allenamento', `
       <div class="preset">${Object.entries(PRESET).map(([id, p]) => `<button data-a="preset" data-v="${id}"><strong>${p.nome}</strong><small>${id === 'debole' && memoria.impostazioni.debole ? `8 elementi, focus ${FOCUS[memoria.impostazioni.debole].toLowerCase()}` : p.sotto}</small></button>`).join('')}</div>
-      <div class="elenco">${riga('vai', 'costruisci', 'Costruisci a mano', memoria.bozza.passi.length ? `Hai una sequenza a metà: ${quanti(memoria.bozza.passi.length)}` : 'Scegli un elemento alla volta, solo tra i compatibili', '›')}${riga('vai', 'schede', 'Schede degli elementi', 'Come si riconoscono e gli errori più comuni', '›')}</div>
+      <div class="elenco">${riga('vai', 'costruisci', 'Costruisci a mano', memoria.bozza.passi.length ? `Hai una sequenza a metà: ${quanti(M.lunghezza(memoria.bozza))}` : 'Scegli un elemento alla volta, solo tra i compatibili', '›')}${riga('vai', 'schede', 'Schede degli elementi', 'Come si riconoscono e gli errori più comuni', '›')}</div>
       <p class="scheda">Oppure scegli tu</p>
       <h2>Lunghezza</h2>
       <div class="riga lunghezza">
@@ -265,6 +266,8 @@ const VISTE = {
       ${gruppo('Focus piede', [['', 'Nessuno'], ['L', 'Sinistro'], ['R', 'Destro']].map(([v, t]) => premi('focus', v, t, (o.focus ?? '') === v)))}
       ${gruppo('Obiettivo', Object.entries(TAG).map(([v, t]) => premi('tag', v, t, o.tag.includes(v))), 'scelte due')}
       ${gruppo('Difficoltà', [premi('livello', '', 'Tutte', !o.livelli.length), ...['F', 'M', 'D'].map(l => premi('livello', l, l, o.livelli.includes(l)))])}
+      ${gruppo('Cluster', [premi('cluster', '', 'No', !o.cluster), premi('cluster', '1', 'Aggiungine uno', o.cluster)])}
+      ${o.cluster ? '<p class="nota">Tre turni difficili di fila sullo stesso piede, al posto di un elemento. Contano come uno.</p>' : ''}
       ${gruppo('Ripetibilità', Object.entries(RIPETI).map(([v, t]) => premi('ripeti', v, t, o.ripetibilita === v)))}
       ${o.ripetibilita === 'ciclo' ? '<p class="nota">Finisce nello stesso stato da cui parte.</p>' : ''}
       ${o.ripetibilita === 'opposto' ? '<p class="nota">La seconda passata è speculare, sull’altro piede.</p>' : ''}
@@ -280,26 +283,24 @@ const VISTE = {
     const disegnata = memoria.impostazioni.sequenza === 'disegno';
     const lista = (passi, azione) => {
       if (disegnata) return disegno(passi, azione);
-      let n = 0;
+      const cifre = M.numeri(passi);
       const lungo = memoria.impostazioni.formato === 'esteso' ? 'lungo' : '';
       return `<ol class="${modifica && azione ? 'modifica' : bloccati && azione ? 'blocca' : ''} ${appenaGenerata ? 'entra' : ''}">` + passi.map((p, i) => {
         const e = M.ELEMENTO[p.id];
         const colore = s => s[0] === 'L' ? 'var(--sinistro)' : 'var(--destro)';
         return `<li style="--i:${i};--entra:${colore(e.ingresso)};--esce:${colore(e.uscita)}"><button class="passo ${lungo} ${p.collegamento ? 'collegamento' : ''}" data-a="${azione ? 'passo' : 'dettaglio'}" data-v="${azione ? i : p.id}" data-i="${i}"${bloccati && azione ? ` aria-pressed="${bloccati.has(i)}"` : ''}>
-          <span class="numero">${p.collegamento ? '+' : ++n}</span>${simbolo(e.famiglia)}<strong>${nome(e)}</strong>${stati(e)}</button></li>`;
+          <span class="numero">${cifre[i]}</span>${simbolo(e.famiglia)}<strong>${nome(e)}${p.cluster && cifre[i].length > 1 ? '<small>Cluster</small>' : ''}</strong>${stati(e)}</button></li>`;
       }).join('') + '</ol>';
     };
     const sotto = [quanti(M.lunghezza(v)), v.focus && 'focus: ' + FOCUS[v.focus].toLowerCase(), v.ripetibilita !== 'nessuna' && RIPETI[v.ripetibilita].toLowerCase()];
-    return [v.nome || PRESET[v.preset]?.nome || 'Sequenza pronta', sotto.filter(Boolean).join(' · '), `
+    return [v.nome || nomePreset(v.preset) || 'Sequenza pronta', sotto.filter(Boolean).join(' · '), `
       ${gruppo('Vista', [premi('sequenza', 'passi', 'Passi', !disegnata), premi('sequenza', 'disegno', 'Disegno', disegnata)])}
       ${intestazione(bloccati ? `Tocca ${disegnata ? 'i numeri' : 'gli elementi'} da tenere` : modifica ? `Tocca ${disegnata ? 'il numero' : 'l’elemento'} da sostituire` : v.ripetibilita === 'opposto' ? 'Prima passata' : '')}
       ${lista(v.passi, true)}
-      ${disegnata ? '<p class="nota">Partenza in basso, dal pallino. Linea piena: avanti. Tratteggiata: indietro. Tocca un numero per sapere che elemento è.</p>' : ''}
-      ${disegnata && v.passi.some(p => M.provvisoria(M.ELEMENTO[p.id])) ? '<p class="nota">Numero tratteggiato: forma provvisoria.</p>' : ''}
-      ${v.preset === 'cluster' ? `<p class="nota">${M.eCluster(v.passi) ? 'Due cluster, uno per piede: tre turni di fila senza cambiare piede, al massimo un tipo di turno ripetuto. Regola ISU 2026-27 per il singolo.' : 'Dopo le tue modifiche non sono più due cluster secondo la regola ISU.'}</p>` : ''}
-      ${v.passi.some(p => p.collegamento) ? '<p class="nota">+ passo di collegamento, non conta nella lunghezza</p>' : ''}
-      ${v.ripetibilita === 'ciclo' ? '<p class="nota">↻ Riparti dal numero 01.</p>' : ''}
+      ${!disegnata && v.passi.some(p => p.collegamento) ? '<p class="nota">+ passo di collegamento, non conta nella lunghezza</p>' : ''}
+      ${!disegnata && v.ripetibilita === 'ciclo' ? '<p class="nota">↻ Riparti dal numero 01.</p>' : ''}
       ${v.ripetibilita === 'opposto' && !modifica && !bloccati ? `<p class="scheda">Seconda passata, speculare</p>${lista(M.secondaPassata(v), false)}` : ''}
+      ${modifica || bloccati ? '' : `<section class="voto"><h2>Com’è andata?</h2><div class="scelte">${Object.entries(ESITI).map(([k, t]) => `<button data-a="valuta" data-v="${k}">${t}</button>`).join('')}</div>${v.prove?.length ? `<p class="nota">${v.prove.length === 1 ? 'Votata' : `Votata ${v.prove.length} volte, l’ultima`}: ${ESITI[v.prove.at(-1).esito].toLowerCase()}, ${quando(v.prove.at(-1).quando).toLowerCase()}</p>` : ''}</section>`}
       ${fissi()}`];
   },
 
@@ -315,7 +316,7 @@ const VISTE = {
       return viste.length ? `<h2>${titolo}</h2>${viste.map(carta).join('')}` : vuoto && !lista.length ? `<h2>${titolo}</h2><p class="vuoto">${vuoto}</p>` : '';
     };
     return ['Storico', `Preferite, salvate e ultime ${MAX_STORICO} generate`, `
-      ${riga('vai', 'statistiche', 'Statistiche', memoria.diario.length ? 'Che cosa alleni di più e che cosa eviti' : 'Si riempiono con le sequenze che provi in pista', '›')}
+      ${riga('vai', 'statistiche', 'Statistiche', memoria.diario.length ? 'Che cosa alleni di più e che cosa eviti' : 'Si riempiono con le sequenze che voti', '›')}
       ${memoriaAttiva ? '' : '<p class="errore">Il telefono non permette di salvare: alla chiusura le sequenze andranno perse.</p>'}
       ${tutte.length > 3 ? `<div class="filtri">${gruppo('Difficoltà', [['', 'Tutte'], ['F', 'Facile'], ['M', 'Media'], ['D', 'Difficile']].map(([v, t]) => premi('filtraLivello', v, t, filtro.livello === v)))}
       ${gruppo('Piede', [['', 'Tutti'], ['L', 'Sinistro'], ['R', 'Destro']].map(([v, t]) => premi('filtraPiede', v, t, filtro.piede === v)))}</div>` : ''}
@@ -328,13 +329,13 @@ const VISTE = {
   costruisci() {
     const { stato: s, passi } = memoria.bozza, scelte = M.seguenti(passi, s), ora = passi.length ? M.ELEMENTO[passi.at(-1).id].uscita : s;
     const r = M.ripetibile(passi), tocca = (i, coppie) => coppie.map(([v, t]) => premi('statoBozza', i + v, t, s[i] === v));
-    return ['Costruisci', passi.length ? `${quanti(passi.length)}, ora sei su ${ora}` : 'Un elemento alla volta', `
-      ${passi.length ? `<ol class="bozza">${passi.map((p, i) => `<li class="${M.ELEMENTO[p.id].ingresso[0]}"><b>${i + 1}</b>${nome(M.ELEMENTO[p.id])}</li>`).join('')}</ol>
+    return ['Costruisci', passi.length ? `${quanti(M.lunghezza(memoria.bozza))}, ora sei su ${ora}` : 'Un elemento alla volta', `
+      ${passi.length ? `<ol class="bozza">${passi.map((p, i) => `<li class="${M.ELEMENTO[p.id].ingresso[0]}"><b>${M.numeri(passi)[i]}</b>${nome(M.ELEMENTO[p.id])}</li>`).join('')}</ol>
         <div class="azioni">${testo('togliUltimo', 'Togli ultimo')}${testo('vediBozza', 'Disegno')}${testo('ricomincia', 'Ricomincia')}</div>
         ${r ? `<p class="nota">${r === 'ciclo' ? 'Finisce come comincia: puoi ripeterla in ciclo.' : 'Finisce sul piede opposto: puoi ripeterla speculare.'}</p>` : ''}`
       : `${gruppo('Piede', tocca(0, [['L', 'Sinistro'], ['R', 'Destro']]))}${gruppo('Direzione', tocca(2, [['F', 'Avanti'], ['B', 'Indietro']]))}${gruppo('Filo', tocca(3, [['O', 'Esterno'], ['I', 'Interno']]))}`}
       <h2>${passi.length ? 'E poi?' : 'Primo elemento'}</h2>
-      ${scelte.length ? `<div class="elenco">${scelte.map(e => riga('aggiungi', e.id, `${simbolo(e.famiglia)}${nome(e)}<br>${stati(e)}`, '', `<span class="livello">${e.livello}</span>`)).join('')}</div>` : `<p class="vuoto">Hai raggiunto ${M.LUNGHEZZA_MAX} elementi, il massimo.</p>`}
+      ${scelte.length ? `<div class="elenco">${passi.length + 3 <= M.LUNGHEZZA_MAX ? riga('aggiungiCluster', '', 'Cluster', 'Tre turni difficili di fila su questo piede, scelti a caso', '+') : ''}${scelte.map(e => riga('aggiungi', e.id, `${simbolo(e.famiglia)}${nome(e)}<br>${stati(e)}`, '', `<span class="livello">${e.livello}</span>`)).join('')}</div>` : `<p class="vuoto">Hai raggiunto ${M.LUNGHEZZA_MAX} elementi, il massimo.</p>`}
       ${passi.length > 1 ? '<div class="lancio"><button class="principale" data-a="usaBozza">Usa questa sequenza</button></div>' : ''}`];
   },
 
@@ -343,9 +344,9 @@ const VISTE = {
     const barra = (nomeBarra, n, massimo, classe = '') => `<div class="barra-dato ${classe}"><span>${nomeBarra}</span><i style="--q:${n / massimo}"></i><b>${n}</b></div>`;
     const barre = righe => { const m = Math.max(1, ...righe.map(r => r[1])); return `<div class="dati">${righe.map(([x, n, c]) => barra(x, n, m, c)).join('')}</div>`; };
     const filtri = memoria.diario.length ? gruppo('Periodo', [premi('periodo', 'mese', 'Ultimi 30 giorni', periodo === 'mese'), premi('periodo', 'sempre', 'Sempre', periodo === 'sempre')]) : '';
-    if (!t.prove) return ['Statistiche', 'Solo le sequenze provate in pista', `${filtri}<p class="vuoto">${memoria.diario.length ? 'Nessuna prova negli ultimi 30 giorni.' : 'Ancora nessuna prova. Quando finisci una sequenza in modalità pista, tocca com’è andata: da lì nascono le statistiche.'}</p>`];
+    if (!t.prove) return ['Statistiche', 'Solo le sequenze che hai votato', `${filtri}<p class="vuoto">${memoria.diario.length ? 'Nessuna prova negli ultimi 30 giorni.' : 'Ancora nessun voto. Dopo aver provato una sequenza, tocca com’è andata: lo trovi sotto la sequenza e alla fine della modalità pista.'}</p>`];
     const q = k => Math.round(100 * t.piede[k] / t.elementi);
-    return ['Statistiche', 'Solo le sequenze provate in pista', `${filtri}
+    return ['Statistiche', 'Solo le sequenze che hai votato', `${filtri}
       <div class="numeri"><p><b>${t.prove}</b>${t.prove === 1 ? 'prova' : 'prove'}</p><p><b>${t.elementi}</b>${t.elementi === 1 ? 'elemento' : 'elementi'}</p></div>
       <h2>Piede d’ingresso</h2>${barre([['Sinistro', t.piede.L, 'L'], ['Destro', t.piede.R, 'R']])}<p class="nota">${q('L') === q('R') ? 'Lavorano allo stesso modo.' : `Il ${q('L') > q('R') ? 'sinistro' : 'destro'} lavora di più: ${Math.max(q('L'), q('R'))}% degli elementi.`}</p>
       <h2>Direzione e filo d’ingresso</h2>${barre([['Avanti esterno', t.filo.FO], ['Avanti interno', t.filo.FI], ['Indietro esterno', t.filo.BO], ['Indietro interno', t.filo.BI]])}
@@ -409,7 +410,7 @@ function mostraPasso(svg, i) {
   const ultimo = i === ids.length - 1, altra = ultimo && seguente && seguente !== svg;
   const [piede, , ...resto] = M.spiega(e); // direzione e filo si leggono già nelle sigle
   pannello.innerHTML = `<div class="testata"><h2>${simbolo(e.famiglia)}${nome(e)}</h2>${tastoVoce()}<button class="chiudi" data-a="fineGuida" aria-label="Chiudi">✕</button></div>
-    <div class="riepilogo">${stati(e)}<span>${posto === '+' ? 'Collegamento' : `Elemento ${posto} di ${numeri.filter(n => n !== '+').length}`}</span></div>
+    <div class="riepilogo">${stati(e)}<span>${posto === '+' ? 'Collegamento' : `Elemento ${posto} di ${new Set(numeri.filter(n => n !== '+').map(n => parseInt(n))).size}`}</span></div>
     <p>${[piede, ...resto].join(' ')}</p>
     <div class="azioni"><button class="testo" data-a="vaiPasso" data-v="${i - 1}" ${i ? '' : 'disabled'}>Indietro</button>${testo('vaiPasso', 'Ripeti', i)}
     ${altra ? testo('altraPassata', 'Altro piede', '', true) : ultimo ? testo('fineGuida', 'Fine', '', true) : testo('vaiPasso', 'Avanti', i + 1, true)}</div>`;
@@ -494,7 +495,7 @@ const foglioAvanzate = () => {
 const foglioDettaglio = (id, posizione, passi, i) => () => {
   const e = M.ELEMENTO[id];
   return `<div class="testata"><h2 id="foglio-titolo">${simbolo(e.famiglia)}${nome(e)}</h2><span class="livello" aria-label="Livello ${e.livello}">${e.livello}</span></div>
-    ${stati(e)}${passi ? `<div class="zoom" data-i="${i}">${tela(passi, '', false)}</div>` : ''}<h3>In parole semplici</h3>${M.spiega(e).map(t => `<div>${t}</div>`).join('')}
+    ${stati(e)}${passi ? `<div class="zoom" data-i="${i}">${tela(passi, '', false)}</div>` : ''}${passi && M.provvisoria(e) ? '<p class="nota">La forma di questa traccia è provvisoria.</p>' : ''}<h3>In parole semplici</h3>${M.spiega(e).map(t => `<div>${t}</div>`).join('')}
     <div class="elenco riferimento-scheda">${riga('scheda', `${e.famiglia}:${e.variante ?? ''}:${e.ingresso}`, 'Scheda dell’elemento', 'Errori più comuni e altre partenze', '›')}</div>
     <div class="azioni">${posizione === undefined ? '' : testo('sostituisci', 'Sostituisci', posizione)}${testo('chiudi', 'Chiudi')}</div>`;
 };
@@ -534,6 +535,7 @@ const foglioSostituisci = i => () => {
   const voce = a => { const e = M.ELEMENTO[a.id]; return riga('scegli', `${i}:${a.id}`, `${nome(e)}<br>${stati(e)}`, conseguenza(a)); };
   const pulite = alt.filter(a => !conseguenza(a)), altre = alt.filter(conseguenza);
   return `<h2 id="foglio-titolo">Sostituisci ${nome(attuale)}</h2>${stati(attuale)}
+    ${M.inserisciCluster(v.passi, i, v.opzioni?.escluse) ? `<div class="elenco in-cluster">${riga('mettiCluster', i, v.passi[i].cluster ? 'Un altro cluster' : 'Un cluster', v.passi[i].cluster ? 'Cambia tutti e tre i turni' : 'Tre turni difficili di fila al posto di questo elemento', '+')}</div>` : ''}
     <h3>Compatibili</h3><div class="elenco">${pulite.map(voce).join('') || '<p class="vuoto">Nessuna alternativa lascia intatto il resto.</p>'}</div>
     ${altre.length ? `<h3>Cambiano il resto (chiede conferma)</h3><div class="elenco">${altre.map(voce).join('')}</div>` : ''}
     <div class="azioni">${testo('chiudi', 'Annulla')}</div>`;
@@ -658,7 +660,7 @@ function passoPista(i) {
   if (i === inPista.passi.length) return finePista();
   const v = trova(memoria.corrente), svg = pista.querySelector('.disegno'), { passi, seconda } = inPista;
   const e = i < 0 ? null : M.ELEMENTO[passi[i].id], ultimo = i === passi.length - 1;
-  const totale = passi.filter(p => !p.collegamento).length, posto = passi.slice(0, i + 1).filter(p => !p.collegamento).length;
+  const totale = M.quantiElementi(passi), posto = M.numeri(passi)[i];
   pista.querySelector('.cima div').innerHTML = e
     ? `<h2>${nome(e)}</h2><p>${stati(e)}<span>${passi[i].collegamento ? 'collegamento' : `${posto} di ${totale}`}</span></p>`
     : `<h2>${seconda ? 'Altro piede' : esc(titoloDi(v))}</h2><p>${quanti(totale)}, si parte dal basso</p>`;
@@ -692,8 +694,7 @@ function sostituisci(i, a) {
 function opzioniDi(v) {
   const presenti = [...new Set(v.passi.filter(p => !p.collegamento).map(p => M.ELEMENTO[p.id].livello))], o = v.opzioni;
   const livelli = o ? o.livelli.length ? [...new Set([...o.livelli, ...presenti])] : [] : v.manuale ? [] : presenti;
-  const cluster = v.preset === 'cluster' && M.eCluster(v.passi) && { escluse: M.FAMIGLIE.map(f => f.id).filter(f => !M.TURNI_CLUSTER.includes(f)), livelli: [], varianti: { twizzle: ['2', '2.5', '3', '3.5'] }, ammessa: M.eCluster };
-  return { ...o, livelli, tag: v.tag, focus: v.focus, stile: v.stile, ...cluster };
+  return { ...o, livelli, tag: v.tag, focus: v.focus, stile: v.stile };
 }
 function cambiaPassi(v, passi, frase) {
   const prima = fotografa();
@@ -723,13 +724,15 @@ const AZIONI = {
   filtraLivello(v) { filtro.livello = v; disegna(); },
   filtraPiede(v) { filtro.piede = v; disegna(); },
   togliFiltri() { filtro.livello = filtro.piede = ''; disegna(); },
-  esito(v) {
+  esito(v) { const { seconda } = inPista; pista.close(); AZIONI.valuta(v, null, seconda); },
+  // Il voto dalla pagina della sequenza: se è da ripetere sull'altro piede, vale per tutte e due le passate.
+  valuta(v, _, seconda = trova(memoria.corrente).ripetibilita === 'opposto') {
     const s = trova(memoria.corrente), prima = fotografa();
     s.prove = [...(s.prove ?? []), { quando: Date.now(), esito: v }];
-    const passi = [...s.passi, ...(inPista.seconda ? M.secondaPassata(s) : [])].map(p => p.id);
+    const passi = [...s.passi, ...(seconda ? M.secondaPassata(s) : [])].map(p => p.id);
     memoria.diario = [...memoria.diario, { quando: Date.now(), esito: v, passi }].slice(-MAX_DIARIO);
-    conserva(); pista.close(); disegna();
-    offriAnnulla(`Provata: ${ESITI[v].toLowerCase()}`, prima);
+    conserva(); disegna();
+    offriAnnulla(`Voto salvato: ${ESITI[v].toLowerCase()}`, prima);
   },
   vai, chiudi,
   lunghezza: opzione((o, v) => { o.lunghezza = Math.min(M.LUNGHEZZA_MAX, Math.max(M.LUNGHEZZA_MIN, o.lunghezza + +v)); }),
@@ -738,6 +741,7 @@ const AZIONI = {
   livello: opzione((o, v) => { o.livelli = v ? alterna(o.livelli, v) : []; if (o.livelli.length === 3) o.livelli = []; }),
   ripeti: opzione((o, v) => { o.ripetibilita = v; }),
   stile: opzione((o, v) => { o.stile = v; }),
+  cluster: opzione((o, v) => { o.cluster = !!v; }),
   collegamenti: opzione((o, v) => { o.collegamenti = !!v; }),
   escludi: opzione((o, v) => { o.escluse = alterna(o.escluse, v); }),
   variante: opzione((o, v) => { const [f, id] = v.split(':'); o.varianti = { ...o.varianti, [f]: alterna(o.varianti[f], id) }; }),
@@ -789,7 +793,7 @@ const AZIONI = {
       setTimeout(() => { errore = r.errore; disegna(); $('.errore').scrollIntoView({ block: 'center' }); });
       return;
     }
-    const v = { id: nuovoId(), creata: Date.now(), nome: '', preset: memoria.preset, tag: o.tag, focus: o.focus, stile: o.stile, opzioni: { livelli: o.livelli, escluse: o.escluse, varianti: o.varianti }, ...r.sequenza };
+    const v = { id: nuovoId(), creata: Date.now(), nome: '', preset: scelto ? memoria.preset : null, tag: o.tag, focus: o.focus, stile: o.stile, opzioni: { livelli: o.livelli, escluse: o.escluse, varianti: o.varianti }, ...r.sequenza };
     registra(v);
     modifica = false; bloccati = null;
     conserva();
@@ -817,7 +821,11 @@ const AZIONI = {
   centra: () => azzeraVista(),
   statoBozza(v) { const s = [...memoria.bozza.stato]; s[+v[0]] = v[1]; memoria.bozza.stato = s.join(''); conserva(); disegna(); },
   aggiungi(id) { memoria.bozza.passi.push({ id }); conserva(); disegna(); scrollTo(0, 0); },
-  togliUltimo() { memoria.bozza.passi.pop(); conserva(); disegna(); },
+  aggiungiCluster() {
+    const { passi, stato: s } = memoria.bozza, numero = Math.max(0, ...passi.map(p => p.cluster ?? 0)) + 1;
+    passi.push(...M.creaCluster({ da: passi.length ? M.ELEMENTO[passi.at(-1).id].uscita : s, numero })); conserva(); disegna(); scrollTo(0, 0);
+  },
+  togliUltimo() { const { passi } = memoria.bozza, { cluster } = passi.pop(); while (cluster && passi.at(-1)?.cluster === cluster) passi.pop(); conserva(); disegna(); },
   ricomincia() { memoria.bozza.passi = []; conserva(); disegna(); scrollTo(0, 0); },
   vediBozza: () => apriFoglio(() => `<h2 id="foglio-titolo">La tua sequenza</h2><div class="zoom lungo">${tela(memoria.bozza.passi)}</div><div class="azioni">${testo('chiudi', 'Chiudi')}</div>`),
   usaBozza() {
@@ -828,6 +836,7 @@ const AZIONI = {
   },
   periodo(v) { periodo = v; disegna(); },
   scheda(v) { const [f, variante, s] = v.split(':'); apriScheda(f, variante, s); },
+  mettiCluster(i) { const v = trova(memoria.corrente); chiudi(); cambiaPassi(v, M.inserisciCluster(v.passi, +i, v.opzioni?.escluse), 'Cluster inserito'); },
   sostituisci: i => apriFoglio(foglioSostituisci(+i)),
   scegli(v) { const [i, a] = scelta(v); conseguenza(a) ? apriFoglio(foglioConferma(i, a)) : sostituisci(i, a); },
   conferma: v => sostituisci(...scelta(v)),

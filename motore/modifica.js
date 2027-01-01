@@ -1,5 +1,6 @@
 // Modifiche a una sequenza già pronta: rigenerarne una parte, renderla più facile o più difficile, proseguirla a mano.
 import { CATALOGO, ELEMENTO, FAMIGLIA, specchia } from './catalogo.js';
+import { clusterIntatti, daCluster } from './cluster.js';
 import { OPZIONI_BASE, LUNGHEZZA_MAX, punteggio, verifica } from './motore.js';
 
 const punti = id => 'FMD'.indexOf(ELEMENTO[id].livello);
@@ -13,6 +14,7 @@ const pesca = (lista, peso, caso) => {
 
 // Gli elementi ammessi in un posto. Quello che c'è già resta sempre possibile: così una soluzione esiste comunque.
 function candidati(passo, o, livelli) {
+  if (passo.cluster) return CATALOGO.filter(daCluster);
   return [ELEMENTO[passo.id], ...CATALOGO.filter(e => e.id !== passo.id && !o.escluse.includes(e.famiglia)
     && (!o.varianti[e.famiglia] || o.varianti[e.famiglia].includes(e.variante))
     && (passo.collegamento ? FAMIGLIA[e.famiglia].collegamento : !livelli.length || livelli.includes(e.livello)))];
@@ -21,7 +23,7 @@ const complete = opzioni => ({ ...OPZIONI_BASE, ...opzioni, varianti: { ...OPZIO
 
 /**
  * Cambia tutti i passi tranne quelli bloccati (indici). Restituisce i nuovi passi, oppure null se non c'è
- * un'altra sequenza possibile tra quei passi. opzioni.ammessa(passi), se c'è, scarta i risultati che non la rispettano.
+ * un'altra sequenza possibile tra quei passi. I cluster restano cluster.
  */
 export function rigenera(seq, bloccati, opzioni = {}, caso = Math.random) {
   const o = complete(opzioni), n = seq.passi.length;
@@ -48,7 +50,7 @@ export function rigenera(seq, bloccati, opzioni = {}, caso = Math.random) {
       passi.push({ ...seq.passi[i], id: e.id });
     }
     const diversi = passi.filter((p, i) => p.id !== seq.passi[i].id).length;
-    if (!diversi || (o.ammessa && !o.ammessa(passi))) continue;
+    if (!diversi || !clusterIntatti(passi)) continue;
     const p = punteggio(passi, o) + diversi / n - .25 * doppioni(passi) + .2 * caso();
     if (p > massimo) { migliore = passi; massimo = p; }
   }
@@ -67,7 +69,7 @@ export function cambiaDifficolta(seq, verso, opzioni = {}, caso = Math.random) {
   const posti = seq.passi.map(p => candidati(p, o, []));
   const ora = fatica(seq.passi), salto = Math.max(1, Math.round(seq.passi.filter(p => !p.collegamento).length / 4));
   let migliore = null, meno = Infinity;
-  for (let giro = 0; giro < (o.ammessa ? 60 : 5); giro++) {
+  for (let giro = 0; giro < (seq.passi.some(p => p.cluster) ? 40 : 5); giro++) {
     const gusto = posti.map(l => new Map(l.map(e => [e.id, 3 * caso()]))), memo = new Map();
     // Il modo migliore di completare dal posto i con una certa difficoltà ancora da spendere.
     const completa = (i, s, resto) => {
@@ -89,7 +91,7 @@ export function cambiaDifficolta(seq, verso, opzioni = {}, caso = Math.random) {
       let x = completa(0, inizio, ora + verso * d);
       if (!x) continue;
       const passi = seq.passi.map(p => { const q = { ...p, id: x.id }; x = x.poi; return q; });
-      if (o.ammessa && !o.ammessa(passi)) continue;
+      if (!clusterIntatti(passi)) continue;
       if (doppioni(passi) - d < meno) { migliore = passi; meno = doppioni(passi) - d; }
       break;
     }

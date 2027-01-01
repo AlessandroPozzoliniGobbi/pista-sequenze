@@ -40,7 +40,9 @@ Crossover e Cross Roll hanno una forma provvisoria. Nel disegno il loro numero �
 
 ## Cluster
 
-Il pulsante **Cluster** crea due combinazioni di tre turni difficili, una per piede, con un passo di collegamento in mezzo. Segue il manuale ISU 2026-27 per il Technical Panel di singolo: valgono venda, controvenda, controtre, boccola e twizzle da almeno 2 giri; il filo d'uscita di un turno è quello d'ingresso del successivo; tra le due combinazioni si può ripetere un solo tipo di turno. La regola è in `motore/cluster.js`.
+Tre turni difficili di fila sullo stesso piede, secondo il manuale ISU 2026-27 per il Technical Panel di singolo: valgono venda, controvenda, controtre, boccola e twizzle da almeno 2 giri, tutti e tre diversi; il filo d'uscita di un turno è quello d'ingresso del successivo. La regola è in `motore/cluster.js`.
+
+Il pulsante **Cluster** ne crea uno da solo. Un cluster può anche stare dentro una sequenza (opzione nel generatore, “Costruisci a mano”, “Sostituisci”): conta come un elemento e i suoi turni sono numerati 3a, 3b, 3c.
 
 ## Come sceglie
 

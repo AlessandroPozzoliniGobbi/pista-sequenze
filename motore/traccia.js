@@ -22,7 +22,7 @@ const cuspide = (u, h, interna) => sfuma(u, interna ? 62 : 42, h);
 /**
  * passi: [{ id }], già concatenati. Restituisce
  * - tratti:   [{ piede, punti, direzione, giri }], uno nuovo a ogni cambio di piede; direzione è F o B all'inizio
- *             e si inverte a ogni indice di punti elencato in giri
+ *             e si inverte a ogni indice di punti elencato in giri; un twizzle vale tutto come F
  * - elementi: [{ punto, fuori }], uno per passo; fuori è la direzione libera in cui mettere il numero
  * - fili:     [{ stato, punto, angolo, fuori }], uno per ogni filo tra due elementi (angolo in radianti)
  * - curve:    [{ verso, raggio, lunghezza }]
@@ -98,9 +98,10 @@ export function traccia(passi) {
       const n = 2 * e.giri, largo = LARGO; // due cuspidi per giro
       const m = k => c + largo * (k + .5 - n / 2), ampia = 34; // la prima e l'ultima spalla si raccordano alla curva
       const dente = (k, w, p) => s => verso * sfuma(s - m(k), w, 11, p);
-      linea(da, m(0) - ampia); linea(m(0) - ampia, m(0), dente(0, ampia)); gira();
-      for (let k = 0; k < n - 1; k++) { linea(m(k), m(k) + largo / 2, dente(k, largo / 2, 2)); linea(m(k) + largo / 2, m(k + 1), dente(k + 1, largo / 2, 2)); gira(); }
-      linea(m(n - 1), dopo = m(n - 1) + ampia, dente(n - 1, ampia));
+      // Linea continua per tutto il twizzle, anche nei mezzi giri all'indietro.
+      linea(da, m(0) - ampia); if (e.ingresso[2] === 'B') gira(); linea(m(0) - ampia, m(0), dente(0, ampia));
+      for (let k = 0; k < n - 1; k++) { linea(m(k), m(k) + largo / 2, dente(k, largo / 2, 2)); linea(m(k) + largo / 2, m(k + 1), dente(k + 1, largo / 2, 2)); }
+      linea(m(n - 1), dopo = m(n - 1) + ampia, dente(n - 1, ampia)); if (e.uscita[2] === 'B') gira();
     } else if (e.famiglia === 'loop') {
       const spalla = s => verso * sfuma(s - c, 45, 15);
       linea(da, c - 45); linea(c - 45, c, spalla);
