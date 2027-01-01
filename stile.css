@@ -179,9 +179,11 @@ header { display: contents; }
 .preset strong { display: block; font-size: 18px; line-height: 1.15; font-weight: 800; letter-spacing: -.3px; }
 .preset small { display: block; margin-top: 4px; color: var(--grigio); font-size: 14px; line-height: 1.25; }
 .riepilogo-frase { margin: 0 0 8px; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.3; }
-#avviso { position: fixed; z-index: 3; inset: auto 14px calc(92px + var(--sotto)); max-width: 452px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 20px; border-radius: 26px; background: var(--notte); color: var(--su-notte); font-weight: 600; box-shadow: 0 8px 26px rgb(12 35 64 / .3); }
-#avviso span { flex: 1; }
-#avviso button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: color-mix(in srgb, var(--su-notte) 18%, transparent); font-weight: 700; }
+#avviso, .muta { position: fixed; z-index: 3; inset: auto 14px calc(92px + var(--sotto)); max-width: 452px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 20px; border-radius: 26px; background: var(--notte); color: var(--su-notte); font-weight: 600; box-shadow: 0 8px 26px rgb(12 35 64 / .3); }
+.muta { top: calc(84px + env(safe-area-inset-top)); bottom: auto; }
+#pista .muta { top: 30%; }
+:is(#avviso, .muta) span { flex: 1; }
+:is(#avviso, .muta) button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: color-mix(in srgb, var(--su-notte) 18%, transparent); font-weight: 700; }
 .foglio .grande { margin: 18px 0; text-align: center; font-size: 34px; } .grande .stato { font-size: 34px; padding: 8px 16px; border-radius: 14px; }
 .foglio .sigle + p, .zoom.esempio + p { margin-top: 14px; }
 .zoom.esempio .disegno { height: 230px; padding: 6px 0; }
@@ -307,7 +309,7 @@ main > .scheda { font-size: 26px; font-weight: 800; letter-spacing: -.7px; margi
 .filtri :is(h2, legend) { font-size: 15px; } .filtri fieldset { margin-top: 14px; }
 .foglio h2 { font-size: 30px; } .carta strong { font-size: 19px; }
 [data-grafica=semplice] body, [data-grafica=semplice] #pista { background: var(--ghiaccio); }
-[data-grafica=semplice] :is(.fissi, .comandi .testo, #guida, #avviso) { box-shadow: 0 0 0 1px var(--bordo); }
+[data-grafica=semplice] :is(.fissi, .comandi .testo, #guida, #avviso, .muta) { box-shadow: 0 0 0 1px var(--bordo); }
 [data-grafica=semplice] *, [data-grafica=semplice] ::backdrop { animation: none !important; transition: none !important; }
 
 /* ---- Sequenze corte: i pulsanti restano comunque in fondo allo schermo ---- */

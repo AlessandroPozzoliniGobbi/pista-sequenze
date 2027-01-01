@@ -329,7 +329,16 @@ const giaViste = new Set(); // la traccia si disegna da sola solo la prima volta
 const pannello = $('#guida');
 let guida = null; // { svg, i }
 
-const parla = e => { if (memoria.impostazioni.voce) pronuncia(e.id); };
+const parla = e => { if (memoria.impostazioni.voce) pronuncia(e, senzaVoce); };
+let avvisato = false; // se la voce manca lo si dice una volta sola, non a ogni passo
+function senzaVoce(motivo) {
+  if (avvisato) return;
+  avvisato = true;
+  const p = document.createElement('div');
+  p.className = 'muta'; p.setAttribute('role', 'status');
+  p.innerHTML = `<span>${motivo}</span><button data-a="haCapito">Va bene</button>`;
+  (pista.open ? pista : document.body).append(p); // in pista il resto della pagina è coperto
+}
 const tastoVoce = () => `<button class="voce" data-a="voce" aria-pressed="${memoria.impostazioni.voce}" aria-label="Voce"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z"/>${memoria.impostazioni.voce ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg></button>`;
 
 function mostraPasso(svg, i) {
@@ -595,6 +604,7 @@ function sostituisci(i, a) {
 const scelta = v => { const [i, id] = v.split(':'); return [+i, M.alternative(trova(memoria.corrente), +i).find(a => a.id === id)]; };
 
 const AZIONI = {
+  haCapito(_, b) { b.parentNode.remove(); },
   annulla() { if (ripristina) Object.assign(memoria, ripristina); togliAvviso(); conserva(); disegna(); },
   altro: () => apriFoglio(foglioAltro(trova(memoria.corrente))),
   benvenuto: i => apriFoglio(foglioBenvenuto(+i)),
@@ -635,6 +645,7 @@ const AZIONI = {
   grafica: v => { memoria.impostazioni.grafica = v; conserva(); location.reload(); }, // la copertina si prepara all'avvio
   voce(_, b) {
     memoria.impostazioni.voce = !memoria.impostazioni.voce; conserva(); b.outerHTML = tastoVoce();
+    avvisato = false;
     if (!memoria.impostazioni.voce) zitta();
     else if (inPista) { if (inPista.passi[inPista.i]) parla(M.ELEMENTO[inPista.passi[inPista.i].id]); }
     else if (guida) parla(M.ELEMENTO[guida.svg.dataset.passi.split(',')[guida.i]]);
