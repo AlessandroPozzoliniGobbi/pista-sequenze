@@ -22,6 +22,7 @@ const memoria = {
   storico: [], salvate: [], corrente: null, // corrente: id della sequenza aperta
   diario: [], // prove in pista: { quando, esito, passi: [id] }. Resta anche quando una sequenza esce dallo storico
   bozza: { stato: 'L-FO', passi: [] }, // sequenza che si sta costruendo a mano
+  livelli: {}, // difficoltà cambiate nelle schede: { id elemento: 'F' | 'M' | 'D' }
   versione: 2,
   preset: null, // ultimo preset usato: "Nuova" ne genera un'altra uguale
 };
@@ -39,6 +40,8 @@ try {
     memoria.storico = letta.storico.filter(valida);
     memoria.salvate = letta.salvate.filter(valida);
     memoria.corrente = letta.corrente;
+    memoria.livelli = letta.livelli ?? {};
+    M.impostaLivelli(memoria.livelli);
     if (letta.bozza?.passi.every(p => M.ELEMENTO[p.id])) memoria.bozza = letta.bozza;
     memoria.diario = letta.diario ?? [...memoria.storico, ...memoria.salvate].flatMap(v => (v.prove ?? []).map(p => ({ ...p, passi: v.passi.map(x => x.id) })));
     // Prima della versione 2 "Chiaro" era il valore di partenza, non una scelta.
@@ -218,6 +221,18 @@ function ridisegnaFoglio() {
 const chiudi = () => foglio.open && foglio.close();
 foglio.addEventListener('click', e => { if (e.target === foglio) chiudi(); });
 
+// La scheda di un elemento a colpo d'occhio: che cosa cambia tra ingresso e uscita, poi rotazione e curva.
+const testata = (titolo, e) => `<div class="testata"><h2 id="foglio-titolo">${titolo}</h2>${e ? `<span class="livello ${e.livello}">${LIVELLI[e.livello]}</span>` : ''}<button class="chiudi" data-a="chiudi" aria-label="Chiudi">✕</button></div>`;
+const segno = d => `<svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const fatti = e => {
+  const { righe, rotazione: r, stessaCurva } = M.dati(e);
+  return `<ul class="fatti"><li>${segno(righe[0].cambia ? 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4' : 'M12 4v16M7 15l5 5 5-5')}<span><b>${righe[0].cambia ? 'Cambia' : 'Stesso'}</b>piede</span></li>
+    <li>${segno(!r ? 'M5 12h14' : r.senso === 'CW' ? 'M19 12a7 7 0 1 1-2.300-5.200M19 4.500v4h-4' : 'M5 12a7 7 0 1 0 2.300-5.200M5 4.500v4h4')}<span><b>${r ? r.nome : 'Nessuna'}</b>${r ? r.verso : 'rotazione'}</span></li>
+    <li>${segno(stessaCurva ? 'M7 20C17 17 17 7 7 4' : 'M8 20c10-3 8-8 4-8s-6-5 4-8')}<span><b>${stessaCurva ? 'Stessa' : 'Opposta'}</b>curva</span></li></ul>`;
+};
+const schema = e => `<table class="schema"><thead><tr><td></td><th scope="col">Entri${stato(e.ingresso)}</th><td></td><th scope="col">Esci${stato(e.uscita)}</th></tr></thead>
+  <tbody>${M.dati(e).righe.map(r => `<tr class="${r.cambia ? 'cambia' : ''}"><th scope="row">${r.titolo}</th><td>${r.entra}</td><td aria-label="${r.cambia ? 'cambia in' : 'resta'}">${r.cambia ? '→' : '='}</td><td><span>${r.esce}</span></td></tr>`).join('')}</tbody></table>${fatti(e)}`;
+
 // ---- Viste -------------------------------------------------------------------------
 
 let errore = null, modifica = false, appenaGenerata = false;
@@ -360,7 +375,7 @@ const VISTE = {
   schede() {
     return ['Schede', 'Come si riconoscono e gli errori più comuni', `<div class="elenco fitto">${M.FAMIGLIE.map(f => {
       const livelli = [...new Set(M.CATALOGO.filter(e => e.famiglia === f.id).map(e => e.livello))].sort((a, b) => 'FMD'.indexOf(a) - 'FMD'.indexOf(b));
-      return riga('scheda', `${f.id}:${f.varianti?.[0].id ?? ''}:L-FO`, simbolo(f.id) + f[lingua()], '', `<em>${livelli.map(l => LIVELLI[l]).join(', ')}</em> ›`);
+      return riga('scheda', `${f.id}:${f.varianti?.[0].id ?? ''}:L-FO`, simbolo(f.id) + f[lingua()], '', `<em>${livelli.map(l => LIVELLI[l]).join(', ')}${M.CATALOGO.some(e => e.famiglia === f.id && memoria.livelli[e.id]) ? ' ✎' : ''}</em> ›`);
     }).join('')}</div>`];
   },
 
@@ -374,6 +389,7 @@ const VISTE = {
       ${inRiga('Tema', [premi('tema', 'auto', 'Automatico', i.tema === 'auto'), premi('tema', 'chiaro', 'Chiaro', i.tema === 'chiaro'), premi('tema', 'notte', 'Notte', i.tema === 'notte')])}
       ${inRiga('Grafica', [premi('grafica', 'completa', 'Completa', i.grafica !== 'semplice'), premi('grafica', 'semplice', 'Semplice', i.grafica === 'semplice')])}<p class="nota">Semplice: senza effetti, più leggera per batteria e telefoni lenti.</p>
       ${inRiga('Piede debole', [premi('debole', 'L', 'Sinistro', i.debole === 'L'), premi('debole', 'R', 'Destro', i.debole === 'R')])}
+      ${Object.keys(memoria.livelli).length ? riga('livelliOriginali', '', 'Torna alle difficoltà originali', `Ne hai cambiate ${Object.keys(memoria.livelli).length} nelle schede`, '↺') : ''}
       <p class="nota">Storico: restano le ultime ${MAX_STORICO} sequenze, più le preferite e quelle salvate con un nome.</p>
       <h2>Come si leggono le sigle</h2><dl class="sigle">
       <dt><span class="stato L F">L</span> <span class="stato R F">R</span></dt><dd>piede sinistro, piede destro</dd>
@@ -408,10 +424,9 @@ function mostraPasso(svg, i) {
   const numeri = [...svg.querySelectorAll('.cifra')].map(t => t.textContent), posto = numeri[i];
   const seguente = [...vista.querySelectorAll('.disegno')].at(1);
   const ultimo = i === ids.length - 1, altra = ultimo && seguente && seguente !== svg;
-  const [piede, , ...resto] = M.spiega(e); // direzione e filo si leggono già nelle sigle
   pannello.innerHTML = `<div class="testata"><h2>${simbolo(e.famiglia)}${nome(e)}</h2>${tastoVoce()}<button class="chiudi" data-a="fineGuida" aria-label="Chiudi">✕</button></div>
     <div class="riepilogo">${stati(e)}<span>${posto === '+' ? 'Collegamento' : `Elemento ${posto} di ${new Set(numeri.filter(n => n !== '+').map(n => parseInt(n))).size}`}</span></div>
-    <p>${[piede, ...resto].join(' ')}</p>
+    ${fatti(e)}<p>${M.dati(e).nota}</p>
     <div class="azioni"><button class="testo" data-a="vaiPasso" data-v="${i - 1}" ${i ? '' : 'disabled'}>Indietro</button>${testo('vaiPasso', 'Ripeti', i)}
     ${altra ? testo('altraPassata', 'Altro piede', '', true) : ultimo ? testo('fineGuida', 'Fine', '', true) : testo('vaiPasso', 'Avanti', i + 1, true)}</div>`;
   pannello.hidden = false;
@@ -483,7 +498,7 @@ addEventListener('hashchange', () => {
 
 // ---- Fogli ----------------------------------------------------------------------------
 
-const foglioPartenza = () => `<h2 id="foglio-titolo">Elemento di partenza</h2><div class="elenco">
+const foglioPartenza = () => `${testata('Elemento di partenza')}<div class="elenco fitto scorre">
   ${riga('partenza', '', 'Qualsiasi elemento', '', '', !memoria.opzioni.partenza)}
   ${M.FAMIGLIE.map(f => riga('partenza', f.id, simbolo(f.id) + f[lingua()], '', '', memoria.opzioni.partenza === f.id)).join('')}</div>`;
 
@@ -502,28 +517,34 @@ const foglioAvanzate = () => {
 
 const foglioDettaglio = (id, posizione, passi, i) => () => {
   const e = M.ELEMENTO[id];
-  return `<div class="testata"><h2 id="foglio-titolo">${simbolo(e.famiglia)}${nome(e)}</h2><span class="livello" aria-label="Livello ${e.livello}">${e.livello}</span></div>
-    ${stati(e)}${passi ? `<div class="zoom" data-i="${i}">${tela(passi, '', false)}</div>` : ''}${passi && M.provvisoria(e) ? '<p class="nota">La forma di questa traccia è provvisoria.</p>' : ''}<h3>In parole semplici</h3>${M.spiega(e).map(t => `<div>${t}</div>`).join('')}
-    <div class="elenco riferimento-scheda">${riga('scheda', `${e.famiglia}:${e.variante ?? ''}:${e.ingresso}`, 'Scheda dell’elemento', 'Errori più comuni e altre partenze', '›')}</div>
-    <div class="azioni">${posizione === undefined ? '' : testo('sostituisci', 'Sostituisci', posizione)}${testo('chiudi', 'Chiudi')}</div>`;
+  return `${testata(simbolo(e.famiglia) + nome(e), e)}${passi ? `<div class="zoom" data-i="${i}">${tela(passi, '', false)}</div>` : ''}
+    ${schema(e)}<p class="in-breve">${M.dati(e).nota}</p>${passi && M.provvisoria(e) ? '<p class="nota">La forma di questa traccia è provvisoria.</p>' : ''}
+    <div class="azioni">${testo('scheda', 'Scheda completa', `${e.famiglia}:${e.variante ?? ''}:${e.ingresso}`)}${posizione === undefined ? '' : testo('sostituisci', 'Sostituisci', posizione, true)}</div>`;
 };
 
+let ambito = 'uno'; // a quali elementi si applica un cambio di difficoltà: 'uno' | 'partenze' | 'famiglia'
 // Scheda di una famiglia: disegno, spiegazione ed errori. Si sceglie da quale filo partire.
 function apriScheda(f, variante, s) {
   const tutte = Object.values(M.ELEMENTO).filter(e => e.famiglia === f), fam = M.FAMIGLIA[f], t = scheda(f);
   const e = tutte.find(e => (e.variante ?? '') === variante && e.ingresso === s) ?? tutte.find(e => (e.variante ?? '') === variante) ?? tutte[0];
   const va = e.variante ?? '', altra = fam[lingua() === 'it' ? 'isu' : 'it'];
   const y = foglio.open && contenutoFoglio?.scheda === f ? foglio.scrollTop : 0;
-  const contenuto = () => `<div class="testata"><h2 id="foglio-titolo">${simbolo(f)}${nomeFamiglia(f)}</h2><span class="livello" aria-label="Livello ${e.livello}">${e.livello}</span></div>
+  const gruppi = [['uno', `Solo ${e.ingresso}`, [e]], ['partenze', 'Ogni partenza', tutte.filter(x => x.variante === e.variante)], ...fam.varianti ? [['famiglia', 'Ogni variante', tutte]] : []];
+  const scelto = gruppi.find(g => g[0] === ambito) ?? gruppi[0], cambiati = scelto[2].filter(x => x.livello !== M.livelloOriginale(x.id)), base = M.livelloOriginale(e.id);
+  const contenuto = () => `${testata(simbolo(f) + nomeFamiglia(f), e)}
     ${altra === nomeFamiglia(f) ? '' : `<p class="nota">${lingua() === 'it' ? 'Nome ISU' : 'In italiano'}: ${altra}</p>`}
     <div class="zoom" data-i="0">${tela([{ id: e.id }], '', false)}</div>
     <h3>Da quale filo parti</h3><div class="partenze">${M.STATI.map(x => `<button data-a="scheda" data-v="${f}:${va}:${x}" aria-pressed="${x === e.ingresso}" ${tutte.some(y => y.ingresso === x) ? '' : 'disabled'}>${stato(x)}</button>`).join('')}</div>
     ${fam.varianti ? gruppo(f === 'twizzle' ? 'Giri' : 'Variante', fam.varianti.map(v => premi('scheda', `${f}:${v.id}:${e.ingresso}`, f === 'twizzle' ? giriCorti(v) : v[lingua()], v.id === va))) : ''}
-    <h3>Come si riconosce</h3><p>${t.come}</p>
-    <h3>${stati(e)}</h3>${M.spiega(e).slice(0, -1).map(x => `<div>${x}</div>`).join('')}
+    <h3>La tua difficoltà</h3>${gruppo('Difficoltà', Object.entries(LIVELLI).map(([k, x]) => premi('cambiaLivello', `${e.id}:${k}`, x, e.livello === k)), 'segmenti', 'senza-titolo')}
+    ${gruppo('Vale per', gruppi.map(([k, x]) => premi('ambito', `${e.id}:${k}`, x, k === scelto[0])))}
+    <p class="nota">${e.livello === base ? 'È la difficoltà originale.' : `L’originale è ${LIVELLI[base]}.`} La usano il generatore, i filtri e “Più facile / Più difficile”.</p>
+    ${cambiati.length ? `<button class="testo torna" data-a="cambiaLivello" data-v="${e.id}:">Torna all’originale${scelto[2].length > 1 ? ` (${scelto[1].toLowerCase()})` : ''}</button>` : ''}
+    <h3>In breve</h3>${schema(e)}<p class="in-breve">${t.come}</p>
     <h3>Errori più comuni</h3><ul class="errori">${t.errori.map(x => `<li>${x}</li>`).join('')}</ul>${t.nota ? `<p class="nota">${t.nota}</p>` : ''}
     <p class="nota">Fonti: ${t.fonti.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('; ')}. Traduzione nostra.</p>
     <div class="azioni">${testo('chiudi', 'Chiudi', '', true)}</div>`;
+  contenuto.elementi = scelto[2];
   contenuto.scheda = f;
   apriFoglio(contenuto);
   foglio.scrollTop = y;
@@ -558,7 +579,7 @@ const foglioNome = (v, titolo) => () => `<h2 id="foglio-titolo">${titolo}</h2>
   <div class="azioni"><button type="button" class="testo" data-a="chiudi">Annulla</button><button class="testo forte">Salva</button></div></form>`;
 
 const piastra = (a, t, sotto = '', v = '') => `<button data-a="${a}" data-v="${v}">${icona(a)}<span>${t}${sotto && `<small>${sotto}</small>`}</span></button>`;
-const foglioAltro = v => () => `<div class="testata"><h2 id="foglio-titolo">Strumenti</h2><button class="chiudi" data-a="chiudi" aria-label="Chiudi">✕</button></div>
+const foglioAltro = v => () => `${testata('Strumenti')}
   <div class="gradi"><button data-a="difficolta" data-v="-1">− Più facile</button><button data-a="difficolta" data-v="1">+ Più difficile</button></div>
   <div class="piastre grandi">${piastra('modifica', 'Modifica', 'Sostituisci un elemento')}${piastra('blocca', 'Blocca e rigenera', 'Tieni quelli che ti piacciono')}</div>
   <div class="piastre">${piastra('specchia', 'Specchio')}${piastra('salva', memoria.salvate.includes(v) ? 'Rinomina' : 'Salva', '', v.id)}${piastra('condividi', 'Condividi')}</div>`;
@@ -592,7 +613,7 @@ const foglioElimina = v => () => `<h2 id="foglio-titolo">Eliminare “${esc(tito
 // ---- Annulla: dopo una modifica, per qualche secondo ---------------------------------------
 
 const avviso = $('#avviso');
-const fotografa = () => structuredClone({ diario: memoria.diario, storico: memoria.storico, salvate: memoria.salvate, corrente: memoria.corrente });
+const fotografa = () => structuredClone({ livelli: memoria.livelli, diario: memoria.diario, storico: memoria.storico, salvate: memoria.salvate, corrente: memoria.corrente });
 let ripristina = null, scadenza;
 function offriAnnulla(frase, prima) {
   ripristina = prima;
@@ -718,7 +739,7 @@ const scelta = v => { const [i, id] = v.split(':'); return [+i, M.alternative(tr
 
 const AZIONI = {
   haCapito(_, b) { b.parentNode.remove(); },
-  annulla() { if (ripristina) Object.assign(memoria, ripristina); togliAvviso(); conserva(); disegna(); },
+  annulla() { if (ripristina) Object.assign(memoria, ripristina); M.impostaLivelli(memoria.livelli); togliAvviso(); conserva(); disegna(); },
   altro: () => apriFoglio(foglioAltro(trova(memoria.corrente))),
   benvenuto: i => apriFoglio(foglioBenvenuto(+i)),
   debole: v => preferenza('debole')(v),
@@ -843,6 +864,13 @@ const AZIONI = {
     conserva(); vai('risultato');
   },
   periodo(v) { periodo = v; disegna(); },
+  ambito(v) { const [id, k] = v.split(':'), e = M.ELEMENTO[id]; ambito = k; apriScheda(e.famiglia, e.variante ?? '', e.ingresso); },
+  cambiaLivello(v) { // senza livello: torna all'originale
+    const [id, livello] = v.split(':'), e = M.ELEMENTO[id];
+    for (const x of contenutoFoglio.elementi) if (livello && livello !== M.livelloOriginale(x.id)) memoria.livelli[x.id] = livello; else delete memoria.livelli[x.id];
+    M.impostaLivelli(memoria.livelli); conserva(); disegna(); apriScheda(e.famiglia, e.variante ?? '', e.ingresso);
+  },
+  livelliOriginali() { const prima = fotografa(); memoria.livelli = {}; M.impostaLivelli(); conserva(); disegna(); offriAnnulla('Difficoltà originali', prima); },
   scheda(v) { const [f, variante, s] = v.split(':'); apriScheda(f, variante, s); },
   mettiCluster(i) { const v = trova(memoria.corrente); chiudi(); cambiaPassi(v, M.inserisciCluster(v.passi, +i, v.opzioni?.escluse), 'Cluster inserito'); },
   sostituisci: i => apriFoglio(foglioSostituisci(+i)),

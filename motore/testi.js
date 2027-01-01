@@ -33,15 +33,13 @@ const NOTE = {
   swingroll: 'La gamba libera oscilla mentre il piede portante resta sul ghiaccio.',
 };
 
-/** Frasi brevi per la scheda dell'elemento. */
-export function spiega(e) {
-  const a = e.ingresso, b = e.uscita, frasi = [];
-  frasi.push(a[0] === b[0] ? 'Il piede portante resta lo stesso.' : `Cambia piede: da ${a[0] === 'L' ? 'sinistro a destro' : 'destro a sinistro'}.`);
-  const dir = a[2] !== b[2], filo = a[3] !== b[3];
-  const p = PAROLE.it, d = s => `${p[s[2]]} ${p[s[3]]}`.toLowerCase();
-  if (dir || filo) frasi.push(`${dir && filo ? 'Cambiano direzione e filo' : dir ? 'Cambia direzione, il filo resta lo stesso' : 'Cambia filo, la direzione resta la stessa'}: ${d(a)} → ${d(b)}.`);
-  else frasi.push(`Direzione e filo restano gli stessi: ${d(a)}.`);
-  if (e.senso) frasi.push(`Si gira in senso ${e.senso === 'CW' ? 'orario (CW)' : 'antiorario (CCW)'}, ${e.senso === curva(a) ? 'verso la' : 'opposto alla'} curva d’ingresso.`);
-  frasi.push(NOTE[e.famiglia]);
-  return frasi;
+/** I dati dell'elemento, da mostrare in una tabella: che cosa cambia tra ingresso e uscita, come si gira, che curva segue. */
+export function dati(e) {
+  const a = e.ingresso, b = e.uscita, p = PAROLE.it;
+  return {
+    righe: [['Piede', 0], ['Direzione', 2], ['Filo', 3]].map(([titolo, k]) => ({ titolo, entra: p[a[k]], esce: p[b[k]], cambia: a[k] !== b[k] })),
+    rotazione: e.senso && { senso: e.senso, nome: e.senso === 'CW' ? 'Oraria' : 'Antioraria', verso: e.senso === curva(a) ? 'verso la curva' : 'contro la curva' },
+    stessaCurva: curva(a) === curva(b),
+    nota: NOTE[e.famiglia],
+  };
 }

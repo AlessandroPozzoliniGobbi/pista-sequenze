@@ -102,11 +102,23 @@ test('sostituzioni sempre valide, troncate solo se serve', () => {
   });
 });
 
-test('ogni elemento ha nome e spiegazione', () => {
-  for (const e of M.CATALOGO) { assert.ok(M.nome(e) && M.nome(e, 'isu')); assert.ok(M.spiega(e).every(Boolean)); }
+test('ogni elemento ha nome e dati', () => {
+  for (const e of M.CATALOGO) { assert.ok(M.nome(e) && M.nome(e, 'isu')); const d = M.dati(e); assert.ok(d.nota && d.righe.every(r => r.entra && r.esce)); assert.equal(!!d.rotazione, !!e.senso); }
 });
 
 test('catalogo.json è allineato', () => {
   const j = JSON.parse(readFileSync(new URL('../motore/catalogo.json', import.meta.url)));
   assert.deepEqual(j, JSON.parse(JSON.stringify({ famiglie: M.FAMIGLIE, elementi: M.CATALOGO })));
+});
+
+test('le difficoltà si possono cambiare e il generatore le usa', () => {
+  try {
+    M.impostaLivelli({ 'loop-L-FO': 'F', 'loop-R-FO': 'sbagliato' });
+    assert.equal(M.ELEMENTO['loop-L-FO'].livello, 'F');
+    assert.equal(M.ELEMENTO['loop-R-FO'].livello, 'D');
+    const altre = M.FAMIGLIE.map(f => f.id).filter(f => f !== 'loop');
+    const r = M.genera({ lunghezza: 3, livelli: ['F'], escluse: altre });
+    assert.deepEqual(r.sequenza.passi.map(p => p.id), Array(3).fill('loop-L-FO'));
+  } finally { M.impostaLivelli(); }
+  assert.ok(M.CATALOGO.every(e => e.livello === M.livelloOriginale(e.id)));
 });

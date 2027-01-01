@@ -82,5 +82,12 @@ const ELEMENTI = FAMIGLIE_DEF.flatMap(f =>
 export const CATALOGO = ELEMENTI.filter(e => !FAMIGLIA[e.famiglia].ritirata);
 export const ELEMENTO = Object.fromEntries(ELEMENTI.map(e => [e.id, e])); // anche le ritirate
 
+const ORIGINALE = Object.fromEntries(ELEMENTI.map(e => [e.id, e.livello]));
+export const livelloOriginale = id => ORIGINALE[id];
+/** Difficoltà scelte da chi usa l'app, { id: 'F' | 'M' | 'D' }. Tutti gli altri elementi tornano a quella originale. */
+export function impostaLivelli(scelti = {}) {
+  for (const e of ELEMENTI) e.livello = ['F', 'M', 'D'].includes(scelti[e.id]) ? scelti[e.id] : ORIGINALE[e.id];
+}
+
 export const elementoSpeculare = e =>
   ELEMENTO[[e.famiglia, e.variante, specchia(e.ingresso)].filter(Boolean).join('-')];

@@ -400,8 +400,7 @@ main .preset { grid-template-columns: 1.3fr 1.15fr .8fr; gap: 8px; margin-bottom
 .carta { margin-top: 8px; } .carta .apri { padding-block: 10px; } .carta strong { font-size: 16px; } .impronta { margin: 6px 0; }
 .numeri p { padding: 10px 16px; } .numeri b { font-size: 28px; } .numeri { margin-top: 12px; }
 .foglio { padding-top: 14px; } .foglio h2 { font-size: 22px; letter-spacing: -.4px; margin-bottom: 8px; } .foglio h3 { margin-top: 14px; }
-.foglio > .testata:first-child:has(.chiudi) { align-items: center; } .foglio .chiudi { width: 44px; height: 44px; margin: -8px -10px 0 0; border: 0; background: none; font-size: 18px; }
-.foglio:has(> .piastre) { padding-bottom: calc(20px + var(--sotto)); }
+.foglio .chiudi { width: 44px; height: 44px; border: 0; background: none; font-size: 18px; }
 .gradi { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; border-radius: 24px; overflow: hidden; } .gradi button { min-height: 48px; border: 0; background: var(--notte); color: var(--su-notte); font-weight: 700; }
 .piastre { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
 .piastre button { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 74px; padding: 10px 6px; border: 0; border-radius: 18px; background: var(--bianco); font-weight: 700; }
@@ -442,3 +441,29 @@ main > .azioni { margin-top: 10px; } main > .azioni .testo { min-height: 44px; f
 .base { padding-block: 6px calc(8px + var(--sotto)); } .base .testo { min-height: 72px; font-size: 22px; } #pista .centra { bottom: calc(96px + var(--sotto)); }
 .numeri.tre { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 0; } .tre p { gap: 6px; padding: 4px 12px; font-size: 14px; } .tre b { font-size: 22px; }
 h2 > small { margin-left: 8px; color: var(--grigio); font-size: 13px; font-weight: 400; }
+
+/* ---- Fogli: il titolo resta fermo, il contenuto scorre sotto ---- */
+.foglio { padding: 0 20px calc(16px + var(--sotto)); } .foglio:has(> .azioni:last-child) { padding-bottom: 0; }
+.foglio > :is(h2, .testata):first-child { position: sticky; z-index: 2; top: 0; margin: 0 -20px; padding: 14px 20px 8px; background: var(--ghiaccio); }
+.foglio > .testata:first-child { align-items: center; padding-right: 12px; } .testata h2 { flex: 1; margin: 0 !important; } .foglio .chiudi { flex: none; margin: -6px 0; }
+.foglio > .scheda:first-child { margin: 0; padding-top: 14px; }
+.testata .livello { padding: 3px 12px; font-size: 13px; font-weight: 700; }
+dialog:has(.scorre) { overflow: hidden; } .foglio:has(> .scorre) { display: flex; flex-direction: column; max-height: 88dvh; }
+.scorre { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+/* ---- Elemento a colpo d'occhio ---- */
+.schema { width: 100%; margin-top: 10px; border-spacing: 0; border-radius: 16px; background: var(--bianco); font-size: 15px; table-layout: fixed; }
+.schema :is(td, th) { padding: 6px 4px; text-align: center; } .schema :is(td, th):nth-child(3) { width: 30px; color: var(--grigio); }
+.schema thead th { padding-top: 10px; color: var(--grigio); font-size: 13px; font-weight: 600; } .schema .stato { display: table; margin: 3px auto 0; font-size: 15px; }
+.schema tbody :is(td, th) { border-top: 1px solid var(--bordo); } .schema tbody th { padding-left: 14px; text-align: left; color: var(--grigio); font-size: 14px; font-weight: 600; }
+.schema td { color: var(--grigio); } .cambia td { color: var(--testo); font-weight: 600; } .cambia td span { display: inline-block; padding: 1px 10px; border-radius: 11px; background: var(--notte); color: var(--su-notte); font-weight: 700; }
+.fatti { display: grid; grid-template-columns: .9fr 1.25fr .9fr; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.fatti li { display: flex; align-items: center; gap: 7px; min-height: 48px; padding: 6px 9px; border-radius: 14px; background: var(--bianco); color: var(--grigio); font-size: 12.5px; line-height: 1.2; }
+.fatti b { display: block; color: var(--testo); font-size: 14px; font-weight: 700; } .fatti .icona { flex: none; width: 20px; height: 20px; color: var(--testo); }
+.foglio .in-breve { margin: 10px 0 4px; padding-left: 12px; border-left: 3px solid var(--sinistro); font-weight: 500; }
+.senza-titolo legend { position: absolute; clip-path: inset(50%); } .foglio fieldset.senza-titolo { margin-top: 0; }
+.torna { width: 100%; margin-top: 8px; min-height: 44px; background: var(--bianco); font-size: 15px; }
+#guida .fatti { margin-top: 10px; } #guida .fatti li { background: var(--ghiaccio); } #guida p { min-height: 2.9em; margin-top: 8px; } #guida h2 { font-size: 22px; }
+main > .riga[data-a=livelliOriginali] { margin-top: 8px; }
+@media (max-width: 359px) { .foglio { padding-inline: 14px; } .fatti li { padding: 6px; gap: 4px; } .fatti .icona { display: none; } }
+.foglio h3 + .schema { margin-top: 0; }

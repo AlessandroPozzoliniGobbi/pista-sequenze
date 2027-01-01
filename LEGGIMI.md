@@ -44,6 +44,10 @@ Tre turni difficili di fila sullo stesso piede, secondo il manuale ISU 2026-27 p
 
 Il pulsante **Cluster** ne crea uno da solo. Un cluster può anche stare dentro una sequenza (opzione nel generatore, “Costruisci a mano”, “Sostituisci”): conta come un elemento e i suoi turni sono numerati 3a, 3b, 3c.
 
+## Difficoltà
+
+Ogni elemento ha una difficoltà di partenza (F, M, D). Nelle Schede si può cambiare per una partenza, per tutte le partenze o per tutte le varianti: la scelta resta sul telefono, vale ovunque nell'app e si può annullare.
+
 ## Come sceglie
 
 Il motore calcola prima quali strade portano a una sequenza completa, quindi se una sequenza esiste la trova. Con un obiettivo o un focus ne crea 300, dà un punteggio a ciascuna e sceglie la migliore, a caso tra quelle a pari merito. Focus e obiettivi sono preferenze, non obblighi.
