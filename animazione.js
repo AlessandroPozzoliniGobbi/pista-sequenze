@@ -58,10 +58,18 @@ function mostra(pezzi, da, a) {
 const pixelPerUnita = (svg, [, , l, a]) => { const r = svg.getBoundingClientRect(); return Math.min(r.width / l, r.height / a); };
 
 function applica(svg, box) {
-  const { scritte, unita } = misura(svg), p = pixelPerUnita(svg, box);
+  const { scritte, unita, gradi } = misura(svg), p = pixelPerUnita(svg, box);
   svg.setAttribute('viewBox', box.map(n => n.toFixed(2)).join(' '));
   const s = Math.min(unita * p, 1.6) / p; // le scritte crescono con lo zoom, ma non oltre 1,6 volte
-  for (const x of scritte) x.nodo.setAttribute('transform', x.base.replace(/scale\([^)]*\)/, `scale(${s.toFixed(3)})`));
+  for (const x of scritte) x.nodo.setAttribute('transform', x.base.replace(/scale\([^)]*\)/, `scale(${s.toFixed(3)})`) + raddrizza(x, gradi));
+}
+
+// Con il disegno girato a mano, numeri e scritte restano dritti.
+const raddrizza = (x, gradi) => gradi && !x.nodo.classList.contains('freccia') ? ` rotate(${-gradi.toFixed(1)})` : '';
+export function giraScritte(svg, gradi) {
+  const m = misura(svg);
+  m.gradi = gradi;
+  for (const x of m.scritte) if (!x.nodo.classList.contains('freccia')) x.nodo.setAttribute('transform', x.nodo.getAttribute('transform').replace(/ rotate.*$/, '') + raddrizza(x, gradi));
 }
 
 const riquadro = (svg, i) => {

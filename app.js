@@ -4,6 +4,9 @@ import { completa, disegnaTutto, disegnaPasso, inquadra, primoPiano, rimostra } 
 import { locandina } from './immagine.js';
 import { copertina, semplice, simbolo } from './grafica.js';
 import { parla as pronuncia, preparaVoce, zitta } from './voce.js';
+import { azzeraVista } from './tocco.js';
+import { riassumi } from './statistiche.js';
+import { scheda } from './schede.js';
 
 const $ = s => document.querySelector(s);
 const vista = $('#vista'), foglio = $('#foglio'), pista = $('#pista');
@@ -12,11 +15,14 @@ const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 // ---- Memoria locale ----------------------------------------------------------
 
 const CHIAVE = 'pista-sequenze-v1';
-const MAX_STORICO = 10;
+const MAX_STORICO = 10, MAX_DIARIO = 1000;
 const memoria = {
   opzioni: structuredClone(M.OPZIONI_BASE),
-  impostazioni: { lingua: 'it', formato: 'compatto', sequenza: 'passi', tema: 'chiaro', grafica: 'completa', voce: true, debole: null, introduzione: 0 }, // sequenza: 'passi' | 'disegno'; tema: 'chiaro' | 'notte'
+  impostazioni: { lingua: 'it', formato: 'compatto', sequenza: 'passi', tema: 'auto', grafica: 'completa', voce: true, debole: null, introduzione: 0 }, // sequenza: 'passi' | 'disegno'; tema: 'auto' | 'chiaro' | 'notte'
   storico: [], salvate: [], corrente: null, // corrente: id della sequenza aperta
+  diario: [], // prove in pista: { quando, esito, passi: [id] }. Resta anche quando una sequenza esce dallo storico
+  bozza: { stato: 'L-FO', passi: [] }, // sequenza che si sta costruendo a mano
+  versione: 2,
   preset: null, // ultimo preset usato: "Nuova" ne genera un'altra uguale
 };
 const INTRODUZIONE = 1; // da aumentare per mostrare di nuovo la guida iniziale a tutti
@@ -30,10 +36,17 @@ try {
     memoria.storico = letta.storico.filter(valida);
     memoria.salvate = letta.salvate.filter(valida);
     memoria.corrente = letta.corrente;
+    if (letta.bozza?.passi.every(p => M.ELEMENTO[p.id])) memoria.bozza = letta.bozza;
+    memoria.diario = letta.diario ?? [...memoria.storico, ...memoria.salvate].flatMap(v => (v.prove ?? []).map(p => ({ ...p, passi: v.passi.map(x => x.id) })));
+    // Prima della versione 2 "Chiaro" era il valore di partenza, non una scelta.
+    if (!letta.versione && memoria.impostazioni.tema === 'chiaro') memoria.impostazioni.tema = 'auto';
   }
 } catch { /* memoria assente o illeggibile: si parte da zero */ }
 
 document.documentElement.dataset.grafica = memoria.impostazioni.grafica;
+const scuro = matchMedia('(prefers-color-scheme: dark)');
+const applicaTema = () => { const { tema } = memoria.impostazioni; document.documentElement.dataset.tema = tema === 'auto' ? scuro.matches ? 'notte' : 'chiaro' : tema; };
+scuro.addEventListener('change', applicaTema);
 
 let memoriaAttiva = true;
 function conserva() {
@@ -70,7 +83,7 @@ const nomeFamiglia = id => M.FAMIGLIA[id][lingua()];
 const stato = s => `<span class="stato ${s[0]} ${s[2]}">${M.stato(s, memoria.impostazioni.formato, lingua())}</span>`;
 const stati = e => `<span class="stati ${memoria.impostazioni.formato}">${stato(e.ingresso)}<i>→</i>${stato(e.uscita)}</span>`;
 const quanti = n => `${n} element${n === 1 ? 'o' : 'i'}`;
-const titoloDi = v => v.nome || PRESET[v.preset]?.nome || (v.stile === 'step' ? 'Step sequence libera' : v.tag.map(t => TAG[t]).join(' + ') || 'Allenamento libero');
+const titoloDi = v => v.nome || PRESET[v.preset]?.nome || (v.manuale ? 'Costruita a mano' : v.stile === 'step' ? 'Step sequence libera' : v.tag.map(t => TAG[t]).join(' + ') || 'Allenamento libero');
 
 function quando(ms) {
   const d = new Date(ms), oggi = new Date(), ieri = new Date();
@@ -177,11 +190,11 @@ function tela(passi, azione, conNomi = true) {
     ${t.fili.map(f => `<path class="freccia ${f.stato[0]}" d="M-6-5L6 0L-6 5Z" ${colloca(f.punto, ` rotate(${(-f.angolo * 180 / Math.PI).toFixed(1)})`)}/><text class="${f.stato[0]}" ${colloca(accanto(f, 28))} dy=".35em">${f.stato}</text>`).join('')}
     ${t.elementi.map((e, i) => {
       const el = M.ELEMENTO[passi[i].id], c = passi[i].collegamento;
-      return `<g class="posto ${el.ingresso[0]} ${M.provvisoria(el) ? 'provvisoria' : ''}" ${colloca(accanto(e, 28))} data-a="${azione ? 'passo' : 'dettaglio'}" data-v="${azione ? i : el.id}" data-i="${i}">
+      return `<g class="posto ${el.ingresso[0]} ${M.provvisoria(el) ? 'provvisoria' : ''} ${azione && bloccati?.has(i) ? 'fermo' : ''}" ${colloca(accanto(e, 28))} data-a="${azione ? 'passo' : 'dettaglio'}" data-v="${azione ? i : el.id}" data-i="${i}">
         <circle class="tocco" r="21"/><circle r="${c ? 8 : 11}"/><text class="cifra" dy=".35em">${c ? '+' : ++n}</text>${nomi[i] ? nomi[i].righe.map((t, k, l) => `<text class="nome" x="${nomi[i].dx}" y="${nomi[i].dy + (k - (l.length - 1) / 2) * 14}" dy=".35em" style="text-anchor:${nomi[i].lato}">${t}</text>`).join('') : ''}</g>`;
     }).join('')}</svg>`;
 }
-const disegno = (passi, azione) => `<div class="traccia">${modifica ? '' : `<div class="comandi">${testo('rivedi', 'Rivedi')}${testo('guida', 'Passo per passo')}</div>`}${tela(passi, azione)}</div>`;
+const disegno = (passi, azione) => `<div class="traccia">${modifica || bloccati ? '' : `<div class="comandi">${testo('rivedi', 'Rivedi')}${testo('guida', 'Passo per passo')}</div>`}${tela(passi, azione)}</div>`;
 
 let contenutoFoglio = null;
 function apriFoglio(contenuto) {
@@ -201,13 +214,14 @@ foglio.addEventListener('click', e => { if (e.target === foglio) chiudi(); });
 // ---- Viste -------------------------------------------------------------------------
 
 let errore = null, modifica = false, appenaGenerata = false;
+let bloccati = null; // in "Blocca e rigenera": indici dei passi da tenere
 
 const TASTI = {
   altro: 'M5 12h.01M12 12h.01M19 12h.01', modifica: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', specchia: 'M12 3v18M9 7L4 17h5zM15 7l5 10h-5z', salva: 'M6 4h12v16l-6-4.500L6 20z',
   condividi: 'M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8', genera: 'M12 5v14M5 12h14', pista: 'M8 5l11 7-11 7z',
 };
 const tasto = (a, t, v = '', forte = '') => `<button class="${forte}" data-a="${a}" data-v="${v}"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="${TASTI[a]}"/></svg>${t}</button>`;
-const fissi = () => modifica ? `<div class="lancio"><button class="principale" data-a="modifica">Fine</button></div>`
+const fissi = () => bloccati ? `<div class="lancio due"><button class="testo" data-a="blocca">Fine</button><button class="principale" data-a="rigenera" ${bloccati.size === trova(memoria.corrente).passi.length ? 'disabled' : ''}>${bloccati.size ? 'Rigenera gli altri' : 'Rigenera tutto'}</button></div>` : modifica ? `<div class="lancio"><button class="principale" data-a="modifica">Fine</button></div>`
   : `<div class="fissi">${tasto('altro', 'Altro')}${tasto('genera', 'Nuova')}${tasto('pista', 'Vai in pista', '', 'forte')}</div>`;
 
 // Che cosa si sta per generare, in una frase.
@@ -219,6 +233,7 @@ function riepilogo(o) {
 
 // ---- Storico: filtri e preferite ----
 const filtro = { livello: '', piede: '' };
+let periodo = 'mese'; // statistiche: 'mese' | 'sempre'
 const difficolta = v => 'FMD'[Math.max(...v.passi.map(p => 'FMD'.indexOf(M.ELEMENTO[p.id].livello)))];
 const piedeDi = v => { // il piede scelto come focus, altrimenti quello che lavora di più
   const n = v.passi.filter(p => M.ELEMENTO[p.id].ingresso[0] === 'L').length * 2 - v.passi.length;
@@ -234,6 +249,7 @@ const VISTE = {
     if (o.collegamenti) avanzate.push('collegamenti attivi');
     return ['Generatore', 'Crea una sequenza per l’allenamento', `
       <div class="preset">${Object.entries(PRESET).map(([id, p]) => `<button data-a="preset" data-v="${id}"><strong>${p.nome}</strong><small>${id === 'debole' && memoria.impostazioni.debole ? `8 elementi, focus ${FOCUS[memoria.impostazioni.debole].toLowerCase()}` : p.sotto}</small></button>`).join('')}</div>
+      <div class="elenco">${riga('vai', 'costruisci', 'Costruisci a mano', memoria.bozza.passi.length ? `Hai una sequenza a metà: ${quanti(memoria.bozza.passi.length)}` : 'Scegli un elemento alla volta, solo tra i compatibili', '›')}${riga('vai', 'schede', 'Schede degli elementi', 'Come si riconoscono e gli errori più comuni', '›')}</div>
       <p class="scheda">Oppure scegli tu</p>
       <h2>Lunghezza</h2>
       <div class="riga lunghezza">
@@ -262,23 +278,23 @@ const VISTE = {
       if (disegnata) return disegno(passi, azione);
       let n = 0;
       const lungo = memoria.impostazioni.formato === 'esteso' ? 'lungo' : '';
-      return `<ol class="${modifica && azione ? 'modifica' : ''} ${appenaGenerata ? 'entra' : ''}">` + passi.map((p, i) => {
+      return `<ol class="${modifica && azione ? 'modifica' : bloccati && azione ? 'blocca' : ''} ${appenaGenerata ? 'entra' : ''}">` + passi.map((p, i) => {
         const e = M.ELEMENTO[p.id];
         const colore = s => s[0] === 'L' ? 'var(--sinistro)' : 'var(--destro)';
-        return `<li style="--i:${i};--entra:${colore(e.ingresso)};--esce:${colore(e.uscita)}"><button class="passo ${lungo} ${p.collegamento ? 'collegamento' : ''}" data-a="${azione ? 'passo' : 'dettaglio'}" data-v="${azione ? i : p.id}" data-i="${i}">
+        return `<li style="--i:${i};--entra:${colore(e.ingresso)};--esce:${colore(e.uscita)}"><button class="passo ${lungo} ${p.collegamento ? 'collegamento' : ''}" data-a="${azione ? 'passo' : 'dettaglio'}" data-v="${azione ? i : p.id}" data-i="${i}"${bloccati && azione ? ` aria-pressed="${bloccati.has(i)}"` : ''}>
           <span class="numero">${p.collegamento ? '+' : ++n}</span>${simbolo(e.famiglia)}<strong>${nome(e)}</strong>${stati(e)}</button></li>`;
       }).join('') + '</ol>';
     };
     const sotto = [quanti(M.lunghezza(v)), v.focus && 'focus: ' + FOCUS[v.focus].toLowerCase(), v.ripetibilita !== 'nessuna' && RIPETI[v.ripetibilita].toLowerCase()];
     return [v.nome || PRESET[v.preset]?.nome || 'Sequenza pronta', sotto.filter(Boolean).join(' · '), `
       ${gruppo('Vista', [premi('sequenza', 'passi', 'Passi', !disegnata), premi('sequenza', 'disegno', 'Disegno', disegnata)])}
-      ${intestazione(modifica ? `Tocca ${disegnata ? 'il numero' : 'l’elemento'} da sostituire` : v.ripetibilita === 'opposto' ? 'Prima passata' : '')}
+      ${intestazione(bloccati ? `Tocca ${disegnata ? 'i numeri' : 'gli elementi'} da tenere` : modifica ? `Tocca ${disegnata ? 'il numero' : 'l’elemento'} da sostituire` : v.ripetibilita === 'opposto' ? 'Prima passata' : '')}
       ${lista(v.passi, true)}
       ${disegnata ? '<p class="nota">Partenza in basso, dal pallino. Linea piena: avanti. Tratteggiata: indietro. Tocca un numero per sapere che elemento è.</p>' : ''}
       ${disegnata && v.passi.some(p => M.provvisoria(M.ELEMENTO[p.id])) ? '<p class="nota">Numero tratteggiato: forma provvisoria, manca la traccia ufficiale.</p>' : ''}
       ${v.passi.some(p => p.collegamento) ? '<p class="nota">+ passo di collegamento, non conta nella lunghezza</p>' : ''}
       ${v.ripetibilita === 'ciclo' ? '<p class="nota">↻ Riparti dal numero 01.</p>' : ''}
-      ${v.ripetibilita === 'opposto' && !modifica ? `<p class="scheda">Seconda passata, speculare</p>${lista(M.secondaPassata(v), false)}` : ''}
+      ${v.ripetibilita === 'opposto' && !modifica && !bloccati ? `<p class="scheda">Seconda passata, speculare</p>${lista(M.secondaPassata(v), false)}` : ''}
       ${fissi()}`];
   },
 
@@ -294,6 +310,7 @@ const VISTE = {
       return viste.length ? `<h2>${titolo}</h2>${viste.map(carta).join('')}` : vuoto && !lista.length ? `<h2>${titolo}</h2><p class="vuoto">${vuoto}</p>` : '';
     };
     return ['Storico', `Preferite, salvate e ultime ${MAX_STORICO} generate`, `
+      ${riga('vai', 'statistiche', 'Statistiche', memoria.diario.length ? 'Che cosa alleni di più e che cosa eviti' : 'Si riempiono con le sequenze che provi in pista', '›')}
       ${memoriaAttiva ? '' : '<p class="errore">Il telefono non permette di salvare: alla chiusura le sequenze andranno perse.</p>'}
       ${tutte.length > 3 ? `<div class="filtri">${gruppo('Difficoltà', [['', 'Tutte'], ['F', 'Facile'], ['M', 'Media'], ['D', 'Difficile']].map(([v, t]) => premi('filtraLivello', v, t, filtro.livello === v)))}
       ${gruppo('Piede', [['', 'Tutti'], ['L', 'Sinistro'], ['R', 'Destro']].map(([v, t]) => premi('filtraPiede', v, t, filtro.piede === v)))}</div>` : ''}
@@ -301,6 +318,42 @@ const VISTE = {
       ${elenco('Preferite', tutte.filter(v => v.preferita))}
       ${elenco('Generate', memoria.storico.filter(v => !v.preferita), 'Nessuna sequenza generata.')}
       ${elenco('Salvate', memoria.salvate.filter(v => !v.preferita), 'Nessuna sequenza salvata.<br>Salva una sequenza per ritrovarla qui.')}`}`];
+  },
+
+  costruisci() {
+    const { stato: s, passi } = memoria.bozza, scelte = M.seguenti(passi, s), ora = passi.length ? M.ELEMENTO[passi.at(-1).id].uscita : s;
+    const r = M.ripetibile(passi), tocca = (i, coppie) => coppie.map(([v, t]) => premi('statoBozza', i + v, t, s[i] === v));
+    return ['Costruisci', passi.length ? `${quanti(passi.length)}, ora sei su ${ora}` : 'Un elemento alla volta', `
+      ${passi.length ? `<ol class="bozza">${passi.map((p, i) => `<li class="${M.ELEMENTO[p.id].ingresso[0]}"><b>${i + 1}</b>${nome(M.ELEMENTO[p.id])}</li>`).join('')}</ol>
+        <div class="azioni">${testo('togliUltimo', 'Togli ultimo')}${testo('vediBozza', 'Disegno')}${testo('ricomincia', 'Ricomincia')}</div>
+        ${r ? `<p class="nota">${r === 'ciclo' ? 'Finisce come comincia: puoi ripeterla in ciclo.' : 'Finisce sul piede opposto: puoi ripeterla speculare.'}</p>` : ''}`
+      : `${gruppo('Piede', tocca(0, [['L', 'Sinistro'], ['R', 'Destro']]))}${gruppo('Direzione', tocca(2, [['F', 'Avanti'], ['B', 'Indietro']]))}${gruppo('Filo', tocca(3, [['O', 'Esterno'], ['I', 'Interno']]))}`}
+      <h2>${passi.length ? 'E poi?' : 'Primo elemento'}</h2>
+      ${scelte.length ? `<div class="elenco">${scelte.map(e => riga('aggiungi', e.id, `${simbolo(e.famiglia)}${nome(e)}<br>${stati(e)}`, '', `<span class="livello">${e.livello}</span>`)).join('')}</div>` : `<p class="vuoto">Hai raggiunto ${M.LUNGHEZZA_MAX} elementi, il massimo.</p>`}
+      ${passi.length > 1 ? '<div class="lancio"><button class="principale" data-a="usaBozza">Usa questa sequenza</button></div>' : ''}`];
+  },
+
+  statistiche() {
+    const t = riassumi(memoria.diario, periodo === 'mese' ? Date.now() - 30 * 864e5 : 0);
+    const barra = (nomeBarra, n, massimo, classe = '') => `<div class="barra-dato ${classe}"><span>${nomeBarra}</span><i style="--q:${n / massimo}"></i><b>${n}</b></div>`;
+    const barre = righe => { const m = Math.max(1, ...righe.map(r => r[1])); return `<div class="dati">${righe.map(([x, n, c]) => barra(x, n, m, c)).join('')}</div>`; };
+    const filtri = memoria.diario.length ? gruppo('Periodo', [premi('periodo', 'mese', 'Ultimi 30 giorni', periodo === 'mese'), premi('periodo', 'sempre', 'Sempre', periodo === 'sempre')]) : '';
+    if (!t.prove) return ['Statistiche', 'Solo le sequenze provate in pista', `${filtri}<p class="vuoto">${memoria.diario.length ? 'Nessuna prova negli ultimi 30 giorni.' : 'Ancora nessuna prova. Quando finisci una sequenza in modalità pista, tocca com’è andata: da lì nascono le statistiche.'}</p>`];
+    const q = k => Math.round(100 * t.piede[k] / t.elementi);
+    return ['Statistiche', 'Solo le sequenze provate in pista', `${filtri}
+      <div class="numeri"><p><b>${t.prove}</b>${t.prove === 1 ? 'prova' : 'prove'}</p><p><b>${t.elementi}</b>${t.elementi === 1 ? 'elemento' : 'elementi'}</p></div>
+      <h2>Piede d’ingresso</h2>${barre([['Sinistro', t.piede.L, 'L'], ['Destro', t.piede.R, 'R']])}<p class="nota">${q('L') === q('R') ? 'Lavorano allo stesso modo.' : `Il ${q('L') > q('R') ? 'sinistro' : 'destro'} lavora di più: ${Math.max(q('L'), q('R'))}% degli elementi.`}</p>
+      <h2>Direzione e filo d’ingresso</h2>${barre([['Avanti esterno', t.filo.FO], ['Avanti interno', t.filo.FI], ['Indietro esterno', t.filo.BO], ['Indietro interno', t.filo.BI]])}
+      <h2>Elementi</h2>${barre(t.famiglie.map(([f, n]) => [nomeFamiglia(f), n]))}
+      ${t.mai.length ? `<h2>Mai provati</h2><p class="vuoto">${t.mai.map(nomeFamiglia).join(', ')}</p>` : ''}
+      <h2>Com’è andata</h2>${barre(Object.entries(ESITI).map(([k, x]) => [x, t.esiti[k]]))}`];
+  },
+
+  schede() {
+    return ['Schede', 'Come si riconoscono e gli errori più comuni', `<div class="elenco">${M.FAMIGLIE.map(f => {
+      const livelli = [...new Set(M.CATALOGO.filter(e => e.famiglia === f.id).map(e => e.livello))].sort((a, b) => 'FMD'.indexOf(a) - 'FMD'.indexOf(b));
+      return riga('scheda', `${f.id}:${f.varianti?.[0].id ?? ''}:L-FO`, simbolo(f.id) + f[lingua()], livelli.map(l => LIVELLI[l]).join(', '), '›');
+    }).join('')}</div>`];
   },
 
   impostazioni() {
@@ -311,7 +364,7 @@ const VISTE = {
       <p class="nota">Esempio: ${nomeFamiglia('bracket')}, ${nomeFamiglia('rocker')}, ${nomeFamiglia('loop')}</p>
       ${gruppo('Formato stati', [premi('formato', 'compatto', 'Compatto', i.formato === 'compatto'), premi('formato', 'esteso', 'Esteso', i.formato === 'esteso')])}
       <p class="nota">Esempio: ${stato('L-FO')}</p>
-      ${gruppo('Tema', [premi('tema', 'chiaro', 'Chiaro', i.tema !== 'notte'), premi('tema', 'notte', 'Pista di notte', i.tema === 'notte')])}
+      ${gruppo('Tema', [premi('tema', 'auto', 'Automatico', i.tema === 'auto'), premi('tema', 'chiaro', 'Chiaro', i.tema === 'chiaro'), premi('tema', 'notte', 'Notte', i.tema === 'notte')])}<p class="nota">Automatico segue il tema del telefono.</p>
       ${gruppo('Grafica', [premi('grafica', 'completa', 'Completa', i.grafica !== 'semplice'), premi('grafica', 'semplice', 'Semplice', i.grafica === 'semplice')])}<p class="nota">Semplice toglie effetti e animazioni automatiche: consuma meno batteria ed è più scorrevole sui telefoni lenti.</p>
       ${gruppo('Piede debole', [premi('debole', 'L', 'Sinistro', i.debole === 'L'), premi('debole', 'R', 'Destro', i.debole === 'R')])}
       <p class="nota">Lo usa il preset “Piede debole”.</p>
@@ -342,6 +395,7 @@ function senzaVoce(motivo) {
 const tastoVoce = () => `<button class="voce" data-a="voce" aria-pressed="${memoria.impostazioni.voce}" aria-label="Voce"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z"/>${memoria.impostazioni.voce ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg></button>`;
 
 function mostraPasso(svg, i) {
+  azzeraVista();
   if (guida && guida.svg !== svg) rimostra(guida.svg);
   guida = { svg, i };
   const ids = svg.dataset.passi.split(','), e = M.ELEMENTO[ids[i]];
@@ -373,20 +427,20 @@ new ResizeObserver(([x]) => document.documentElement.style.setProperty('--barra'
 
 const vistaAttuale = () => VISTE[location.hash.slice(1)] ? location.hash.slice(1) : 'genera';
 function disegna() {
-  completa(); chiudiGuida();
+  azzeraVista(); completa(); chiudiGuida();
   const quale = vistaAttuale(), [titolo, sotto, corpo] = VISTE[quale]();
   $('#titolo').textContent = titolo;
   $('#sottotitolo').textContent = sotto;
   // Dopo il ridisegno il fuoco torna sullo stesso controllo.
   const f = document.activeElement?.dataset?.a ? { ...document.activeElement.dataset } : null;
   document.body.dataset.vista = quale;
-  document.documentElement.dataset.tema = memoria.impostazioni.tema;
+  applicaTema();
   vista.innerHTML = corpo;
   if (quale === 'risultato') {
     appenaGenerata = false;
     if (memoria.impostazioni.voce) preparaVoce();
     const svg = vista.querySelector('.disegno');
-    if (svg && !modifica && !inPista && !semplice() && !giaViste.has(svg.dataset.passi)) {
+    if (svg && !modifica && !bloccati && !inPista && !semplice() && !giaViste.has(svg.dataset.passi)) {
       giaViste.add(svg.dataset.passi);
       requestAnimationFrame(() => svg.isConnected && disegnaTutto(svg)); // dopo lo scorrimento in cima
     }
@@ -399,15 +453,15 @@ function vai(dove) {
   if (vistaAttuale() === dove) { disegna(); scrollTo(0, 0); } else location.hash = dove;
 }
 // Da dove si è arrivati, per il pulsante Indietro.
-const origine = { storico: 'genera', risultato: 'genera', impostazioni: 'genera' };
+const origine = { storico: 'genera', risultato: 'genera', impostazioni: 'genera', costruisci: 'genera', statistiche: 'storico', schede: 'genera' };
 let precedente = vistaAttuale();
 addEventListener('hashchange', () => {
   const ora = vistaAttuale();
   if (ora === 'impostazioni') origine.impostazioni = precedente;
-  if (ora === 'risultato' && precedente !== 'impostazioni') origine.risultato = precedente;
+  if (ora === 'risultato' && ['genera', 'storico'].includes(precedente)) origine.risultato = precedente;
   precedente = ora;
   chiudi(); if (pista.open) pista.close();
-  modifica = false; errore = null; togliAvviso();
+  modifica = false; bloccati = null; errore = null; togliAvviso();
   disegna(); scrollTo(0, 0);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !semplice()) vista.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 240, easing: 'ease-out' });
   $('#titolo').focus({ preventScroll: true });
@@ -436,9 +490,31 @@ const foglioDettaglio = (id, posizione, passi, i) => () => {
   const e = M.ELEMENTO[id];
   return `<div class="testata"><h2 id="foglio-titolo">${simbolo(e.famiglia)}${nome(e)}</h2><span class="livello" aria-label="Livello ${e.livello}">${e.livello}</span></div>
     ${stati(e)}${passi ? `<div class="zoom" data-i="${i}">${tela(passi, '', false)}</div>` : ''}<h3>In parole semplici</h3>${M.spiega(e).map(t => `<div>${t}</div>`).join('')}
-    <p class="riferimento"><small>Riferimento</small>Definizione ISU · voce ${M.FAMIGLIA[e.famiglia].isu}</p>
+    <div class="elenco riferimento-scheda">${riga('scheda', `${e.famiglia}:${e.variante ?? ''}:${e.ingresso}`, 'Scheda dell’elemento', 'Errori più comuni e altre partenze', '›')}</div>
     <div class="azioni">${posizione === undefined ? '' : testo('sostituisci', 'Sostituisci', posizione)}${testo('chiudi', 'Chiudi')}</div>`;
 };
+
+// Scheda di una famiglia: disegno, spiegazione ed errori. Si sceglie da quale filo partire.
+function apriScheda(f, variante, s) {
+  const tutte = M.CATALOGO.filter(e => e.famiglia === f), fam = M.FAMIGLIA[f], t = scheda(f);
+  const e = tutte.find(e => (e.variante ?? '') === variante && e.ingresso === s) ?? tutte.find(e => (e.variante ?? '') === variante) ?? tutte[0];
+  const va = e.variante ?? '', altra = fam[lingua() === 'it' ? 'isu' : 'it'];
+  const y = foglio.open && contenutoFoglio?.scheda === f ? foglio.scrollTop : 0;
+  const contenuto = () => `<div class="testata"><h2 id="foglio-titolo">${simbolo(f)}${nomeFamiglia(f)}</h2><span class="livello" aria-label="Livello ${e.livello}">${e.livello}</span></div>
+    ${altra === nomeFamiglia(f) ? '' : `<p class="nota">${lingua() === 'it' ? 'Nome ISU' : 'In italiano'}: ${altra}</p>`}
+    <div class="zoom" data-i="0">${tela([{ id: e.id }], '', false)}</div>
+    <h3>Da quale filo parti</h3><div class="partenze">${M.STATI.map(x => `<button data-a="scheda" data-v="${f}:${va}:${x}" aria-pressed="${x === e.ingresso}" ${tutte.some(y => y.ingresso === x) ? '' : 'disabled'}>${stato(x)}</button>`).join('')}</div>
+    ${fam.varianti ? gruppo('Variante', fam.varianti.map(v => premi('scheda', `${f}:${v.id}:${e.ingresso}`, v[lingua()], v.id === va))) : ''}
+    <h3>Come si riconosce</h3><p>${t.come}</p>
+    <h3>${stati(e)}</h3>${M.spiega(e).slice(0, -1).map(x => `<div>${x}</div>`).join('')}
+    <h3>Errori più comuni</h3><ul class="errori">${t.errori.map(x => `<li>${x}</li>`).join('')}</ul>${t.nota ? `<p class="nota">${t.nota}</p>` : ''}
+    <p class="nota">Fonti: ${t.fonti.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('; ')}. Traduzione nostra.</p>
+    <div class="azioni">${testo('chiudi', 'Chiudi', '', true)}</div>`;
+  contenuto.scheda = f;
+  apriFoglio(contenuto);
+  foglio.scrollTop = y;
+  primoPiano(foglio.querySelector('.zoom svg'), 0);
+}
 
 function apriDettaglio(passi, i, posizione) {
   apriFoglio(foglioDettaglio(passi[i].id, posizione, passi, i));
@@ -467,7 +543,8 @@ const foglioNome = (v, titolo) => () => `<h2 id="foglio-titolo">${titolo}</h2>
   <div class="azioni"><button type="button" class="testo" data-a="chiudi">Annulla</button><button class="testo forte">Salva</button></div></form>`;
 
 const foglioAltro = v => () => `<h2 id="foglio-titolo">${esc(titoloDi(v))}</h2><div class="elenco">
-  ${riga('modifica', '', 'Modifica', 'Sostituisci un elemento')}${riga('specchia', '', 'Specchio', 'La stessa sequenza con l’altro piede')}
+  ${riga('modifica', '', 'Modifica', 'Sostituisci un elemento')}${riga('blocca', '', 'Blocca e rigenera', 'Tieni gli elementi che ti piacciono, cambia gli altri')}
+  <div class="coppia">${riga('difficolta', -1, 'Più facile')}${riga('difficolta', 1, 'Più difficile')}</div>${riga('specchia', '', 'Specchio', 'La stessa sequenza con l’altro piede')}
   ${riga('salva', v.id, memoria.salvate.includes(v) ? 'Rinomina' : 'Salva con un nome')}${riga('condividi', '', 'Condividi', 'Il disegno come immagine')}</div>
   <div class="azioni">${testo('chiudi', 'Chiudi')}</div>`;
 
@@ -500,11 +577,15 @@ const foglioElimina = v => () => `<h2 id="foglio-titolo">Eliminare “${esc(tito
 // ---- Annulla: dopo una modifica, per qualche secondo ---------------------------------------
 
 const avviso = $('#avviso');
-const fotografa = () => structuredClone({ storico: memoria.storico, salvate: memoria.salvate, corrente: memoria.corrente });
+const fotografa = () => structuredClone({ diario: memoria.diario, storico: memoria.storico, salvate: memoria.salvate, corrente: memoria.corrente });
 let ripristina = null, scadenza;
 function offriAnnulla(frase, prima) {
   ripristina = prima;
-  avviso.innerHTML = `<span>${frase}</span><button data-a="annulla">Annulla</button>`;
+  mostraAvviso(`<span>${frase}</span><button data-a="annulla">Annulla</button>`);
+}
+function dici(frase) { ripristina = null; mostraAvviso(`<span>${frase}</span>`); }
+function mostraAvviso(contenuto) {
+  avviso.innerHTML = contenuto;
   avviso.hidden = false;
   clearTimeout(scadenza); scadenza = setTimeout(togliAvviso, 7000);
 }
@@ -566,6 +647,7 @@ function apriPista(seconda = false, i = -1) {
 }
 const vibra = () => navigator.vibrate?.(15); // solo Android
 function passoPista(i) {
+  azzeraVista();
   inPista.i = i;
   pista.classList.toggle('finita', i === inPista.passi.length);
   if (i === inPista.passi.length) return finePista();
@@ -601,6 +683,22 @@ function sostituisci(i, a) {
   conserva(); chiudi(); disegna();
   offriAnnulla('Elemento sostituito', prima);
 }
+// Con quali regole cambiare una sequenza: quelle con cui è nata. Le più vecchie non le hanno conservate: si resta sulle difficoltà presenti.
+function opzioniDi(v) {
+  const presenti = [...new Set(v.passi.filter(p => !p.collegamento).map(p => M.ELEMENTO[p.id].livello))], o = v.opzioni;
+  const livelli = o ? o.livelli.length ? [...new Set([...o.livelli, ...presenti])] : [] : v.manuale ? [] : presenti;
+  return { ...o, livelli, tag: v.tag, focus: v.focus, stile: v.stile };
+}
+function cambiaPassi(v, passi, frase) {
+  const prima = fotografa();
+  v.passi = passi;
+  conserva(); disegna(); offriAnnulla(frase, prima);
+}
+function registra(v) {
+  let posti = MAX_STORICO; // le preferite non scadono e non occupano posti
+  memoria.storico = [v, ...memoria.storico].filter(x => x.preferita || posti-- > 0);
+  memoria.corrente = v.id;
+}
 const scelta = v => { const [i, id] = v.split(':'); return [+i, M.alternative(trova(memoria.corrente), +i).find(a => a.id === id)]; };
 
 const AZIONI = {
@@ -622,6 +720,8 @@ const AZIONI = {
   esito(v) {
     const s = trova(memoria.corrente), prima = fotografa();
     s.prove = [...(s.prove ?? []), { quando: Date.now(), esito: v }];
+    const passi = [...s.passi, ...(inPista.seconda ? M.secondaPassata(s) : [])].map(p => p.id);
+    memoria.diario = [...memoria.diario, { quando: Date.now(), esito: v, passi }].slice(-MAX_DIARIO);
     conserva(); pista.close(); disegna();
     offriAnnulla(`Provata: ${ESITI[v].toLowerCase()}`, prima);
   },
@@ -668,7 +768,7 @@ const AZIONI = {
     scrollTo(0, 0); offriAnnulla('Ora parte l’altro piede', prima);
   },
   indietro: () => vai(origine[vistaAttuale()]),
-  rivedi: (_, b) => { chiudiGuida(); disegnaTutto(b.closest('.traccia').querySelector('.disegno')); },
+  rivedi: (_, b) => { azzeraVista(); chiudiGuida(); disegnaTutto(b.closest('.traccia').querySelector('.disegno')); },
   guida: (_, b) => mostraPasso(b.closest('.traccia').querySelector('.disegno'), 0),
   vaiPasso: i => mostraPasso(guida.svg, +i),
   altraPassata: () => mostraPasso(vista.querySelectorAll('.disegno')[1], 0),
@@ -683,24 +783,50 @@ const AZIONI = {
       setTimeout(() => { errore = r.errore; disegna(); $('.errore').scrollIntoView({ block: 'center' }); });
       return;
     }
-    const v = { id: nuovoId(), creata: Date.now(), nome: '', preset: memoria.preset, tag: o.tag, focus: o.focus, stile: o.stile, ...r.sequenza };
-    let posti = MAX_STORICO; // le preferite non scadono e non occupano posti
-    memoria.storico = [v, ...memoria.storico].filter(x => x.preferita || posti-- > 0);
-    memoria.corrente = v.id;
-    modifica = false;
+    const v = { id: nuovoId(), creata: Date.now(), nome: '', preset: memoria.preset, tag: o.tag, focus: o.focus, stile: o.stile, opzioni: { livelli: o.livelli, escluse: o.escluse, varianti: o.varianti }, ...r.sequenza };
+    registra(v);
+    modifica = false; bloccati = null;
     conserva();
     appenaGenerata = true; // fa entrare i passi uno alla volta, solo questa volta
     vai('risultato');
   },
 
-  passo: i => modifica ? apriFoglio(foglioSostituisci(+i)) : apriDettaglio(trova(memoria.corrente).passi, +i, +i),
+  passo: i => bloccati ? AZIONI.ferma(+i) : modifica ? apriFoglio(foglioSostituisci(+i)) : apriDettaglio(trova(memoria.corrente).passi, +i, +i),
   dettaglio: (_, b) => apriDettaglio(M.secondaPassata(trova(memoria.corrente)), +b.dataset.i),
-  modifica() { modifica = !modifica; chiudi(); disegna(); },
+  modifica() { modifica = !modifica; bloccati = null; chiudi(); disegna(); },
+  blocca() { bloccati = bloccati ? null : new Set(); modifica = false; chiudi(); disegna(); if (bloccati) scrollTo(0, 0); },
+  ferma(i) { bloccati.has(i) ? bloccati.delete(i) : bloccati.add(i); disegna(); },
+  rigenera() {
+    const v = trova(memoria.corrente), passi = M.rigenera(v, bloccati, opzioniDi(v));
+    if (!passi) return dici('Con questi elementi fermi non c’è un’altra combinazione. Sbloccane uno.');
+    cambiaPassi(v, passi, 'Nuovi elementi');
+  },
+  difficolta(verso) {
+    const v = trova(memoria.corrente), passi = M.cambiaDifficolta(v, +verso, opzioniDi(v));
+    chiudi();
+    if (!passi) return dici(+verso < 0 ? 'Più facile di così non si può, con la stessa lunghezza.' : 'Più difficile di così non si può, con la stessa lunghezza.');
+    const n = passi.filter((p, i) => p.id !== v.passi[i].id).length;
+    cambiaPassi(v, passi, `${+verso < 0 ? 'Più facile' : 'Più difficile'}: ${n === 1 ? 'cambiato 1 elemento' : `cambiati ${n} elementi`}`);
+  },
+  centra: () => azzeraVista(),
+  statoBozza(v) { const s = [...memoria.bozza.stato]; s[+v[0]] = v[1]; memoria.bozza.stato = s.join(''); conserva(); disegna(); },
+  aggiungi(id) { memoria.bozza.passi.push({ id }); conserva(); disegna(); scrollTo(0, 0); },
+  togliUltimo() { memoria.bozza.passi.pop(); conserva(); disegna(); },
+  ricomincia() { memoria.bozza.passi = []; conserva(); disegna(); scrollTo(0, 0); },
+  vediBozza: () => apriFoglio(() => `<h2 id="foglio-titolo">La tua sequenza</h2><div class="zoom lungo">${tela(memoria.bozza.passi)}</div><div class="azioni">${testo('chiudi', 'Chiudi')}</div>`),
+  usaBozza() {
+    const passi = memoria.bozza.passi;
+    registra({ id: nuovoId(), creata: Date.now(), nome: '', manuale: true, preset: null, tag: [], focus: null, stile: 'libera', passi, ripetibilita: M.ripetibile(passi) ?? 'nessuna' });
+    memoria.bozza.passi = [];
+    conserva(); vai('risultato');
+  },
+  periodo(v) { periodo = v; disegna(); },
+  scheda(v) { const [f, variante, s] = v.split(':'); apriScheda(f, variante, s); },
   sostituisci: i => apriFoglio(foglioSostituisci(+i)),
   scegli(v) { const [i, a] = scelta(v); conseguenza(a) ? apriFoglio(foglioConferma(i, a)) : sostituisci(i, a); },
   conferma: v => sostituisci(...scelta(v)),
 
-  apri(id) { memoria.corrente = id; modifica = false; conserva(); chiudi(); vai('risultato'); },
+  apri(id) { memoria.corrente = id; modifica = false; bloccati = null; conserva(); chiudi(); vai('risultato'); },
   menu: id => apriFoglio(foglioMenu(trova(id))),
   salva: id => apriFoglio(foglioNome(trova(id), memoria.salvate.includes(trova(id)) ? 'Rinomina' : 'Salva sequenza')),
   rinomina: id => { daRinominare = id; apriFoglio(foglioNome(trova(id), 'Rinomina')); },
@@ -715,7 +841,7 @@ const AZIONI = {
 };
 
 let daRinominare = null; // impostato da "Rinomina": cambia il nome senza salvare una copia
-foglio.addEventListener('close', () => { daRinominare = null; });
+foglio.addEventListener('close', () => { daRinominare = null; if (foglio.querySelector('.centra')) azzeraVista(); });
 
 document.addEventListener('click', e => {
   completa();
@@ -746,4 +872,31 @@ if (memoria.impostazioni.introduzione < INTRODUZIONE) setTimeout(() => { // dopo
   memoria.impostazioni.introduzione = INTRODUZIONE; conserva();
   apriFoglio(foglioBenvenuto(0));
 }, 1300);
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// ---- Nuova versione: si scarica da sola, ma parte solo quando lo si chiede ------------------
+
+let inAttesa = null;
+function offriVersione(lavoratore) {
+  inAttesa = lavoratore;
+  if ($('.nuova')) return;
+  const p = document.createElement('div');
+  p.className = 'muta nuova'; p.setAttribute('role', 'status');
+  p.innerHTML = '<span>C’è una nuova versione</span><button data-a="haCapito">Dopo</button><button data-a="aggiorna">Aggiorna</button>';
+  document.body.append(p);
+}
+AZIONI.aggiorna = (_, b) => {
+  b.disabled = true; b.textContent = 'Un attimo…';
+  navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+  inAttesa.postMessage('aggiorna');
+};
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => {
+  const pronta = () => { if (r.waiting && navigator.serviceWorker.controller) offriVersione(r.waiting); };
+  pronta();
+  r.addEventListener('updatefound', () => r.installing?.addEventListener('statechange', pronta));
+  // L'app installata resta aperta per giorni: quando ci si torna, al massimo ogni mezz'ora, guarda se c'è altro.
+  let ultima = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || Date.now() - ultima < 18e5) return;
+    ultima = Date.now(); r.update().catch(() => {});
+  });
+}).catch(() => {});

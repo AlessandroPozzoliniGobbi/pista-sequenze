@@ -7,6 +7,8 @@ Generatore di sequenze di allenamento. Ogni sequenza si può vedere come elenco 
 - `animazione.js`: la traccia che si disegna da sola e il passo per passo. Le velocità sono `VELOCE` e `LENTA`, in cima al file.
 - `voce.js`: legge gli elementi con la voce italiana del dispositivo. `DETTO` contiene le grafie che servono solo alla pronuncia. Il timbro cambia da un dispositivo all’altro e alcune voci, come “Google italiano” su Chrome per computer, richiedono la rete.
 - `prova-voce.html`: pagina a parte per sentire e votare le pronunce.
+- `tocco.js`: zoom e rotazione del disegno con due dita.
+- `statistiche.js`: conta le prove fatte in pista. `schede.js`: testi delle schede, con le fonti.
 - `grafica.js`: copertina del generatore e simboli delle famiglie.
 - `immagine.js`: dal disegno all’immagine PNG da condividere.
 - `sw.js`, `manifest.webmanifest`, `icone/`: installazione e uso offline.

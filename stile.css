@@ -317,3 +317,43 @@ main > .scheda { font-size: 26px; font-weight: 800; letter-spacing: -.7px; margi
 [data-vista=risultato] main { flex: 1; display: flex; flex-direction: column; }
 [data-vista=risultato] main > :is(.fissi, .lancio) { margin-top: auto; }
 [data-vista=risultato] main > :nth-last-child(2) { margin-bottom: 18px; }
+
+/* ---- Zoom con due dita ---- */
+:is(.traccia, .zoom) .disegno { touch-action: pan-x pan-y; }
+.campo, .mossa .disegno { touch-action: none; }
+.mossa { overflow: clip; touch-action: none; }
+.zoom:not(.esempio) .disegno { pointer-events: auto; } .zoom .posto { pointer-events: none; }
+.centra { position: fixed; z-index: 2; right: 20px; bottom: calc(92px + var(--sotto)); min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--notte); color: var(--su-notte); font-weight: 700; box-shadow: 0 4px 14px rgb(12 35 64 / .3); }
+#pista .centra { bottom: calc(132px + var(--sotto)); }
+.zoom.lungo .disegno { width: auto !important; height: 60dvh; margin: 0 auto; padding: 8px 0; }
+
+/* ---- Blocca e rigenera ---- */
+.lancio.due { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.blocca .passo { opacity: .6; } .blocca .passo[aria-pressed=true] { opacity: 1; background: var(--bianco); }
+.blocca .passo[aria-pressed=true] strong::after { content: "fermo"; margin-left: 8px; padding: 2px 8px; border-radius: 10px; background: var(--notte); color: var(--su-notte); font-size: 13px; font-weight: 700; vertical-align: 2px; }
+.fermo circle:not(.tocco) { stroke: var(--testo); stroke-width: 4; paint-order: stroke; }
+.coppia { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--bordo); border-bottom: 1px solid var(--bordo); }
+.coppia .riga + .riga { border-top: 0; border-left: 1px solid var(--bordo); }
+
+/* ---- Costruttore, statistiche, schede ---- */
+main .preset { margin-bottom: 14px; }
+.riga > i > .livello { font-size: 14px; }
+.bozza { display: flex; flex-wrap: wrap; gap: 8px; }
+.bozza li { display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 5px; border-radius: 18px; background: var(--bianco); font-weight: 600; }
+.bozza b { display: grid; place-items: center; min-width: 26px; height: 26px; border-radius: 13px; background: var(--piede); color: var(--su-piede); font-size: 13px; }
+.numeri { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.numeri p { margin: 0; padding: 14px 16px; border-radius: 20px; background: var(--bianco); color: var(--grigio); font-weight: 600; }
+.numeri b { display: block; color: var(--testo); font-size: 38px; line-height: 1.05; font-weight: 800; letter-spacing: -1px; }
+.dati { display: grid; gap: 8px; padding: 14px 16px; border-radius: 20px; background: var(--bianco); }
+.barra-dato { display: grid; grid-template-columns: 118px 1fr 34px; align-items: center; gap: 10px; min-height: 24px; font-weight: 600; }
+.barra-dato i { height: 12px; width: calc(100% * var(--q)); border-radius: 0 4px 4px 0; background: var(--piede, var(--riflesso)); }
+[data-tema=notte] .barra-dato i { background: var(--piede, #6F9CCB); }
+.barra-dato b { text-align: right; font-variant-numeric: tabular-nums; }
+.partenze { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.partenze button { min-height: 48px; padding: 0; border: 2px solid transparent; border-radius: 14px; background: var(--bianco); }
+.partenze button[aria-pressed=true] { border-color: var(--testo); }
+.foglio fieldset { margin-top: 14px; }
+.errori { margin: 0; padding-left: 20px; } .errori li { margin: 4px 0; }
+.foglio .nota a { color: inherit; }
+.riferimento-scheda { margin-top: 16px; }
+.muta.nuova { padding-left: 18px; gap: 6px; background: var(--bianco); color: var(--testo); } .muta.nuova button { background: var(--ghiaccio); } .muta.nuova button:last-child { background: var(--notte); color: var(--su-notte); }
