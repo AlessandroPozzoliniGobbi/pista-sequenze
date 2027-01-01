@@ -4,10 +4,13 @@ import { ELEMENTO, curva } from './catalogo.js';
 
 const PASSO = 130; // distanza costante tra due elementi lungo la curva
 const DUE_PIEDI = ['mohawk', 'choctaw'];
-const SENZA_TRACCIA = ['progressive', 'crossover', 'crossroll']; // la forma non è ancora stata approvata
+const SENZA_TRACCIA = ['progressive']; // ritirato: resta solo nelle sequenze già salvate
 
 /** Vero se la forma è provvisoria, perché manca la traccia ufficiale. */
 export const provvisoria = e => SENZA_TRACCIA.includes(e.famiglia);
+
+// Da che lato della curva si appoggia l'altro piede: -1 esterno, 1 interno (arriva incrociato).
+const DI_FIANCO = { chasse: -1, crossover: 1, crossroll: 1 };
 
 // Spazio in più lungo la curva per i twizzle con tanti giri: ogni cuspide oltre la quarta ne aggiunge un po'.
 const LARGO = 19, ingombro = e => e.giri ? Math.max(0, 2 * e.giri - 4) * LARGO : 0;
@@ -114,12 +117,12 @@ export function traccia(passi) {
       linea(c, dopo = c + 45, spalla);
     } else if (verso) {
       linea(da, c - 62); linea(c - 62, c, punta(true)); if (e.ingresso[2] !== e.uscita[2]) gira(); linea(c, dopo = c + 62, punta(false));
-    } else if (e.famiglia === 'chasse') {
-      // L'altro piede si appoggia accanto, dal lato esterno della curva: per un tratto le due linee sono parallele.
+    } else if (DI_FIANCO[e.famiglia]) {
+      // L'altro piede si appoggia di fianco e rientra quando la prima linea è finita: le due non si incrociano.
       const inizio = c - 22, lungo = 84;
       linea(da, c + 8);
       tratti.push(tratto(e.uscita));
-      linea(inizio, dopo = inizio + lungo, s => { const t = (s - inizio) / lungo; return -entra * 15 * (1 - t) ** 2 * (1 + 2 * t); });
+      linea(inizio, dopo = inizio + lungo, s => { const t = (s - inizio) / lungo; return DI_FIANCO[e.famiglia] * entra * 15 * (1 - t) ** 2 * (1 + 2 * t); });
     } else if (e.ingresso[0] !== e.uscita[0]) {
       linea(da, c + 8); // appoggio dell'altro piede: forma provvisoria
       tratti.push(tratto(e.uscita));

@@ -36,7 +36,7 @@ e poi http://localhost:8000 nel browser.
 2. mette gli elementi a distanza costante, quindi la curva si allarga se ne contiene di più;
 3. modifica la curva intorno a ogni elemento (cuspide, anello, cambio di piede).
 
-Crossover e Cross Roll hanno una forma provvisoria. Nel disegno il loro numero è tratteggiato.
+Nei cambi di piede come Chassé, Crossover e Cross Roll la seconda linea parte di fianco e rientra quando la prima è finita: è una scelta grafica, non un disegno ufficiale.
 
 ## Cluster
 
