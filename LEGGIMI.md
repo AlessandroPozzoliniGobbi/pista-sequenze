@@ -11,7 +11,7 @@ Generatore di sequenze di allenamento. Ogni sequenza si può vedere come elenco 
 - `statistiche.js`: conta le prove fatte in pista. `schede.js`: testi delle schede, con le fonti.
 - `grafica.js`: copertina del generatore e simboli delle famiglie.
 - `immagine.js`: dal disegno all’immagine PNG da condividere.
-- `sw.js`, `manifest.webmanifest`, `icone/`: installazione e uso offline.
+- `sw.js`, `manifest.webmanifest`, `icone/`: installazione e uso offline. `display: fullscreen` nasconde le barre di Android solo nell'app installata.
 - `catalogo-da-validare.md`: tutte le varianti in tabella, con le scelte da confermare.
 
 ## Provarla sul computer
