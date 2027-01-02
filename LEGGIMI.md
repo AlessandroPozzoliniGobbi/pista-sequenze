@@ -48,6 +48,10 @@ Il pulsante **Cluster** ne crea uno da solo. Un cluster può anche stare dentro 
 
 Ogni elemento ha una difficoltà di partenza (F, M, D). Nelle Schede si può cambiare per una partenza, per tutte le partenze o per tutte le varianti: la scelta resta sul telefono, vale ovunque nell'app e si può annullare.
 
+## Sequenze salvate
+
+Una sequenza salvata o preferita non cambia mai: se la specchi o la modifichi, l'app lavora su una copia (“…, modificata”) che va tra le generate e si può salvare a parte. Le salvate si possono raggruppare in cartelle, anche una dentro l'altra; se si elimina una cartella, il contenuto passa in quella che la contiene.
+
 ## Come sceglie
 
 Il motore calcola prima quali strade portano a una sequenza completa, quindi se una sequenza esiste la trova. Con un obiettivo o un focus ne crea 300, dà un punteggio a ciascuna e sceglie la migliore, a caso tra quelle a pari merito. Focus e obiettivi sono preferenze, non obblighi.

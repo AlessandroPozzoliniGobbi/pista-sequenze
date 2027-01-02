@@ -22,6 +22,8 @@ const memoria = {
   storico: [], salvate: [], corrente: null, // corrente: id della sequenza aperta
   diario: [], // prove in pista: { quando, esito, passi: [id] }. Resta anche quando una sequenza esce dallo storico
   bozza: { stato: 'L-FO', passi: [] }, // sequenza che si sta costruendo a mano
+  sezione: null, // l'ultima aperta tra 'salvate', 'preferite' e 'cronologia'
+  cartelle: [], // per le sequenze salvate: { id, nome, dentro }, dove dentro è la cartella che la contiene o null. Ogni sequenza sta in un posto solo
   livelli: {}, // difficoltà cambiate nelle schede: { id elemento: 'F' | 'M' | 'D' }
   versione: 2,
   preset: null, // ultimo preset usato: "Nuova" ne genera un'altra uguale
@@ -31,6 +33,7 @@ try {
   const letta = JSON.parse(localStorage.getItem(CHIAVE));
   if (letta) {
     memoria.preset = letta.preset ?? null;
+    memoria.sezione = letta.sezione ?? null;
     const valida = v => M.verifica(v).length === 0;
     Object.assign(memoria.opzioni, letta.opzioni);
     memoria.opzioni.varianti = { ...M.OPZIONI_BASE.varianti, ...letta.opzioni?.varianti };
@@ -40,6 +43,7 @@ try {
     memoria.storico = letta.storico.filter(valida);
     memoria.salvate = letta.salvate.filter(valida);
     memoria.corrente = letta.corrente;
+    memoria.cartelle = letta.cartelle ?? [];
     memoria.livelli = letta.livelli ?? {};
     M.impostaLivelli(memoria.livelli);
     if (letta.bozza?.passi.every(p => M.ELEMENTO[p.id])) memoria.bozza = letta.bozza;
@@ -90,8 +94,18 @@ const nomeFamiglia = id => M.FAMIGLIA[id][lingua()];
 // Pieno = avanti, contorno = indietro.
 const stato = s => `<span class="stato ${s[0]} ${s[2]}">${M.stato(s, memoria.impostazioni.formato, lingua())}</span>`;
 const stati = e => `<span class="stati ${memoria.impostazioni.formato}">${stato(e.ingresso)}<i>→</i>${stato(e.uscita)}</span>`;
+const cartella = id => memoria.cartelle.find(c => c.id === id);
+const cartellaDi = v => cartella(v.cartella);
+const dentroA = id => memoria.cartelle.filter(c => (cartella(c.dentro)?.id ?? null) === (id ?? null)).sort((a, b) => a.nome.localeCompare(b.nome, 'it', { numeric: true }));
+/** Dalla cartella più esterna a questa. */
+const percorso = id => { const c = cartella(id); return c ? [...percorso(c.dentro), c] : []; };
+/** L'albero delle cartelle in fila, con la profondità; senza quella indicata e quelle che contiene. */
+const albero = (senza, id = null, livello = 0) => dentroA(id).filter(c => c.id !== senza).flatMap(c => [{ ...c, livello }, ...albero(senza, c.id, livello + 1)]);
+/** Le sequenze salvate in una cartella e in tutte quelle che contiene. */
+const sequenzeIn = id => [...memoria.salvate.filter(v => v.cartella === id), ...dentroA(id).flatMap(c => sequenzeIn(c.id))];
+const quanteSequenze = n => `${n} sequenz${n === 1 ? 'a' : 'e'}`, quanteCartelle = n => `${n} cartell${n === 1 ? 'a' : 'e'}`;
 const quanti = n => `${n} element${n === 1 ? 'o' : 'i'}`;
-const titoloDi = v => v.nome || nomePreset(v.preset) || (v.manuale ? 'Costruita a mano' : v.stile === 'step' ? 'Step sequence libera' : v.tag.map(t => TAG[t]).join(' + ') || 'Allenamento libero');
+const titoloDi = v => v.nome || (v.da && `${v.da}, modificata`) || nomePreset(v.preset) || (v.manuale ? 'Costruita a mano' : v.stile === 'step' ? 'Step sequence libera' : v.tag.map(t => TAG[t]).join(' + ') || 'Allenamento libero');
 
 function quando(ms) {
   const d = new Date(ms), oggi = new Date(), ieri = new Date();
@@ -243,6 +257,9 @@ const TASTI = {
   blocca: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', rivedi: 'M5 12a7 7 0 1 0 2.300-5.200M5 4.500v4h4', guida: 'M5 6l7 6-7 6zM13 6l7 6-7 6z', modifica: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', specchia: 'M12 3v18M9 7L4 17h5zM15 7l5 10h-5z', salva: 'M6 4h12v16l-6-4.500L6 20z',
   condividi: 'M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8', genera: 'M12 5v14M5 12h14', pista: 'M8 5l11 7-11 7z',
 };
+const CARTELLA = 'M3 7.500V18a1.500 1.500 0 0 0 1.500 1.500h15A1.500 1.500 0 0 0 21 18V9a1.500 1.500 0 0 0-1.500-1.500H12L10 5H4.500A1.500 1.500 0 0 0 3 6.500z';
+const SEGNI = { apri: 'M5 19L19 5M9 5h10v10', nome: TASTI.modifica, salva: TASTI.salva, elimina: 'M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7M10.500 11v5M13.500 11v5',
+  sposta: `${CARTELLA}M9 13.500h6M12.500 11l2.500 2.500-2.500 2.500`, nuova: `${CARTELLA}M12 10.800v5.400M9.300 13.500h5.400`, preferite: 'M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1.050 5.900L12 16.850 6.750 19.700l1.050-5.900L3.500 9.700l5.900-.8z', cronologia: 'M12 7.500V12l3 2M12 4a8 8 0 1 0 .01 0' };
 const icona = n => `<svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="${TASTI[n]}"/></svg>`;
 const tasto = (a, t, v = '', forte = '') => `<button class="${forte}" data-a="${a}" data-v="${v}">${icona(a)}${t}</button>`;
 const fissi = () => bloccati ? `<div class="lancio due"><button class="testo" data-a="blocca">Fine</button><button class="principale" data-a="rigenera" ${bloccati.size === trova(memoria.corrente).passi.length ? 'disabled' : ''}>${bloccati.size ? 'Rigenera gli altri' : 'Rigenera tutto'}</button></div>` : modifica ? `<div class="lancio"><button class="principale" data-a="modifica">Fine</button></div>`
@@ -309,7 +326,7 @@ const VISTE = {
       }).join('') + '</ol>';
     };
     const sotto = [quanti(M.lunghezza(v)), v.focus && 'focus: ' + FOCUS[v.focus].toLowerCase(), v.ripetibilita !== 'nessuna' && RIPETI[v.ripetibilita].toLowerCase()];
-    return [v.nome || nomePreset(v.preset) || 'Sequenza pronta', sotto.filter(Boolean).join(' · '), `
+    return [v.nome || (v.da && titoloDi(v)) || nomePreset(v.preset) || 'Sequenza pronta', sotto.filter(Boolean).join(' · '), `
       <div class="riga-vista"><div class="segmenti" role="group" aria-label="Vista">${premi('sequenza', 'passi', 'Passi', !disegnata)}${premi('sequenza', 'disegno', 'Disegno', disegnata)}</div>
         ${disegnata && !modifica && !bloccati ? [['rivedi', 'Rivedi'], ['guida', 'Passo per passo']].map(([a, t]) => `<button class="tondo" data-a="${a}" aria-label="${t}">${icona(a)}</button>`).join('') : ''}</div>
       ${intestazione(bloccati ? `Tocca ${disegnata ? 'i numeri' : 'gli elementi'} da tenere` : modifica ? `Tocca ${disegnata ? 'il numero' : 'l’elemento'} da sostituire` : v.ripetibilita === 'opposto' ? 'Prima passata' : '')}
@@ -327,20 +344,23 @@ const VISTE = {
       <small>${quanti(M.lunghezza(v))} · ${LIVELLI[difficolta(v)]}${v.focus ? ` · focus ${FOCUS[v.focus].toLowerCase()}` : ''} · ${v.prove?.length ? `<b>Provata${v.prove.length > 1 ? ` ${v.prove.length} volte` : ''}, ${ESITI[v.prove.at(-1).esito].toLowerCase()}</b> · ${quando(v.prove.at(-1).quando)}` : quando(v.creata)}</small></button>
       <button class="stella" data-a="preferita" data-v="${v.id}" aria-pressed="${!!v.preferita}" aria-label="Preferita: ${esc(titoloDi(v))}"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1.050 5.900L12 16.850 6.750 19.700l1.050-5.900L3.500 9.700l5.900-.8z"/></svg></button>
       <button class="menu" data-a="menu" data-v="${v.id}" aria-label="Azioni per ${esc(titoloDi(v))}">⋯</button></div>`;
-    const tutte = [...memoria.storico, ...memoria.salvate];
-    const elenco = (titolo, lista, vuoto) => { // una sezione svuotata dai filtri sparisce
-      const viste = lista.filter(passa);
-      return viste.length ? `<h2>${titolo}</h2>${viste.map(carta).join('')}` : vuoto && !lista.length ? `<h2>${titolo}</h2><p class="vuoto">${vuoto}</p>` : '';
-    };
-    return ['Storico', `Preferite, salvate e ultime ${MAX_STORICO} generate`, `
-      ${riga('vai', 'statistiche', 'Statistiche', memoria.diario.length ? 'Che cosa alleni di più e che cosa eviti' : 'Si riempiono con le sequenze che voti', '›')}
+    const contenuto = (id, n) => [dentroA(id).length && quanteCartelle(dentroA(id).length), n && quanteSequenze(n)].filter(Boolean).join(', ') || 'Vuota';
+    const sezioni = { salvate: ['Salvate', memoria.salvate], preferite: ['Preferite', [...memoria.salvate, ...memoria.storico].filter(v => v.preferita)], cronologia: ['Cronologia', memoria.storico] };
+    const qui = cartella(location.hash.split('/')[1]), quale = qui ? 'salvate' : memoria.sezione ?? (memoria.salvate.length ? 'salvate' : 'cronologia'), lista = qui ? sequenzeIn(qui.id) : sezioni[quale][1], viste = lista.filter(passa), filtri = filtro.livello || filtro.piede;
+    const vuota = { salvate: 'Nessuna sequenza salvata.<br>Per salvarne una, aprila e tocca Strumenti, poi Salva.', preferite: 'Nessuna preferita.<br>Tocca la stellina accanto a una sequenza per ritrovarla qui.', cronologia: 'Nessuna sequenza generata.' }[quale];
+    // Si entra in una cartella alla volta: prima le cartelle che contiene, poi le sequenze.
+    const cartelle = quale !== 'salvate' ? [] : dentroA(qui?.id).map(c => [c, sequenzeIn(c.id).filter(passa).length]).filter(([, n]) => n || !filtri);
+    const sciolte = viste.filter(v => quale !== 'salvate' || cartellaDi(v)?.id === qui?.id);
+    return [qui?.nome ?? 'Sequenze', qui ? contenuto(qui.id, lista.length) : { salvate: 'Restano finché non le elimini', preferite: 'Quelle con la stellina, salvate o no', cronologia: `Le ultime ${MAX_STORICO} generate, più le preferite` }[quale], `
+      ${qui ? `<nav class="percorso" aria-label="Percorso">${[{ id: '', nome: 'Salvate' }, ...percorso(qui.id)].map((c, i, t) => i === t.length - 1 ? `<b aria-current="page">${esc(c.nome)}</b>` : `<button data-a="entra" data-v="${c.id}">${esc(c.nome)}</button><i aria-hidden="true">›</i>`).join('')}</nav>` : `<div class="segmenti sezioni" role="group" aria-label="Sezione">${Object.entries(sezioni).map(([k, [t, l]]) => premi('sezione', k, `${t}${l.length ? ` <small>${l.length}</small>` : ''}`, k === quale)).join('')}</div>`}
       ${memoriaAttiva ? '' : '<p class="errore">Il telefono non permette di salvare: alla chiusura le sequenze andranno perse.</p>'}
-      ${tutte.length > 3 ? `<div class="filtri">${inRiga('Difficoltà', [['', 'Tutte'], ['F', 'Facile'], ['M', 'Media'], ['D', 'Difficile']].map(([v, t]) => premi('filtraLivello', v, t, filtro.livello === v)))}
+      ${lista.length > 3 || filtri ? `<div class="filtri">${inRiga('Difficoltà', [['', 'Tutte'], ['F', 'Facile'], ['M', 'Media'], ['D', 'Difficile']].map(([v, t]) => premi('filtraLivello', v, t, filtro.livello === v)))}
       ${inRiga('Piede', [['', 'Tutti'], ['L', 'Sinistro'], ['R', 'Destro']].map(([v, t]) => premi('filtraPiede', v, t, filtro.piede === v)))}</div>` : ''}
-      ${tutte.length && !tutte.some(passa) ? `<p class="vuoto">Nessuna sequenza con questi filtri.</p><div class="azioni">${testo('togliFiltri', 'Togli i filtri')}</div>` : `
-      ${elenco('Preferite', tutte.filter(v => v.preferita))}
-      ${elenco('Generate', memoria.storico.filter(v => !v.preferita), 'Nessuna sequenza generata.')}
-      ${elenco('Salvate', memoria.salvate.filter(v => !v.preferita), 'Nessuna sequenza salvata.<br>Salva una sequenza per ritrovarla qui.')}`}`];
+      ${cartelle.map(([c, n]) => `<div class="cartella"><button data-a="entra" data-v="${c.id}"><span class="icona-cartella">${segno(CARTELLA)}</span><strong>${esc(c.nome)}<small>${contenuto(c.id, n)}</small></strong></button><button class="menu" data-a="menuCartella" data-v="${c.id}" aria-label="Azioni per la cartella ${esc(c.nome)}">⋯</button></div>`).join('')}
+      ${sciolte.map(carta).join('')}
+      ${viste.length || cartelle.length ? '' : lista.length ? `<p class="vuoto">Nessuna sequenza con questi filtri.</p><div class="azioni">${testo('togliFiltri', 'Togli i filtri')}</div>` : `<div class="niente">${segno(qui ? CARTELLA : SEGNI[quale])}<p>${qui ? 'Cartella vuota.<br>Per metterci una sequenza, tocca ⋯ accanto al suo nome e poi “Sposta”.' : vuota}</p></div>`}
+      ${quale === 'salvate' ? `<button class="riga nuova-cartella" data-a="nuovaCartella" data-v="">${segno(SEGNI.nuova)}Nuova cartella</button>` : ''}
+      ${quale === 'cronologia' ? riga('vai', 'statistiche', 'Statistiche', memoria.diario.length ? 'Che cosa alleni di più e che cosa eviti' : 'Si riempiono con le sequenze che voti', '›') : ''}`];
   },
 
   costruisci() {
@@ -390,7 +410,7 @@ const VISTE = {
       ${inRiga('Grafica', [premi('grafica', 'completa', 'Completa', i.grafica !== 'semplice'), premi('grafica', 'semplice', 'Semplice', i.grafica === 'semplice')])}<p class="nota">Semplice: senza effetti, più leggera per batteria e telefoni lenti.</p>
       ${inRiga('Piede debole', [premi('debole', 'L', 'Sinistro', i.debole === 'L'), premi('debole', 'R', 'Destro', i.debole === 'R')])}
       ${Object.keys(memoria.livelli).length ? riga('livelliOriginali', '', 'Torna alle difficoltà originali', `Ne hai cambiate ${Object.keys(memoria.livelli).length} nelle schede`, '↺') : ''}
-      <p class="nota">Storico: restano le ultime ${MAX_STORICO} sequenze, più le preferite e quelle salvate con un nome.</p>
+      <p class="nota">Cronologia: restano le ultime ${MAX_STORICO} sequenze, più le preferite e quelle salvate con un nome.</p>
       <h2>Come si leggono le sigle</h2><dl class="sigle">
       <dt><span class="stato L F">L</span> <span class="stato R F">R</span></dt><dd>piede sinistro, piede destro</dd>
       <dt><span class="stato L F">F</span> <span class="stato L B">B</span></dt><dd>avanti (pieno), indietro (contorno)</dd>
@@ -446,7 +466,9 @@ function chiudiGuida() {
 // I pulsanti del disegno si fermano sotto la barra in alto, quanto è alta davvero.
 new ResizeObserver(([x]) => document.documentElement.style.setProperty('--barra', `${x.target.offsetHeight}px`)).observe($('.barra'));
 
-const vistaAttuale = () => VISTE[location.hash.slice(1)] ? location.hash.slice(1) : 'genera';
+// L'indirizzo è #vista oppure #storico/cartella: così il tasto indietro del telefono risale di una cartella.
+const posizione = () => location.hash.slice(1);
+const vistaAttuale = () => { const v = posizione().split('/')[0]; return VISTE[v] ? v : 'genera'; };
 function disegna() {
   azzeraVista(); completa(); chiudiGuida();
   const quale = vistaAttuale(), [titolo, sotto, corpo] = VISTE[quale]();
@@ -479,16 +501,16 @@ function intero() {
   if (base && troppo > 0 && k >= .8) svg.style.width = `${Math.floor(r.width * k)}px`;
 }
 function vai(dove) {
-  if (vistaAttuale() === dove) { disegna(); scrollTo(0, 0); } else location.hash = dove;
+  if ((posizione() || 'genera') === dove) { disegna(); scrollTo(0, 0); } else location.hash = dove;
 }
 // Da dove si è arrivati, per il pulsante Indietro.
 const origine = { storico: 'genera', risultato: 'genera', impostazioni: 'genera', costruisci: 'genera', statistiche: 'storico', schede: 'genera' };
-let precedente = vistaAttuale();
+let precedente = vistaAttuale(), daDove = posizione();
 addEventListener('hashchange', () => {
   const ora = vistaAttuale();
   if (ora === 'impostazioni') origine.impostazioni = precedente;
-  if (ora === 'risultato' && ['genera', 'storico'].includes(precedente)) origine.risultato = precedente;
-  precedente = ora;
+  if (ora === 'risultato' && ['genera', 'storico'].includes(precedente)) origine.risultato = precedente === 'storico' ? daDove : precedente;
+  precedente = ora; daDove = posizione();
   chiudi(); if (pista.open) pista.close();
   modifica = false; bloccati = null; errore = null; togliAvviso();
   disegna(); scrollTo(0, 0);
@@ -574,9 +596,24 @@ const foglioConferma = (i, a) => () => `<h2 id="foglio-titolo">Confermi la sosti
   <p>${nome(M.ELEMENTO[a.id])}: ${conseguenza(a)}.</p>
   <div class="azioni">${testo('sostituisci', 'Indietro', i)}${testo('conferma', 'Conferma', `${i}:${a.id}`, true)}</div>`;
 
+const rientro = c => '\u00a0\u00a0\u00a0'.repeat(c.livello) + esc(c.nome);
+const sceltaCartella = v => `<label for="cartella">Cartella</label><select id="cartella" data-dentro="${cartellaDi(v)?.id ?? ''}"><option value="">Nessuna</option>${albero().map(c => `<option value="${c.id}" ${c.id === v.cartella ? 'selected' : ''}>${rientro(c)}</option>`).join('')}<option value="nuova">+ Nuova cartella…</option></select>
+  <input type="text" id="nuova-cartella" maxlength="40" autocomplete="off" aria-label="Nome della nuova cartella" hidden>`;
 const foglioNome = (v, titolo) => () => `<h2 id="foglio-titolo">${titolo}</h2>
-  <form data-v="${v.id}"><label for="nome">Nome</label><input type="text" id="nome" maxlength="60" autocomplete="off" value="${esc(titoloDi(v))}">
+  <form data-v="${v.id}"><label for="nome">Nome</label><input type="text" id="nome" maxlength="60" autocomplete="off" value="${esc(titoloDi(v))}">${titolo === 'Salva sequenza' ? sceltaCartella(v) : ''}
   <div class="azioni"><button type="button" class="testo" data-a="chiudi">Annulla</button><button class="testo forte">Salva</button></div></form>`;
+
+// Nuova cartella, oppure nuovo nome per una che c'è già. sposta: id della sequenza o della cartella da metterci subito.
+const foglioCartella = (c, sposta = '') => () => `<h2 id="foglio-titolo">${c ? 'Rinomina cartella' : 'Nuova cartella'}</h2>${!c && cartella(posizione().split('/')[1]) ? `<p class="nota">Dentro “${esc(cartella(posizione().split('/')[1]).nome)}”</p>` : ''}
+  <form data-cartella="${c?.id ?? ''}" data-sposta="${sposta}"><label for="nome">Nome</label><input type="text" id="nome" maxlength="40" autocomplete="off" value="${esc(c?.nome ?? '')}">
+  <div class="azioni"><button type="button" class="testo" data-a="chiudi">Annulla</button><button class="testo forte">${c ? 'Salva' : 'Crea'}</button></div></form>`;
+// Che cosa si sposta: una sequenza o una cartella (mai dentro sé stessa).
+const foglioSposta = id => () => {
+  const dove = (trova(id)?.cartella ?? cartella(id)?.dentro) || null, ora = cartella(dove)?.id ?? null;
+  return `${testata('Sposta in…')}<div class="elenco scorre">${riga('sposta', `${id}:`, segno(SEGNI.salva) + 'Salvate', '', '', ora === null)}${albero(id).map(c => riga('sposta', `${id}:${c.id}`, `<span style="padding-left:${(c.livello + 1) * 18}px">${segno(CARTELLA)}${esc(c.nome)}</span>`, '', '', c.id === ora)).join('')}${riga('nuovaCartella', id, segno(SEGNI.nuova) + 'Nuova cartella')}</div>`;
+};
+const voce = (k, t) => `<span class="voce-menu">${segno(SEGNI[k])}${t}</span>`;
+const foglioMenuCartella = c => () => `${testata(esc(c.nome))}<div class="elenco">${riga('rinominaCartella', c.id, voce('nome', 'Rinomina'))}${riga('scegliCartella', c.id, voce('sposta', 'Sposta'))}${riga('eliminaCartella', c.id, voce('elimina', 'Elimina la cartella'), `Il contenuto passa in “${esc(cartella(c.dentro)?.nome ?? 'Salvate')}”`)}</div>`;
 
 const piastra = (a, t, sotto = '', v = '') => `<button data-a="${a}" data-v="${v}">${icona(a)}<span>${t}${sotto && `<small>${sotto}</small>`}</span></button>`;
 const foglioAltro = v => () => `${testata('Strumenti')}
@@ -602,10 +639,9 @@ const BENVENUTO = [
 const foglioBenvenuto = i => () => `<p class="scheda">${i + 1} di ${BENVENUTO.length}</p>${BENVENUTO[i]()}
   <div class="azioni">${i ? testo('benvenuto', 'Indietro', i - 1) : testo('chiudi', 'Salta')}${i < BENVENUTO.length - 1 ? testo('benvenuto', 'Avanti', i + 1, true) : testo('chiudi', 'Comincia', '', true)}</div>`;
 
-const foglioMenu = v => () => `<h2 id="foglio-titolo">${esc(titoloDi(v))}</h2><div class="elenco">
-  ${riga('apri', v.id, 'Apri')}${riga('rinomina', v.id, 'Rinomina')}
-  ${memoria.salvate.includes(v) ? '' : riga('salva', v.id, 'Salva con un nome')}${riga('chiediElimina', v.id, 'Elimina')}</div>
-  <div class="azioni">${testo('chiudi', 'Chiudi')}</div>`;
+const foglioMenu = v => () => `${testata(esc(titoloDi(v)))}<div class="elenco">
+  ${riga('apri', v.id, voce('apri', 'Apri'))}${riga('rinomina', v.id, voce('nome', 'Rinomina'))}
+  ${memoria.salvate.includes(v) ? riga('scegliCartella', v.id, voce('sposta', 'Sposta'), cartellaDi(v) ? `Ora in ${esc(percorso(v.cartella).map(c => c.nome).join(' › '))}` : 'In una cartella') : riga('salva', v.id, voce('salva', 'Salva con un nome'))}${riga('chiediElimina', v.id, voce('elimina', 'Elimina'))}</div>`;
 
 const foglioElimina = v => () => `<h2 id="foglio-titolo">Eliminare “${esc(titoloDi(v))}”?</h2>
   <div class="azioni">${testo('chiudi', 'Annulla')}${testo('elimina', 'Elimina', v.id, true)}</div>`;
@@ -613,7 +649,7 @@ const foglioElimina = v => () => `<h2 id="foglio-titolo">Eliminare “${esc(tito
 // ---- Annulla: dopo una modifica, per qualche secondo ---------------------------------------
 
 const avviso = $('#avviso');
-const fotografa = () => structuredClone({ livelli: memoria.livelli, diario: memoria.diario, storico: memoria.storico, salvate: memoria.salvate, corrente: memoria.corrente });
+const fotografa = () => structuredClone({ cartelle: memoria.cartelle, livelli: memoria.livelli, diario: memoria.diario, storico: memoria.storico, salvate: memoria.salvate, corrente: memoria.corrente });
 let ripristina = null, scadenza;
 function offriAnnulla(frase, prima) {
   ripristina = prima;
@@ -702,7 +738,7 @@ function finePista() {
   zitta(); completa();
   const svg = pista.querySelector('.disegno');
   rimostra(svg); inquadra(svg, null, 500);
-  pista.querySelector('.cima div').innerHTML = '<h2>Com’è andata?</h2><p>La ritrovi nello storico</p>';
+  pista.querySelector('.cima div').innerHTML = '<h2>Com’è andata?</h2><p>La ritrovi nella cronologia</p>';
   pista.querySelector('.base').innerHTML = Object.entries(ESITI).map(([v, t]) => testo('esito', t, v)).join('') + testo('daCapo', 'Rifalla da capo', '', true);
 }
 pista.addEventListener('close', () => { inPista = null; zitta(); veglia?.release(); veglia = null; completa(); pista.innerHTML = ''; });
@@ -715,7 +751,8 @@ const preferenza = campo => v => { memoria.impostazioni[campo] = v; conserva(); 
 
 function sostituisci(i, a) {
   const prima = fotografa();
-  Object.assign(trova(memoria.corrente), a.sequenza);
+  const { passi, ripetibilita } = a.sequenza;
+  Object.assign(daCambiare(), { passi, ripetibilita });
   conserva(); chiudi(); disegna();
   offriAnnulla('Elemento sostituito', prima);
 }
@@ -725,9 +762,17 @@ function opzioniDi(v) {
   const livelli = o ? o.livelli.length ? [...new Set([...o.livelli, ...presenti])] : [] : v.manuale ? [] : presenti;
   return { ...o, livelli, tag: v.tag, focus: v.focus, stile: v.stile };
 }
-function cambiaPassi(v, passi, frase) {
+// La sequenza aperta, pronta da cambiare. Una salvata o preferita non si tocca: si lavora su una copia, che va nello storico.
+function daCambiare() {
+  const v = trova(memoria.corrente);
+  if (!v.preferita && !memoria.salvate.includes(v)) return v;
+  const { prove, preferita, ...resto } = structuredClone(v);
+  registra({ ...resto, id: nuovoId(), creata: Date.now(), nome: '', da: titoloDi(v) });
+  return trova(memoria.corrente);
+}
+function cambiaPassi(passi, frase) {
   const prima = fotografa();
-  v.passi = passi;
+  daCambiare().passi = passi;
   conserva(); disegna(); offriAnnulla(frase, prima);
 }
 function registra(v) {
@@ -735,6 +780,20 @@ function registra(v) {
   memoria.storico = [v, ...memoria.storico].filter(x => x.preferita || posti-- > 0);
   memoria.corrente = v.id;
 }
+/** Sposta una sequenza salvata o una cartella. dove: id della cartella, '' per il primo livello. */
+function metti(id, dove) {
+  const v = trova(id);
+  if (v) v.cartella = dove || null; else cartella(id).dentro = dove || null;
+}
+/** L'id della cartella con questo nome in quel posto: se non c'è, la crea. */
+function creaCartella(nome, dentro) {
+  const uguale = dentroA(dentro).find(c => c.nome.toLowerCase() === nome.toLowerCase());
+  if (uguale) return uguale.id;
+  const c = { id: nuovoId(), nome, dentro: cartella(dentro)?.id ?? null };
+  memoria.cartelle.push(c);
+  return c.id;
+}
+const dirigi = id => cartella(id) ? `storico/${id}` : 'storico';
 const scelta = v => { const [i, id] = v.split(':'); return [+i, M.alternative(trova(memoria.corrente), +i).find(a => a.id === id)]; };
 
 const AZIONI = {
@@ -750,6 +809,7 @@ const AZIONI = {
   },
   generaMia() { memoria.preset = null; AZIONI.genera(); },
   preferita(id) { const v = trova(id); v.preferita = !v.preferita; conserva(); disegna(); },
+  sezione(v) { memoria.sezione = v; conserva(); vai('storico'); },
   filtraLivello(v) { filtro.livello = v; disegna(); },
   filtraPiede(v) { filtro.piede = v; disegna(); },
   togliFiltri() { filtro.livello = filtro.piede = ''; disegna(); },
@@ -799,14 +859,15 @@ const AZIONI = {
   invia: () => navigator.share({ files: [pronta.file] }).then(chiudi, () => {}), // annullata: il foglio resta aperto
   // La stessa sequenza, con l'altro piede. Un secondo tocco la rimette com'era.
   specchia() {
-    const v = trova(memoria.corrente), prima = fotografa();
+    const prima = fotografa(), v = daCambiare();
     v.passi = M.secondaPassata(v);
     if (v.focus) v.focus = v.focus === 'L' ? 'R' : 'L';
     conserva(); chiudi(); disegna();
     if (inPista) return apriPista();
     scrollTo(0, 0); offriAnnulla('Ora parte l’altro piede', prima);
   },
-  indietro: () => vai(origine[vistaAttuale()]),
+  indietro() { const c = cartella(posizione().split('/')[1]); vai(c ? dirigi(c.dentro) : origine[vistaAttuale()]); },
+  entra: id => vai(dirigi(id)),
   rivedi() { azzeraVista(); chiudiGuida(); disegnaTutto(vista.querySelector('.disegno')); },
   guida: () => mostraPasso(vista.querySelector('.disegno'), 0),
   vaiPasso: i => mostraPasso(guida.svg, +i),
@@ -838,14 +899,14 @@ const AZIONI = {
   rigenera() {
     const v = trova(memoria.corrente), passi = M.rigenera(v, bloccati, opzioniDi(v));
     if (!passi) return dici('Con questi elementi fermi non c’è un’altra combinazione. Sbloccane uno.');
-    cambiaPassi(v, passi, 'Nuovi elementi');
+    cambiaPassi(passi, 'Nuovi elementi');
   },
   difficolta(verso) {
     const v = trova(memoria.corrente), passi = M.cambiaDifficolta(v, +verso, opzioniDi(v));
     chiudi();
     if (!passi) return dici(+verso < 0 ? 'Più facile di così non si può, con la stessa lunghezza.' : 'Più difficile di così non si può, con la stessa lunghezza.');
     const n = passi.filter((p, i) => p.id !== v.passi[i].id).length;
-    cambiaPassi(v, passi, `${+verso < 0 ? 'Più facile' : 'Più difficile'}: ${n === 1 ? 'cambiato 1 elemento' : `cambiati ${n} elementi`}`);
+    cambiaPassi(passi, `${+verso < 0 ? 'Più facile' : 'Più difficile'}: ${n === 1 ? 'cambiato 1 elemento' : `cambiati ${n} elementi`}`);
   },
   centra: () => azzeraVista(),
   statoBozza(v) { const s = [...memoria.bozza.stato]; s[+v[0]] = v[1]; memoria.bozza.stato = s.join(''); conserva(); disegna(); },
@@ -872,12 +933,28 @@ const AZIONI = {
   },
   livelliOriginali() { const prima = fotografa(); memoria.livelli = {}; M.impostaLivelli(); conserva(); disegna(); offriAnnulla('Difficoltà originali', prima); },
   scheda(v) { const [f, variante, s] = v.split(':'); apriScheda(f, variante, s); },
-  mettiCluster(i) { const v = trova(memoria.corrente); chiudi(); cambiaPassi(v, M.inserisciCluster(v.passi, +i, v.opzioni?.escluse), 'Cluster inserito'); },
+  mettiCluster(i) { const v = trova(memoria.corrente); chiudi(); cambiaPassi(M.inserisciCluster(v.passi, +i, v.opzioni?.escluse), 'Cluster inserito'); },
   sostituisci: i => apriFoglio(foglioSostituisci(+i)),
   scegli(v) { const [i, a] = scelta(v); conseguenza(a) ? apriFoglio(foglioConferma(i, a)) : sostituisci(i, a); },
   conferma: v => sostituisci(...scelta(v)),
 
   apri(id) { memoria.corrente = id; modifica = false; bloccati = null; conserva(); chiudi(); vai('risultato'); },
+  menuCartella: id => apriFoglio(foglioMenuCartella(cartella(id))),
+  nuovaCartella: id => { apriFoglio(foglioCartella(null, id)); $('#nome').focus(); },
+  rinominaCartella: id => { apriFoglio(foglioCartella(cartella(id))); },
+  eliminaCartella(id) {
+    const prima = fotografa(), { dentro } = cartella(id);
+    for (const c of memoria.cartelle) if (c.dentro === id) c.dentro = dentro;
+    for (const v of memoria.salvate) if (v.cartella === id) v.cartella = dentro;
+    memoria.cartelle = memoria.cartelle.filter(c => c.id !== id);
+    conserva(); chiudi(); disegna(); offriAnnulla('Cartella eliminata', prima);
+  },
+  scegliCartella: id => apriFoglio(foglioSposta(id)),
+  sposta(v) {
+    const [id, dove] = v.split(':'), prima = fotografa();
+    metti(id, dove); conserva(); chiudi(); disegna();
+    offriAnnulla(`Spostata in “${esc(cartella(dove)?.nome ?? 'Salvate')}”`, prima);
+  },
   menu: id => apriFoglio(foglioMenu(trova(id))),
   salva: id => apriFoglio(foglioNome(trova(id), memoria.salvate.includes(trova(id)) ? 'Rinomina' : 'Salva sequenza')),
   rinomina: id => { daRinominare = id; apriFoglio(foglioNome(trova(id), 'Rinomina')); },
@@ -902,13 +979,31 @@ document.addEventListener('click', e => {
   if (guida && b.closest('.disegno') && b.dataset.i && !foglio.open) return mostraPasso(b.closest('.disegno'), +b.dataset.i);
   AZIONI[b.dataset.a](b.dataset.v ?? '', b);
 });
+// "+ Nuova cartella…": la crea dentro quella scelta un momento prima.
+foglio.addEventListener('change', e => {
+  if (e.target.id !== 'cartella') return;
+  const campo = $('#nuova-cartella'), { value: v, dataset: d } = e.target;
+  campo.hidden = v !== 'nuova';
+  if (campo.hidden) return void (d.dentro = v);
+  d.dentro ??= '';
+  campo.placeholder = cartella(d.dentro) ? `Nome, dentro “${cartella(d.dentro).nome}”` : 'Nome della cartella';
+  campo.focus();
+});
 foglio.addEventListener('submit', e => {
   e.preventDefault();
-  const v = trova(e.target.dataset.v), n = $('#nome').value.trim();
+  const { v: idSequenza, cartella: idCartella, sposta } = e.target.dataset, n = $('#nome').value.trim();
   if (!n) return $('#nome').focus();
+  if (idCartella !== undefined) {
+    if (idCartella) cartella(idCartella).nome = n;
+    else { const id = creaCartella(n, posizione().split('/')[1]); if (sposta && sposta !== id) metti(sposta, id); }
+    conserva(); chiudi(); return disegna();
+  }
+  const v = trova(idSequenza);
   if (daRinominare || memoria.salvate.includes(v)) v.nome = n;
   else {
     const copia = { ...structuredClone(v), id: nuovoId(), nome: n };
+    const scelta = $('#cartella'), nuova = $('#nuova-cartella').value.trim();
+    copia.cartella = scelta.value !== 'nuova' ? scelta.value || null : nuova ? creaCartella(nuova, scelta.dataset.dentro) : scelta.dataset.dentro || null;
     memoria.salvate.unshift(copia);
     if (memoria.corrente === v.id) memoria.corrente = copia.id;
     navigator.storage?.persist?.().catch(() => {}); // chiede al telefono di non cancellare i dati
