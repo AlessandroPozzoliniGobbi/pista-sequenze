@@ -474,10 +474,11 @@ function chiudiGuida() {
 }
 
 // I pulsanti del disegno si fermano sotto la barra in alto, quanto è alta davvero.
-new ResizeObserver(([x]) => document.documentElement.style.setProperty('--barra', `${x.target.offsetHeight}px`)).observe($('.barra'));
+new ResizeObserver(([x]) => { document.documentElement.style.setProperty('--barra', `${x.target.offsetHeight}px`); stringi(); }).observe($('.barra'), { box: 'border-box' }); // anche quando cresce solo il margine: Android comunica il foro della fotocamera dopo l'avvio
 
 // L'indirizzo è #vista oppure #storico/cartella: così il tasto indietro del telefono risale di una cartella.
 const posizione = () => location.hash.slice(1);
+addEventListener('resize', () => { if (!foglio.open) stringi(); }); // con un foglio aperto è la tastiera
 const vistaAttuale = () => { const v = posizione().split('/')[0]; return VISTE[v] ? v : 'genera'; };
 function disegna() {
   azzeraVista(); completa(); chiudiGuida();
@@ -503,6 +504,17 @@ function disegna() {
   for (const a of document.querySelectorAll('header a')) a.hidden = a.hash === '#' + quale || (a.hash === '#statistiche' && quale !== 'storico');
   document.body.classList.toggle('in-cartella', quale === 'storico' && !!cartella(posizione().split('/')[1]));
   $('#indietro').hidden = quale === 'genera';
+  stringi();
+}
+// Una schermata poco più alta dello schermo si stringe per starci tutta, invece di scorrere di qualche punto: prima gli spazi, poi fino al 7% della misura.
+function stringi() {
+  vista.classList.remove('stretta'); vista.style.zoom = '';
+  const troppo = () => document.documentElement.scrollHeight - innerHeight;
+  if (vistaAttuale() === 'risultato' || troppo() <= 0) return;
+  vista.classList.add('stretta');
+  const alta = vista.offsetHeight, k = Math.floor((1 - troppo() / alta) * 1000) / 1000;
+  for (let z = k; z < 1 && z >= .93 && troppo() > 0; z -= .005) vista.style.zoom = z;
+  if (troppo() > 0) { vista.classList.remove('stretta'); vista.style.zoom = ''; }
 }
 // Un disegno poco più alto dello schermo si rimpicciolisce per starci tutto; uno lungo resta leggibile e si scorre.
 function intero() {

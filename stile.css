@@ -18,9 +18,9 @@
 }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; background: var(--ghiaccio); }
+html { height: 100%; -webkit-text-size-adjust: 100%; background: var(--ghiaccio); }
 body {
-  margin: 0 auto; max-width: 480px; min-height: 100dvh; color: var(--testo);
+  margin: 0 auto; max-width: 480px; min-height: 100%; color: var(--testo);
   background: var(--graffi) 50% 0 / 480px 900px var(--ghiaccio);
   font: 15px/1.45 Figtree, system-ui, sans-serif; padding-bottom: var(--sotto);
 }
@@ -253,6 +253,7 @@ dialog::backdrop { background: rgb(6 18 34 / .62); }
   @keyframes sale { from { transform: translateY(40px); opacity: 0; } }
 }
 @media (prefers-reduced-motion: reduce) { #apertura { display: none; } }
+[data-grafica=semplice] #apertura { display: none; } /* senza animazioni non se ne andrebbe da sola */
 @media (max-width: 359px) {
   main, .foglio { padding-inline: 14px; }
   .lancio, .fissi { margin-inline: -14px; padding-inline: 14px; }
@@ -525,3 +526,6 @@ body:is([data-vista=genera], [data-vista=risultato]):not(.con-guida) { padding-b
 .fumetto.via { animation: fumetto-via .2s ease-in both; }
 @keyframes fumetto { from { opacity: 0; transform: scale(.7); } }
 @keyframes fumetto-via { to { opacity: 0; transform: scale(.85); } }
+
+/* ---- Quando manca poco perché una schermata ci stia tutta: meno spazio tra le parti (vedi stringi) ---- */
+main.stretta { padding-bottom: 6px; } main.stretta > h2 { margin-top: 9px; } main.stretta fieldset { margin-top: 6px; } main.stretta .numeri { margin-top: 8px; } main.stretta .lancio { margin: 2px -20px -6px; padding-top: 8px; }
