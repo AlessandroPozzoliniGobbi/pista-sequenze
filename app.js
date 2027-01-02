@@ -5,7 +5,7 @@ import { locandina } from './immagine.js';
 import { copertina, semplice, simbolo } from './grafica.js';
 import { parla as pronuncia, preparaVoce, zitta } from './voce.js';
 import { azzeraVista } from './tocco.js';
-import { riassumi } from './statistiche.js';
+import { riassumi, giaVotata } from './statistiche.js';
 import { scheda } from './schede.js';
 
 const $ = s => document.querySelector(s);
@@ -257,9 +257,9 @@ const CARTELLA = 'M3 7.500V18a1.500 1.500 0 0 0 1.500 1.500h15A1.500 1.500 0 0 0
 const SEGNI = { apri: 'M5 19L19 5M9 5h10v10', nome: TASTI.modifica, salva: TASTI.salva, elimina: 'M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7M10.500 11v5M13.500 11v5',
   sposta: `${CARTELLA}M9 13.500h6M12.500 11l2.500 2.500-2.500 2.500`, nuova: `${CARTELLA}M12 10.800v5.400M9.300 13.500h5.400`, preferite: 'M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1.050 5.900L12 16.850 6.750 19.700l1.050-5.900L3.500 9.700l5.900-.8z', cronologia: 'M12 7.500V12l3 2M12 4a8 8 0 1 0 .01 0' };
 const icona = n => `<svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="${TASTI[n]}"/></svg>`;
-const tasto = (a, t, v = '', forte = '') => `<button class="${forte}" data-a="${a}" data-v="${v}">${icona(a)}${t}</button>`;
+const tasto = (a, t, v = '') => `<button data-a="${a}" data-v="${v}">${icona(a)}${t}</button>`;
 const fissi = () => bloccati ? `<div class="lancio due"><button class="testo" data-a="blocca">Fine</button><button class="principale" data-a="rigenera" ${bloccati.size === trova(memoria.corrente).passi.length ? 'disabled' : ''}>${bloccati.size ? 'Rigenera gli altri' : 'Rigenera tutto'}</button></div>` : modifica ? `<div class="lancio"><button class="principale" data-a="modifica">Fine</button></div>`
-  : `<div class="fissi">${tasto('altro', 'Strumenti')}${tasto('genera', 'Nuova')}${tasto('pista', 'Vai in pista', '', 'forte')}</div>`;
+  : `<div class="fissi">${tasto('altro', 'Strumenti')}${tasto('genera', 'Nuova')}${tasto('pista', 'In pista')}</div>`;
 
 // Che cosa si sta per generare, in una frase.
 function riepilogo(o) {
@@ -510,6 +510,11 @@ function intero() {
 function vai(dove) {
   if ((posizione() || 'genera') === dove) { disegna(); scrollTo(0, 0); } else location.hash = dove;
 }
+// Se la pagina di prima è proprio quella, ci si torna davvero: altrimenti il tasto indietro del telefono rifarebbe avanti e indietro.
+function torna(dove) {
+  const prima = globalThis.navigation?.entries()[navigation.currentEntry.index - 1];
+  if (prima && (new URL(prima.url).hash.slice(1) || 'genera') === dove) history.back(); else vai(dove);
+}
 // Da dove si è arrivati, per il pulsante Indietro.
 const origine = { storico: 'genera', risultato: 'genera', impostazioni: 'genera', costruisci: 'genera', statistiche: 'storico', schede: 'genera' };
 let precedente = vistaAttuale(), daDove = posizione();
@@ -663,7 +668,7 @@ const BENVENUTO = [
     <p>Quindi L-FO vuol dire: sinistro, avanti, esterno.</p>`,
   () => `<h2 id="foglio-titolo">Come si legge il disegno</h2><div class="zoom esempio">${tela([{ id: 'three-L-FO' }])}</div>
     <p>È la traccia che lasci sul ghiaccio. Parti dal pallino in basso e segui le frecce: linea piena quando vai avanti, tratteggiata quando vai indietro. Tocca un numero per vedere l’elemento da vicino.</p>`,
-  () => `<h2 id="foglio-titolo">E in pista?</h2><p>Tocca “Vai in pista”: vedi un elemento alla volta, a tutto schermo e con lo schermo sempre acceso.</p>
+  () => `<h2 id="foglio-titolo">E in pista?</h2><p>Tocca “In pista”: vedi un elemento alla volta, a tutto schermo e con lo schermo sempre acceso.</p>
     <p>Una voce dice nome e fili, così non devi guardare il telefono. Si spegne con l’altoparlante.</p><p>Per cominciare va bene un preset, per esempio “Riscaldamento”.</p>`,
 ];
 const foglioBenvenuto = i => () => `<p class="scheda">${i + 1} di ${BENVENUTO.length}</p>${BENVENUTO[i]()}
@@ -723,7 +728,7 @@ async function condividi() {
   }
 }
 
-// ---- Modalità pista: disegno a tutto schermo, schermo acceso, due pulsanti grandi --------------
+// ---- Modalità pista: disegno a tutto schermo, schermo acceso --------------
 
 let inPista = null; // { passi, i, seconda }; i = -1 mostra tutta la sequenza
 let veglia = null;
@@ -741,12 +746,22 @@ document.addEventListener('visibilitychange', tieniAcceso); // il telefono la to
 function apriPista(seconda = false, i = -1) {
   const v = trova(memoria.corrente);
   inPista = { passi: seconda ? M.secondaPassata(v) : v.passi, i, seconda };
-  pista.innerHTML = `<div class="cima"><div aria-live="polite"></div>${tastoVoce()}<button data-a="esciPista" aria-label="Esci dalla modalità pista">✕</button></div>
-    <button class="campo" data-a="ripetiPista" aria-label="Ripeti l’elemento">${tela(inPista.passi)}</button><div class="base"></div>`;
+  pista.innerHTML = `<div class="cima">${tastoVoce()}<div class="avanzamento" aria-hidden="true">${inPista.passi.map(() => '<i></i>').join('')}</div><button data-a="esciPista" aria-label="Esci dalla modalità pista">✕</button></div>
+    <button class="campo" data-a="ripetiPista" aria-label="Ripeti l’elemento">${tela(inPista.passi)}</button><div class="base"><div aria-live="polite"></div></div>`;
   if (!pista.open) pista.showModal();
   tieniAcceso();
   passoPista(i);
 }
+// La riga in basso: un pulsante, che cosa si sta facendo, un altro pulsante.
+function rigaPista(prima, testo, dopo = '') {
+  const base = pista.querySelector('.base');
+  base.querySelectorAll(':scope > button').forEach(b => b.remove());
+  base.firstElementChild.innerHTML = testo;
+  base.insertAdjacentHTML('afterbegin', prima); base.insertAdjacentHTML('beforeend', dopo);
+  const { passi, i } = inPista;
+  pista.querySelectorAll('.avanzamento i').forEach((x, k) => { x.className = k <= i ? M.ELEMENTO[passi[k].id].ingresso[0] : ''; });
+}
+const tondo = (a, v, d, t, forte = '') => `<button class="${forte}" data-a="${a}" data-v="${v}" aria-label="${t}">${segno(d)}</button>`;
 const vibra = () => navigator.vibrate?.(15); // solo Android
 function passoPista(i) {
   azzeraVista();
@@ -756,20 +771,19 @@ function passoPista(i) {
   const v = trova(memoria.corrente), svg = pista.querySelector('.disegno'), { passi, seconda } = inPista;
   const e = i < 0 ? null : M.ELEMENTO[passi[i].id], ultimo = i === passi.length - 1;
   const totale = M.quantiElementi(passi), posto = M.numeri(passi)[i];
-  pista.querySelector('.cima div').innerHTML = e
-    ? `<h2>${nome(e)}</h2><p>${stati(e)}<span>${passi[i].collegamento ? 'collegamento' : `${posto} di ${totale}`}</span></p>`
-    : `<h2>${seconda ? 'Altro piede' : esc(titoloDi(v))}</h2><p>${quanti(totale)}, si parte dal basso</p>`;
-  const avanti = i < 0 ? ['passoPista', 'Inizia', 0] : !ultimo ? ['passoPista', 'Avanti', i + 1]
-    : v.ripetibilita === 'opposto' && !seconda ? ['altraPista', 'Altro piede'] : ['passoPista', 'Fine', i + 1];
-  pista.querySelector('.base').innerHTML = (i < 0 ? testo('specchia', 'Specchio') : testo('passoPista', 'Indietro', i - 1)) + testo(avanti[0], avanti[1], avanti[2] ?? '', true);
+  const scritta = (a, t, v = '') => `<button class="forte scritta" data-a="${a}" data-v="${v}">${t}</button>`;
+  rigaPista(i < 0 ? tondo('specchia', '', TASTI.specchia, 'Specchio') : tondo('passoPista', i - 1, 'M15 5l-7 7 7 7', 'Indietro'),
+    e ? `<h2>${nome(e)}</h2><p>${stati(e)}<span>${passi[i].collegamento ? 'collegamento' : `${posto} di ${totale}`}</span></p>`
+      : `<h2>${seconda ? 'Altro piede' : esc(titoloDi(v))}</h2><p>${quanti(totale)}, dal basso</p>`,
+    i < 0 ? scritta('passoPista', 'Inizia', 0) : !ultimo ? tondo('passoPista', i + 1, 'M9 5l7 7-7 7', 'Avanti', 'forte')
+      : v.ripetibilita === 'opposto' && !seconda ? scritta('altraPista', 'Altro piede') : scritta('passoPista', 'Fine', i + 1));
   if (i < 0) { rimostra(svg); inquadra(svg, null, 500); } else { disegnaPasso(svg, i); parla(e); vibra(); }
 }
 function finePista() {
   zitta(); completa();
   const svg = pista.querySelector('.disegno');
   rimostra(svg); inquadra(svg, null, 500);
-  pista.querySelector('.cima div').innerHTML = '<h2>Com’è andata?</h2><p>La ritrovi nella cronologia</p>';
-  pista.querySelector('.base').innerHTML = Object.entries(ESITI).map(([v, t]) => testo('esito', t, v)).join('') + testo('daCapo', 'Rifalla da capo', '', true);
+  rigaPista(tondo('daCapo', '', TASTI.rivedi, 'Rifalla da capo'), `<h2>Com’è andata?</h2><div class="segmenti">${Object.entries(ESITI).map(([k, t]) => `<button data-a="esito" data-v="${k}">${t}</button>`).join('')}</div>`);
 }
 pista.addEventListener('close', () => { inPista = null; zitta(); veglia?.release(); veglia = null; completa(); pista.innerHTML = ''; });
 
@@ -868,13 +882,18 @@ const AZIONI = {
   correggiVoto(id) { correggi = id; disegna(); },
   // Dalla pagina della sequenza: corregge il voto di oggi, se c'è, altrimenti ne dà uno nuovo.
   valuta(esito) {
-    const s = trova(memoria.corrente), oggi = votoDiOggi(s);
-    if (!oggi) return nuovoVoto(esito, s.ripetibilita === 'opposto'); // da ripetere sull'altro piede: vale per tutte e due le passate
+    const s = trova(memoria.corrente), prima = fotografa();
+    let oggi = votoDiOggi(s);
+    // La stessa sequenza, cancellata e rifatta, oggi conta una volta sola: il voto aggiorna quello già dato.
+    const gemella = !oggi && giaVotata(memoria.diario, [s.passi, [...s.passi, ...(s.ripetibilita === 'opposto' ? M.secondaPassata(s) : [])]].map(x => x.map(p => p.id)));
+    if (!oggi && !gemella) return nuovoVoto(esito, s.ripetibilita === 'opposto'); // da ripetere sull'altro piede: vale per tutte e due le passate
     correggi = null;
-    if (oggi.esito === esito) return disegna();
-    const prima = fotografa(), nota = memoria.diario.findLast(p => Math.abs(p.quando - oggi.quando) < 50); // le due ore potevano differire di qualche millisecondo
-    oggi.esito = esito; if (nota) nota.esito = esito;
-    conserva(); disegna(); offriAnnulla(`Voto corretto: ${ESITI[esito].toLowerCase()}`, prima);
+    if (oggi?.esito === esito) return disegna();
+    if (gemella) (s.prove ??= []).push(oggi = { quando: gemella.quando, esito: gemella.esito });
+    const stesso = p => Math.abs(p.quando - oggi.quando) < 50; // le due ore potevano differire di qualche millisecondo
+    const uguale = oggi.esito === esito;
+    for (const p of [memoria.diario.findLast(stesso), ...[...memoria.storico, ...memoria.salvate].map(v => v.prove?.findLast(stesso))]) if (p) p.esito = esito;
+    conserva(); disegna(); offriAnnulla(uguale ? 'Già votata oggi: conta una volta sola' : gemella ? `Già votata oggi: ora è ${ESITI[esito].toLowerCase()}` : `Voto corretto: ${ESITI[esito].toLowerCase()}`, prima);
   },
   vai, chiudi,
   lunghezza: opzione((o, v) => { o.lunghezza = Math.min(M.LUNGHEZZA_MAX, Math.max(M.LUNGHEZZA_MIN, o.lunghezza + +v)); }),
@@ -919,7 +938,7 @@ const AZIONI = {
     if (inPista) return apriPista();
     scrollTo(0, 0); offriAnnulla('Ora parte l’altro piede', prima);
   },
-  indietro() { const c = cartella(posizione().split('/')[1]); vai(c ? dirigi(c.dentro) : origine[vistaAttuale()]); },
+  indietro() { const c = cartella(posizione().split('/')[1]); torna(c ? dirigi(c.dentro) : origine[vistaAttuale()]); },
   entra: id => vai(dirigi(id)),
   rivedi() { azzeraVista(); chiudiGuida(); disegnaTutto(vista.querySelector('.disegno')); },
   guida: () => mostraPasso(vista.querySelector('.disegno'), 0),

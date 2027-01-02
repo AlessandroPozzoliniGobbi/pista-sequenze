@@ -15,3 +15,9 @@ export function riassumi(diario, da = 0) {
     esiti: Object.fromEntries(['facile', 'giusta', 'difficile'].map(k => [k, prove.filter(p => p.esito === k).length])),
   };
 }
+
+/** L'ultima prova di oggi con gli stessi elementi nello stesso ordine, se c'è. elenchi: le liste di id che valgono come uguali. */
+export function giaVotata(diario, elenchi, ora = Date.now()) {
+  const giorno = new Date(ora).toDateString(), cerca = new Set(elenchi.map(x => x.join()));
+  return diario.findLast(p => new Date(p.quando).toDateString() === giorno && cerca.has(p.passi.join())) ?? null;
+}
