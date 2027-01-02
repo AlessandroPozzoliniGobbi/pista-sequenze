@@ -6,7 +6,7 @@ const carica = src => new Promise((ok, no) => { const i = new Image(); i.onload 
 
 /** Immagine verticale da storia (1080 x 1920): titolo, traccia con i nomi, legenda e logo. */
 export async function locandina(svg, { titolo, sotto, nota }) {
-  const A = 1920, [ghiaccio, logo] = await Promise.all([carica('ghiaccio.svg').catch(() => null), carica('icone/icona-192.png').catch(() => null),
+  const A = 1920, [ghiaccio, logo] = await Promise.all([carica('ghiaccio.webp').catch(() => null), carica('icone/icona-192.png').catch(() => null),
     ...[`800 92px ${TESTI}`, `600 32px ${TESTI}`, `700 26px ${SIGLE}`].map(f => document.fonts.load(f).catch(() => {}))]);
   const c = Object.assign(document.createElement('canvas'), { width: LARGO, height: A }).getContext('2d');
   const scrivi = (t, x, y, font, colore, lato = 'left') => { c.font = font; c.fillStyle = colore; c.textAlign = lato; c.fillText(t, x, y); };
@@ -31,14 +31,11 @@ export async function locandina(svg, { titolo, sotto, nota }) {
   const { width: l, height: a } = svg.viewBox.baseVal, spazio = [40, cima + 50, LARGO - 80, A - 230 - cima - 50 - (nota ? 50 : 0)];
   const scala = Math.min(spazio[2] / l, spazio[3] / a);
   const colore = n => COLORI[n.classList.contains('R') ? 'R' : 'L'];
-  const strato = tinta => { // la linea intera su un foglio a parte, con i tratti all'indietro ritagliati
+  const strato = tinta => { // la linea intera su un foglio a parte
     const x = Object.assign(document.createElement('canvas'), { width: LARGO, height: A }).getContext('2d');
     x.translate(spazio[0] + (spazio[2] - l * scala) / 2, spazio[1] + (spazio[3] - a * scala) / 2); x.scale(scala, scala);
-    x.lineCap = x.lineJoin = 'round';
-    for (const p of svg.querySelectorAll('.linea path')) { x.strokeStyle = tinta ?? colore(p); x.lineWidth = p.getAttribute('stroke-width'); x.stroke(new Path2D(p.getAttribute('d'))); }
-    const r = svg.querySelector('.ritaglio');
-    x.globalCompositeOperation = 'destination-out'; x.lineCap = 'butt'; x.lineWidth = parseFloat(r.style.strokeWidth); x.setLineDash(r.style.strokeDasharray.split(/[ ,]+/).map(parseFloat));
-    for (const p of r.children) x.stroke(new Path2D(p.getAttribute('d')));
+    x.lineJoin = 'round';
+    for (const p of svg.querySelectorAll('.linea path:not([stroke-opacity])')) { x.strokeStyle = tinta ?? colore(p); x.lineCap = p.style.strokeLinecap || 'round'; x.lineWidth = p.getAttribute('stroke-width'); x.stroke(new Path2D(p.getAttribute('d'))); }
     return x;
   };
   c.drawImage(strato('#fff').canvas, 4, 5);

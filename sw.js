@@ -1,8 +1,8 @@
 // Uso offline: tutti i file vengono copiati sul telefono alla prima apertura.
 // A ogni modifica dell'app va aumentata VERSIONE, altrimenti i telefoni restano alla copia vecchia.
-const VERSIONE = 'sequenze-16';
+const VERSIONE = 'sequenze-17';
 const FILE = ['./', 'index.html', 'stile.css', 'app.js', 'animazione.js', 'immagine.js', 'grafica.js', 'voce.js', 'tocco.js', 'statistiche.js', 'schede.js', 'manifest.webmanifest', 'font/jetbrains-mono.woff2', 'font/figtree.woff2',
-  'ghiaccio.svg', 'ghiaccio-notte.svg',
+  'ghiaccio.webp', 'ghiaccio-notte.webp',
   'motore/index.js', 'motore/catalogo.js', 'motore/motore.js', 'motore/modifica.js', 'motore/cluster.js', 'motore/testi.js', 'motore/traccia.js',
   'icone/icona-180.png', 'icone/icona-192.png', 'icone/icona-512.png'];
 

@@ -175,41 +175,39 @@ function tela(passi, azione, conNomi = true) {
   const P = ([x, y]) => `${(x - x0).toFixed(1)} ${(alto - y + y0).toFixed(1)}`;
   const colloca = (p, resto = '') => `transform="translate(${P(p)}) scale(${u.toFixed(3)})${resto}"`;
   const accanto = (x, px) => [x.punto[0] + x.fuori[0] * px * u, x.punto[1] + x.fuori[1] * px * u];
-  // La linea si assottiglia dove la lama prende e lascia il ghiaccio.
-  const indietro = [];
+  // La linea si assottiglia dove la lama prende e lascia il ghiaccio, ed è tratteggiata all'indietro. Niente maschera: su Safari ridipingerla a ogni fotogramma blocca l'app.
   const lama = ({ piede, punti, direzione, giri }) => {
-    const quanto = 40 * u, passo = 8, strati = [];
     const lungo = [0];
     punti.forEach((p, i) => { if (i) lungo.push(lungo[i - 1] + Math.hypot(p[0] - punti[i - 1][0], p[1] - punti[i - 1][1])); });
-    const totale = lungo.at(-1), punta = Math.min(quanto, totale / 2);
-    let da = 0;
-    const pezzo = (fino, spesso) => {
-      let a = lungo.findIndex(x => x >= fino - 1e-6); if (a < 0) a = punti.length - 1;
-      while (a > da) {
-        const fino = Math.min(a, giri.find(g => g > da) ?? a);
-        strati.push(`<path class="${piede}" stroke-width="${(spesso * u).toFixed(2)}" d="M${punti.slice(da, fino + 1).map(P).join('L')}"/>`);
-        da = fino;
-      }
-    };
-    const largo = k => .9 + 2.9 * Math.sin(Math.PI / 2 * k);
-    for (let k = 1; k <= passo; k++) pezzo(punta * k / passo, largo((k - .5) / passo));
-    pezzo(totale - punta, 3.8);
-    for (let k = passo; k > 0; k--) pezzo(totale - punta * (k - 1) / passo, largo((k - .5) / passo));
-    // Tratti all'indietro: tratteggiati ritagliando la linea, senza toccare le punte sottili a inizio e fine lama.
-    const capi = [0, ...giri, punti.length - 1];
+    const totale = lungo.at(-1), punta = Math.min(40 * u, totale / 2), passo = 8, capi = [0, ...giri, punti.length - 1];
+    const tagli = capi.map(i => lungo[i]), tratteggi = [], vuoti = [];
+    for (let k = 1; k <= passo; k++) tagli.push(punta * k / passo, totale - punta * k / passo);
     capi.slice(1).forEach((fine, k) => {
       if ((direzione === 'B') === (k % 2 === 1)) return;
-      const inizio = capi[k], da = lungo[inizio] + (k ? 5 : 20) * u, a = lungo[fine] - (k < giri.length ? 5 : 20) * u;
-      const q = punti.filter((_, i) => lungo[i] >= da && lungo[i] <= a);
-      if (q.length > 1) indietro.push(`<path d="M${q.map(P).join('L')}"/>`);
+      const da = lungo[capi[k]] + (k ? 5 : 20) * u, a = lungo[fine] - (k < giri.length ? 5 : 20) * u; // le punte restano piene
+      if (a <= da) return;
+      tratteggi.push([da, a]); tagli.push(da, a);
+      for (let x = da; x < a; x += 14 * u) { const q = [x, Math.min(a, x + 5 * u)]; vuoti.push(q); tagli.push(...q); }
     });
-    return strati.join('');
+    tagli.sort((x, y) => x - y);
+    let i = 0, da = punti[0], prima = 0, linea = '';
+    for (const l of tagli) {
+      if (l - prima < 1e-6) continue;
+      const q = [da], m = (prima + l) / 2, bordo = Math.min(m, totale - m), dentro = ([x, y]) => m > x && m < y;
+      while (i < punti.length - 1 && lungo[i] < l - 1e-6) { if (lungo[i] > prima + 1e-6) q.push(punti[i]); i++; }
+      const t = (l - lungo[i - 1]) / (lungo[i] - lungo[i - 1]);
+      q.push(da = [0, 1].map(k => punti[i - 1][k] + (punti[i][k] - punti[i - 1][k]) * t));
+      const spesso = bordo < punta ? .9 + 2.9 * Math.sin(Math.PI / 2 * (Math.floor(bordo / punta * passo) + .5) / passo) : 3.8;
+      // I vuoti restano nella linea, invisibili: la lama ci passa sopra senza saltare.
+      linea += `<path class="${piede}" stroke-width="${(spesso * u).toFixed(2)}"${vuoti.some(dentro) ? ' stroke-opacity="0"' : ''}${tratteggi.some(dentro) ? ' style="stroke-linecap:butt"' : ''} d="M${q.map(P).join('L')}"/>`;
+      prima = l;
+    }
+    return linea;
   };
-  const linee = t.tratti.map(lama).join(''), id = `ritaglio${telaio++}`, riquadro = `x="0" y="0" width="${largo.toFixed(1)}" height="${alto.toFixed(1)}"`;
-  const ritaglio = `<mask id="${id}" maskUnits="userSpaceOnUse" ${riquadro}><rect ${riquadro} fill="#fff"/><g class="ritaglio" style="stroke-width:${8 * u};stroke-dasharray:${5 * u} ${9 * u}">${indietro.join('')}</g></mask>`;
+  const linee = t.tratti.map(lama).join(''), id = `linea${telaio++}`;
   const cifre = M.numeri(passi);
   return `<svg class="disegno" data-passi="${passi.map(p => p.id)}" viewBox="0 0 ${largo.toFixed(1)} ${alto.toFixed(1)}" style="width:${(largo / u).toFixed()}px" role="img" aria-label="Traccia della sequenza, partenza in basso">
-    ${ritaglio}${!semplice() ? `<use class="solco-luce" href="#linea${telaio}" transform="translate(${1.3 * u} ${1.7 * u})"/><use class="solco-ombra" href="#linea${telaio}" transform="translate(${-.9 * u} ${-1.1 * u})"/>` : ''}<g class="linea" id="linea${telaio}" mask="url(#${id})">${linee}</g>
+    ${!semplice() ? `<use class="solco-luce" href="#${id}" transform="translate(${1.3 * u} ${1.7 * u})"/><use class="solco-ombra" href="#${id}" transform="translate(${-.9 * u} ${-1.1 * u})"/>` : ''}<g class="linea" id="${id}">${linee}</g>
     <circle class="partenza ${M.ELEMENTO[passi[0].id].ingresso[0]}" r="5" ${colloca(t.tratti[0].punti[0])}/>
     ${t.fili.map(f => `<path class="freccia ${f.stato[0]}" d="M-6-5L6 0L-6 5Z" ${colloca(f.punto, ` rotate(${(-f.angolo * 180 / Math.PI).toFixed(1)})`)}/><text class="${f.stato[0]}" ${colloca(accanto(f, 28))} dy=".35em">${f.stato}</text>`).join('')}
     ${t.elementi.map((e, i) => {

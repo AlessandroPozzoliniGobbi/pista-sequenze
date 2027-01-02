@@ -120,7 +120,7 @@ function corri(svg, { da, a, scala, velocita, minimo, massimo, attesa, passa }) 
   const lama = svg.appendChild(document.createElementNS(SVG, 'circle'));
   lama.setAttribute('r', 6 / scala);
   let attivo = true, inizio = null;
-  const fine = () => { if (attivo) { attivo = false; lama.remove(); passa(a); } };
+  const fine = () => { if (attivo) { attivo = false; lama.remove(); svg.classList.remove('in-moto'); passa(a); } };
   const quadro = ora => {
     if (!attivo) return;
     if (!svg.isConnected || !svg.checkVisibility()) return fine();
@@ -134,6 +134,7 @@ function corri(svg, { da, a, scala, velocita, minimo, massimo, attesa, passa }) 
     t < 1 ? requestAnimationFrame(quadro) : fine();
   };
   ferma = fine;
+  svg.classList.add('in-moto');
   requestAnimationFrame(quadro);
 }
 

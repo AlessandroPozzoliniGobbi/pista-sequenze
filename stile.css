@@ -6,7 +6,7 @@
   --ghiaccio: #E6EFF5; --bianco: #FFF; --testo: #0E1F33; --grigio: #526173; --bordo: #C9D6E0;
   --testata: #0C2340; --riflesso: #2B5C8C; --notte: #0C2340; --su-notte: #FFF;
   --sinistro: #1D5BE0; --destro: #D02B35; --su-piede: #FFF; --binario: rgb(12 35 64 / .11);
-  --graffi: url(ghiaccio.svg);
+  --graffi: url(ghiaccio.webp);
   --sotto: env(safe-area-inset-bottom);
 }
 [data-tema=notte] {
@@ -14,7 +14,7 @@
   --ghiaccio: #0A1A2C; --bianco: #13293F; --testo: #EAF2F9; --grigio: #A3B8CC; --bordo: #2A445E;
   --testata: #050F1C; --riflesso: #1E4B78; --notte: #DCEBF8; --su-notte: #0A1A2C;
   --sinistro: #78ABFF; --destro: #FF858B; --su-piede: #0A1A2C; --binario: rgb(255 255 255 / .09);
-  --graffi: url(ghiaccio-notte.svg);
+  --graffi: url(ghiaccio-notte.webp);
 }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
@@ -153,7 +153,6 @@ li:only-child .passo::before { display: none; }
 #guida .azioni { margin-top: 12px; }
 
 /* ---- Linea all'indietro, pulsanti sempre visibili, voce ---- */
-.disegno .ritaglio path { stroke: #000; stroke-linecap: butt; }
 header { display: contents; }
 :is(.barra, #sottotitolo, #traccia) { background: var(--testata); }
 .barra { position: sticky; z-index: 2; top: 0; padding: calc(10px + env(safe-area-inset-top)) 20px 10px; }
@@ -283,7 +282,9 @@ dialog::backdrop { background: rgb(6 18 34 / .62); }
 .disegno use { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .solco-luce { stroke: #FFF; } .solco-ombra { stroke: #0C2340; opacity: .26; }
 [data-tema=notte] .solco-luce { stroke: #9CC4F0; opacity: .28; } [data-tema=notte] .solco-ombra { stroke: #000; opacity: .7; }
-.guidato :is(.solco-luce, .solco-ombra) { opacity: .1; }
+/* Mentre il disegno si muove niente solco, e un livello a parte: così non si ridipinge anche il ghiaccio. */
+:is(.guidato, .in-moto) :is(.solco-luce, .solco-ombra) { display: none; }
+.traccia, .campo { will-change: transform; }
 .simbolo { flex: none; width: 31px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 .passo .simbolo { margin-right: 3px; opacity: .8; } .riga .simbolo { margin-right: 12px; vertical-align: -5px; }
 h2 .simbolo { width: 38px; height: 27px; margin-right: 10px; vertical-align: -4px; }
