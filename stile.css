@@ -476,7 +476,7 @@ main > .riga[data-a=livelliOriginali] { margin-top: 8px; }
 .percorso + .cartella, .percorso + .carta, .percorso + .vuoto { margin-top: 0; }
 .riga[data-a=sposta] .icona { width: 20px; height: 20px; margin-right: 8px; vertical-align: -4px; }
 .foglio select { width: 100%; height: 50px; margin-bottom: 8px; padding: 0 12px; border: 1.5px solid var(--notte); border-radius: 14px; background: var(--bianco); color: var(--testo); font: 600 16px Figtree, system-ui, sans-serif; } .foglio label { display: block; margin-top: 8px; }
-.sezioni small { opacity: .7; font-size: 12px; } main > .riga[data-v=statistiche] { margin-top: 12px; }
+ main > .riga[data-v=statistiche] { margin-top: 12px; }
 
 .icona-cartella { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: color-mix(in srgb, var(--sinistro) 13%, transparent); color: var(--sinistro); } .icona-cartella path { fill: color-mix(in srgb, var(--sinistro) 28%, transparent); stroke-width: 1.8; }
 .cartella > :first-child { padding-left: 12px; } .cartella > :first-child:active, .cartella .menu:active { opacity: .6; }
