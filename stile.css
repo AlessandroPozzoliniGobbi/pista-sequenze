@@ -508,3 +508,4 @@ body:is([data-vista=genera], [data-vista=risultato]):not(.con-guida) { padding-b
 
 /* ---- Legenda delle sigle: ogni riga alta quanto il suo riquadro, senza toccarsi ---- */
 .sigle { align-items: center; row-gap: 8px; } .sigle dt { display: flex; align-items: center; gap: 6px; min-height: 28px; line-height: 1; } .sigle dd { margin-block: 0; }
+.carta .apri:active, .carta .menu:active, .carta .stella:active { opacity: .6; }
