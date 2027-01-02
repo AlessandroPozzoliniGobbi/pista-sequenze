@@ -744,6 +744,17 @@ async function condividi() {
   }
 }
 
+// ---- Ora e batteria: a schermo intero la barra di Android non c'è, le mostra l'app ai lati del foro ----
+let carica = null;
+function telefono() {
+  const ora = new Date().toLocaleTimeString('it', { hour: '2-digit', minute: '2-digit' }), n = carica && Math.round(carica.level * 100);
+  return `<span>${ora}</span>${carica ? `<span class="${carica.charging ? 'in-carica' : n <= 15 ? 'scarica' : ''}">${n}%<svg viewBox="0 0 26 13"><rect x=".75" y=".75" width="21.500" height="11.500" rx="3.500"/><rect class="riempimento" x="2.800" y="2.800" width="${(17.4 * Math.max(.08, carica.level)).toFixed(1)}" height="7.400" rx="1.800"/><path d="M24.200 4.300v4.400"/></svg></span>` : ''}`;
+}
+const aggiornaTelefono = () => { const t = telefono(); for (const e of document.querySelectorAll('.telefono')) if (e.innerHTML !== t) e.innerHTML = t; };
+(function ogniMinuto() { aggiornaTelefono(); setTimeout(ogniMinuto, 60_050 - Date.now() % 60_000); })();
+document.addEventListener('visibilitychange', aggiornaTelefono); // in secondo piano i minuti non scattano
+navigator.getBattery?.().then(b => { carica = b; aggiornaTelefono(); for (const e of ['levelchange', 'chargingchange']) b.addEventListener(e, aggiornaTelefono); }).catch(() => {});
+
 // ---- Modalità pista: disegno a tutto schermo, schermo acceso --------------
 
 let inPista = null; // { passi, i, seconda }; i = -1 mostra tutta la sequenza
@@ -762,7 +773,7 @@ document.addEventListener('visibilitychange', tieniAcceso); // il telefono la to
 function apriPista(seconda = false, i = -1) {
   const v = trova(memoria.corrente);
   inPista = { passi: seconda ? M.secondaPassata(v) : v.passi, i, seconda };
-  pista.innerHTML = `<div class="cima">${tastoVoce()}<div class="avanzamento" aria-hidden="true">${inPista.passi.map(() => '<i></i>').join('')}</div><button data-a="esciPista" aria-label="Esci dalla modalità pista">✕</button></div>
+  pista.innerHTML = `<div class="cima"><div class="telefono" aria-hidden="true">${telefono()}</div>${tastoVoce()}<div class="avanzamento" aria-hidden="true">${inPista.passi.map(() => '<i></i>').join('')}</div><button data-a="esciPista" aria-label="Esci dalla modalità pista">✕</button></div>
     <button class="campo" data-a="ripetiPista" aria-label="Ripeti l’elemento">${tela(inPista.passi)}</button><div class="base"><div aria-live="polite"></div></div>`;
   if (!pista.open) pista.showModal();
   tieniAcceso();

@@ -12,7 +12,7 @@ Generatore di sequenze di allenamento. Ogni sequenza si può vedere come elenco 
 - `grafica.js`: copertina del generatore e simboli delle famiglie.
 - `immagine.js`: dal disegno all’immagine PNG da condividere.
 - `mascotte.js`: disegno e movimenti del fantasmino, calcolati fotogramma per fotogramma. `comparse.js`: quando compare, su quali bordi e che cosa dice; i tempi sono in cima al file. Esiste nella pagina solo mentre è in scena.
-- `sw.js`, `manifest.webmanifest`, `icone/`: installazione e uso offline. `display: fullscreen` nasconde le barre di Android solo nell'app installata.
+- `sw.js`, `manifest.webmanifest`, `icone/`: installazione e uso offline. `display: fullscreen` nasconde le barre di Android solo nell'app installata. Ora e batteria le mostra l'app (`telefono` in `app.js`); la batteria solo dove il browser la comunica.
 - `catalogo-da-validare.md`: tutte le varianti in tabella, con le scelte da confermare.
 
 ## Provarla sul computer
