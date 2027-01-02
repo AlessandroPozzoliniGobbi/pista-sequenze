@@ -499,3 +499,10 @@ main > .riga[data-a=livelliOriginali] { margin-top: 8px; }
 .nuovi { display: flex; gap: 8px; margin-top: 8px; } .nuovi .riga.nuova-cartella { flex: 1; margin: 0; }
 .destinazione { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding-left: 14px; border-radius: 16px; background: color-mix(in srgb, var(--sinistro) 14%, var(--bianco)); font-size: 14px; } .destinazione .icona { flex: none; width: 20px; height: 20px; color: var(--sinistro); } .destinazione span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .destinazione button { width: 44px; height: 44px; border: 0; background: none; }
 main > .destinazione + .preset { margin-top: 8px; }
+
+/* ---- Statistiche, in alto nelle sequenze: con il nome, o solo il segno dentro una cartella ---- */
+.barra a[href="#statistiche"]:not([hidden]) { display: flex; gap: 7px; width: auto; height: 36px; padding: 0 14px 0 11px; margin-block: 4px; border-radius: 18px; background: rgb(255 255 255 / .14); font-size: 14px; font-weight: 600; text-decoration: none; position: relative; }
+.barra a[href="#statistiche"]::after { content: ""; position: absolute; inset: -4px 0; } .barra a[href="#statistiche"] .icona { width: 18px; height: 18px; stroke-width: 2.4; }
+.in-cartella .barra a[href="#statistiche"] { width: 44px; padding: 0; justify-content: center; } .in-cartella .barra a[href="#statistiche"] span { display: none; }
+@media (max-width: 349px) { .barra a[href="#statistiche"]:not([hidden]) { width: 44px; padding: 0; justify-content: center; } .barra a[href="#statistiche"] span { display: none; } }
+.percorso { margin-inline: 0; padding-inline: 0; }

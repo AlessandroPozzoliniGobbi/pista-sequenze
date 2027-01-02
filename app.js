@@ -360,7 +360,7 @@ const VISTE = {
     // Si entra in una cartella alla volta: prima le cartelle che contiene, poi le sequenze.
     const cartelle = quale !== 'salvate' ? [] : dentroA(qui?.id).map(c => [c, sequenzeIn(c.id).filter(passa).length]).filter(([, n]) => n || !filtri);
     const sciolte = viste.filter(v => quale !== 'salvate' || cartellaDi(v)?.id === qui?.id);
-    return [qui?.nome ?? 'Sequenze', qui ? contenuto(qui.id, lista.length) : { salvate: 'Restano finché non le elimini', preferite: 'Quelle con la stellina, salvate o no', cronologia: `Le ultime ${MAX_STORICO} generate, più le preferite` }[quale], `
+    return [qui?.nome ?? 'Sequenze', qui ? contenuto(qui.id, lista.length) : { salvate: 'Restano sempre', preferite: 'Con la stellina', cronologia: `Le ultime ${MAX_STORICO}` }[quale], `
       ${qui ? `<nav class="percorso" aria-label="Percorso">${[{ id: '', nome: 'Salvate' }, ...percorso(qui.id)].map((c, i, t) => i === t.length - 1 ? `<b aria-current="page">${esc(c.nome)}</b>` : `<button data-a="entra" data-v="${c.id}">${esc(c.nome)}</button><i aria-hidden="true">›</i>`).join('')}</nav>` : `<div class="segmenti sezioni" role="group" aria-label="Sezione">${Object.entries(sezioni).map(([k, [t]]) => premi('sezione', k, t, k === quale)).join('')}</div>`}
       ${memoriaAttiva ? '' : '<p class="errore">Il telefono non permette di salvare: alla chiusura le sequenze andranno perse.</p>'}
       ${lista.length > 3 || filtri ? `<div class="filtri">${inRiga('Difficoltà', [['', 'Tutte'], ['F', 'Facile'], ['M', 'Media'], ['D', 'Difficile']].map(([v, t]) => premi('filtraLivello', v, t, filtro.livello === v)))}
@@ -368,8 +368,7 @@ const VISTE = {
       ${cartelle.map(([c, n]) => `<div class="cartella"><button data-a="entra" data-v="${c.id}"><span class="icona-cartella">${segno(CARTELLA)}</span><strong>${esc(c.nome)}<small>${contenuto(c.id, n)}</small></strong></button><button class="menu" data-a="menuCartella" data-v="${c.id}" aria-label="Azioni per la cartella ${esc(c.nome)}">⋯</button></div>`).join('')}
       ${sciolte.map(carta).join('')}
       ${viste.length || cartelle.length ? '' : lista.length ? `<p class="vuoto">Nessuna sequenza con questi filtri.</p><div class="azioni">${testo('togliFiltri', 'Togli i filtri')}</div>` : `<div class="niente">${segno(qui ? CARTELLA : SEGNI[quale])}<p>${qui ? 'Cartella vuota.<br>Crea qui una sequenza, oppure spostane una con ⋯.' : vuota}</p></div>`}
-      ${quale === 'salvate' ? `<div class="nuovi">${qui ? `<button class="riga nuova-cartella" data-a="nuovaSequenza" data-v="${qui.id}">${segno('M12 5v14M5 12h14')}Sequenza</button>` : ''}<button class="riga nuova-cartella" data-a="nuovaCartella" data-v="">${segno(SEGNI.nuova)}${qui ? 'Cartella' : 'Nuova cartella'}</button></div>` : ''}
-      ${quale === 'cronologia' ? riga('vai', 'statistiche', 'Statistiche', memoria.diario.length ? 'Che cosa alleni di più e che cosa eviti' : 'Si riempiono con le sequenze che voti', '›') : ''}`];
+      ${quale === 'salvate' ? `<div class="nuovi">${qui ? `<button class="riga nuova-cartella" data-a="nuovaSequenza" data-v="${qui.id}">${segno('M12 5v14M5 12h14')}Sequenza</button>` : ''}<button class="riga nuova-cartella" data-a="nuovaCartella" data-v="">${segno(SEGNI.nuova)}${qui ? 'Cartella' : 'Nuova cartella'}</button></div>` : ''}`];
   },
 
   costruisci() {
@@ -499,7 +498,8 @@ function disegna() {
     }
   }
   if (f && !foglio.open) vista.querySelector(`[data-a="${f.a}"][data-v="${f.v ?? ''}"]`)?.focus({ preventScroll: true });
-  for (const a of document.querySelectorAll('header a')) a.hidden = a.hash === '#' + quale;
+  for (const a of document.querySelectorAll('header a')) a.hidden = a.hash === '#' + quale || (a.hash === '#statistiche' && quale !== 'storico');
+  document.body.classList.toggle('in-cartella', quale === 'storico' && !!cartella(posizione().split('/')[1]));
   $('#indietro').hidden = quale === 'genera';
 }
 // Un disegno poco più alto dello schermo si rimpicciolisce per starci tutto; uno lungo resta leggibile e si scorre.
@@ -518,6 +518,7 @@ let precedente = vistaAttuale(), daDove = posizione();
 addEventListener('hashchange', () => {
   const ora = vistaAttuale();
   if (ora === 'impostazioni') origine.impostazioni = precedente;
+  if (ora === 'statistiche' && precedente === 'storico') origine.statistiche = daDove;
   if (!['genera', 'costruisci', 'schede', 'risultato'].includes(ora)) destinazione = inCorso = null;
   if (ora === 'risultato' && !inCorso && ['genera', 'storico'].includes(precedente)) origine.risultato = precedente === 'storico' ? daDove : precedente;
   precedente = ora; daDove = posizione();
