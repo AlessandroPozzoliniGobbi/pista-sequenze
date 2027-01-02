@@ -50,7 +50,7 @@ Ogni elemento ha una difficoltà di partenza (F, M, D). Nelle Schede si può cam
 
 ## Sequenze salvate
 
-Una sequenza salvata o preferita non cambia mai: se la specchi o la modifichi, l'app lavora su una copia (“…, modificata”) che va tra le generate e si può salvare a parte. Le salvate si possono raggruppare in cartelle, anche una dentro l'altra; se si elimina una cartella, il contenuto passa in quella che la contiene.
+Una sequenza salvata o preferita non cambia mai: se la specchi o la modifichi, l'app lavora su una copia (“…, modificata”) che va tra le generate e si può salvare a parte. Le salvate si possono raggruppare in cartelle, anche una dentro l'altra; se si elimina una cartella, il contenuto passa in quella che la contiene. Da dentro una cartella, “Sequenza” porta al generatore e ciò che si crea si salva già lì: finché ci si lavora subito dopo averla creata cambia lei, poi vale la regola della copia.
 
 ## Come sceglie
 
