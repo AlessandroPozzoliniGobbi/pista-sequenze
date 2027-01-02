@@ -87,3 +87,19 @@ addEventListener('wheel', e => {
   if (scala === 1 && !v.gradi) return azzeraVista(svg);
   trasforma({ svg, v, p, da: origine(svg) }, p, scala, 0);
 }, { passive: false });
+
+// Se il dito scivola un po', il telefono scarta il tocco. Finché resta sul pulsante e niente scorre, vale lo stesso.
+let premuto = null, scorso = -Infinity;
+addEventListener('scroll', e => { scorso = e.timeStamp; }, { capture: true, passive: true });
+addEventListener('touchstart', e => {
+  const b = e.target.closest?.('[data-a], header a'), { clientX: x, clientY: y } = e.touches[0];
+  premuto = b && e.touches.length === 1 && !e.target.closest(ZONE) && e.timeStamp - scorso > 150 ? { b, x, y, quando: e.timeStamp } : null;
+}, { passive: true });
+addEventListener('touchcancel', () => { premuto = null; });
+addEventListener('touchend', e => {
+  const p = premuto, { clientX: x, clientY: y } = e.changedTouches[0];
+  premuto = null;
+  // Un touchend che non si può annullare è quello di un dito scivolato: il click non arriverà.
+  if (!p || e.cancelable || Math.hypot(x - p.x, y - p.y) > 24 || scorso > p.quando || !p.b.contains(document.elementFromPoint(x, y))) return;
+  p.b.click();
+}, { passive: false });

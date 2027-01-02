@@ -512,6 +512,11 @@ function intero() {
 function vai(dove) {
   if ((posizione() || 'genera') === dove) { disegna(); scrollTo(0, 0); } else location.hash = dove;
 }
+// Se la pagina di prima è proprio quella, ci si torna davvero: altrimenti il tasto indietro del telefono rifarebbe avanti e indietro.
+function torna(dove) {
+  const prima = globalThis.navigation?.entries()[navigation.currentEntry.index - 1];
+  if (prima && (new URL(prima.url).hash.slice(1) || 'genera') === dove) history.back(); else vai(dove);
+}
 // Da dove si è arrivati, per il pulsante Indietro.
 const origine = { storico: 'genera', risultato: 'genera', impostazioni: 'genera', costruisci: 'genera', statistiche: 'storico', schede: 'genera' };
 let precedente = vistaAttuale(), daDove = posizione();
@@ -930,7 +935,7 @@ const AZIONI = {
     if (inPista) return apriPista();
     scrollTo(0, 0); offriAnnulla('Ora parte l’altro piede', prima);
   },
-  indietro() { const c = cartella(posizione().split('/')[1]); vai(c ? dirigi(c.dentro) : origine[vistaAttuale()]); },
+  indietro() { const c = cartella(posizione().split('/')[1]); torna(c ? dirigi(c.dentro) : origine[vistaAttuale()]); },
   entra: id => vai(dirigi(id)),
   rivedi() { azzeraVista(); chiudiGuida(); disegnaTutto(vista.querySelector('.disegno')); },
   guida: () => mostraPasso(vista.querySelector('.disegno'), 0),
