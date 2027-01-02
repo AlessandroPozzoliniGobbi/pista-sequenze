@@ -514,3 +514,14 @@ body:is([data-vista=genera], [data-vista=risultato]):not(.con-guida) { padding-b
 /* ---- Barra della sequenza: un pulsante pieno, come nelle altre schermate, e due discreti ---- */
 .fissi .forte { grid-auto-flow: column; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border-radius: 26px; background: var(--notte); color: var(--su-notte); font-size: 16px; font-weight: 700; white-space: nowrap; }
 @media (max-width: 359px) { .fissi .forte { gap: 4px; font-size: 14px; } }
+
+/* ---- Fantasmino ---- Esiste solo mentre è in scena. Non riceve tocchi, tranne il popup. */
+#mascotte { position: fixed; z-index: 4; inset: 0; width: 100%; max-width: 480px; height: 100%; max-height: none; margin: 0 auto; padding: 0; border: 0; background: none; color: inherit; overflow: hidden; pointer-events: none; }
+#mascotte .omino { position: absolute; left: 0; width: 60px; will-change: transform; }
+#mascotte svg { display: block; width: 100%; overflow: visible; }
+.fumetto { position: absolute; width: max-content; max-width: calc(100% - 96px); padding: 8px 14px; border-radius: 16px; background: var(--bianco); color: var(--testo); font-weight: 600; line-height: 1.3; box-shadow: 0 2px 12px rgb(5 15 28 / .25); pointer-events: auto; animation: fumetto .38s cubic-bezier(.2, 1.5, .4, 1) both; }
+.fumetto p { margin: 0; }
+.fumetto button { display: block; width: 100%; min-height: 44px; margin: 8px 0 4px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--notte); color: var(--su-notte); font-weight: 700; }
+.fumetto.via { animation: fumetto-via .2s ease-in both; }
+@keyframes fumetto { from { opacity: 0; transform: scale(.7); } }
+@keyframes fumetto-via { to { opacity: 0; transform: scale(.85); } }

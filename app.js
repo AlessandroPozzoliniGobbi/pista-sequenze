@@ -7,6 +7,7 @@ import { parla as pronuncia, preparaVoce, zitta } from './voce.js';
 import { azzeraVista } from './tocco.js';
 import { riassumi, giaVotata } from './statistiche.js';
 import { scheda } from './schede.js';
+import { avviaComparse } from './comparse.js';
 
 const $ = s => document.querySelector(s);
 const vista = $('#vista'), foglio = $('#foglio'), pista = $('#pista');
@@ -18,12 +19,13 @@ const CHIAVE = 'pista-sequenze-v1';
 const MAX_STORICO = 10, MAX_DIARIO = 1000;
 const memoria = {
   opzioni: structuredClone(M.OPZIONI_BASE),
-  impostazioni: { lingua: 'it', formato: 'compatto', sequenza: 'passi', tema: 'auto', grafica: 'completa', voce: true, debole: null, introduzione: 0 }, // sequenza: 'passi' | 'disegno'; tema: 'auto' | 'chiaro' | 'notte'
+  impostazioni: { lingua: 'it', formato: 'compatto', sequenza: 'passi', tema: 'auto', grafica: 'completa', voce: true, debole: null, introduzione: 0, mascotte: 'si' }, // sequenza: 'passi' | 'disegno'; tema: 'auto' | 'chiaro' | 'notte'
   storico: [], salvate: [], corrente: null, // corrente: id della sequenza aperta
   diario: [], // prove in pista: { quando, esito, passi: [id] }. Resta anche quando una sequenza esce dallo storico
   bozza: { stato: 'L-FO', passi: [] }, // sequenza che si sta costruendo a mano
   sezione: null, // l'ultima aperta tra 'salvate', 'preferite' e 'cronologia'
   cartelle: [], // per le sequenze salvate: { id, nome, dentro }, dove dentro è la cartella che la contiene o null. Ogni sequenza sta in un posto solo
+  mascotte: {}, // che cosa ricorda il fantasmino: { saluto: giorno dell'ultimo saluto }
   livelli: {}, // difficoltà cambiate nelle schede: { id elemento: 'F' | 'M' | 'D' }
   versione: 2,
   preset: null, // ultimo preset usato: "Nuova" ne genera un'altra uguale
@@ -44,6 +46,7 @@ try {
     memoria.salvate = letta.salvate.filter(valida);
     memoria.corrente = letta.corrente;
     memoria.cartelle = letta.cartelle ?? [];
+    memoria.mascotte = letta.mascotte ?? {};
     memoria.livelli = letta.livelli ?? {};
     M.impostaLivelli(memoria.livelli);
     if (letta.bozza?.passi.every(p => M.ELEMENTO[p.id])) memoria.bozza = letta.bozza;
@@ -365,7 +368,7 @@ const VISTE = {
       ${inRiga('Piede', [['', 'Tutti'], ['L', 'Sinistro'], ['R', 'Destro']].map(([v, t]) => premi('filtraPiede', v, t, filtro.piede === v)))}</div>` : ''}
       ${cartelle.map(([c, n]) => `<div class="cartella"><button data-a="entra" data-v="${c.id}"><span class="icona-cartella">${segno(CARTELLA)}</span><strong>${esc(c.nome)}<small>${contenuto(c.id, n)}</small></strong></button><button class="menu" data-a="menuCartella" data-v="${c.id}" aria-label="Azioni per la cartella ${esc(c.nome)}">⋯</button></div>`).join('')}
       ${sciolte.map(carta).join('')}
-      ${viste.length || cartelle.length ? '' : lista.length ? `<p class="vuoto">Nessuna sequenza con questi filtri.</p><div class="azioni">${testo('togliFiltri', 'Togli i filtri')}</div>` : `<div class="niente">${segno(qui ? CARTELLA : SEGNI[quale])}<p>${qui ? 'Cartella vuota.<br>Crea qui una sequenza, oppure spostane una con ⋯.' : vuota}</p></div>`}
+      ${viste.length || cartelle.length ? '' : lista.length ? `<p class="vuoto">Nessuna sequenza con questi filtri.</p><div class="azioni">${testo('togliFiltri', 'Togli i filtri')}</div>` : `<div class="niente">${segno(qui ? CARTELLA : SEGNI[quale] ?? SEGNI.salva)}<p>${qui ? 'Cartella vuota.<br>Crea qui una sequenza, oppure spostane una con ⋯.' : vuota}</p></div>`}
       ${quale === 'salvate' ? `<div class="nuovi">${qui ? `<button class="riga nuova-cartella" data-a="nuovaSequenza" data-v="${qui.id}">${segno('M12 5v14M5 12h14')}Sequenza</button>` : ''}<button class="riga nuova-cartella" data-a="nuovaCartella" data-v="">${segno(SEGNI.nuova)}${qui ? 'Cartella' : 'Nuova cartella'}</button></div>` : ''}`];
   },
 
@@ -413,7 +416,8 @@ const VISTE = {
       <p class="nota">Esempio: ${nomeFamiglia('bracket')}, ${nomeFamiglia('rocker')}, ${nomeFamiglia('loop')}</p>
       ${inRiga('Sigle', [premi('formato', 'compatto', 'Compatto', i.formato === 'compatto'), premi('formato', 'esteso', 'Esteso', i.formato === 'esteso')])}
       ${inRiga('Tema', [premi('tema', 'auto', 'Automatico', i.tema === 'auto'), premi('tema', 'chiaro', 'Chiaro', i.tema === 'chiaro'), premi('tema', 'notte', 'Notte', i.tema === 'notte')])}
-      ${inRiga('Grafica', [premi('grafica', 'completa', 'Completa', i.grafica !== 'semplice'), premi('grafica', 'semplice', 'Semplice', i.grafica === 'semplice')])}<p class="nota">Semplice: senza effetti, più leggera per batteria e telefoni lenti.</p>
+      ${inRiga('Grafica', [premi('grafica', 'completa', 'Completa', i.grafica !== 'semplice'), premi('grafica', 'semplice', 'Semplice', i.grafica === 'semplice')])}<p class="nota">Semplice: senza effetti né fantasmino, più leggera per batteria e telefoni lenti.</p>
+      ${inRiga('Fantasmino', [premi('mascotte', 'si', 'Sì', i.mascotte !== 'no'), premi('mascotte', 'no', 'No', i.mascotte === 'no')])}
       ${inRiga('Piede debole', [premi('debole', 'L', 'Sinistro', i.debole === 'L'), premi('debole', 'R', 'Destro', i.debole === 'R')])}
       ${Object.keys(memoria.livelli).length ? riga('livelliOriginali', '', 'Torna alle difficoltà originali', `Ne hai cambiate ${Object.keys(memoria.livelli).length} nelle schede`, '↺') : ''}
       <p class="nota">Cronologia: restano le ultime ${MAX_STORICO} sequenze, più le preferite e quelle salvate con un nome.</p>
@@ -527,7 +531,7 @@ addEventListener('hashchange', () => {
   precedente = ora; daDove = posizione();
   chiudi(); if (pista.open) pista.close();
   modifica = false; bloccati = null; errore = null; correggi = null; togliAvviso();
-  disegna(); scrollTo(0, 0);
+  disegna(); scrollTo(0, 0); comparse.pagina();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !semplice()) vista.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 240, easing: 'ease-out' });
   $('#titolo').focus({ preventScroll: true });
 });
@@ -856,7 +860,7 @@ function nuovoVoto(esito, seconda) {
   const passi = [...s.passi, ...(seconda ? M.secondaPassata(s) : [])].map(p => p.id);
   memoria.diario = [...memoria.diario, { quando: ora, esito, passi }].slice(-MAX_DIARIO);
   correggi = null;
-  conserva(); disegna(); offriAnnulla(`Voto salvato: ${ESITI[esito].toLowerCase()}`, prima);
+  conserva(); disegna(); offriAnnulla(`Voto salvato: ${ESITI[esito].toLowerCase()}`, prima); comparse.voto(esito);
 }
 const dirigi = id => cartella(id) ? `storico/${id}` : 'storico';
 const scelta = v => { const [i, id] = v.split(':'); return [+i, M.alternative(trova(memoria.corrente), +i).find(a => a.id === id)]; };
@@ -872,6 +876,7 @@ const AZIONI = {
     if (id === 'debole' && !memoria.impostazioni.debole) return apriFoglio(foglioDebole);
     memoria.preset = id; AZIONI.genera();
   },
+  generaPiede(v) { memoria.opzioni.focus = v; AZIONI.generaMia(); }, // dal consiglio del fantasmino
   generaMia() { memoria.preset = null; AZIONI.genera(); },
   preferita(id) { const v = trova(id); v.preferita = !v.preferita; conserva(); disegna(); },
   sezione(v) { memoria.sezione = v; conserva(); vai('storico'); },
@@ -913,6 +918,7 @@ const AZIONI = {
   formato: preferenza('formato'),
   sequenza: preferenza('sequenza'),
   tema: preferenza('tema'),
+  mascotte: preferenza('mascotte'),
   grafica: v => { memoria.impostazioni.grafica = v; conserva(); location.reload(); }, // la copertina si prepara all'avvio
   voce(_, b) {
     memoria.impostazioni.voce = !memoria.impostazioni.voce; conserva(); b.outerHTML = tastoVoce();
@@ -1079,12 +1085,25 @@ foglio.addEventListener('submit', e => {
   conserva(); chiudi(); disegna();
 });
 
+// ---- Fantasmino ---------------------------------------------------------------------------
+
+const comparse = avviaComparse({
+  ricordo: memoria.mascotte, conserva,
+  stato: () => ({
+    accesa: memoria.impostazioni.mascotte !== 'no' && !semplice(), vista: vistaAttuale(), foglio: foglio.open, avviso: !avviso.hidden,
+    occupata: foglio.open || pista.open || !!guida || modifica || !!bloccati || !!$('.muta') || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName),
+    diario: memoria.diario, da: periodo === 'mese' ? Date.now() - 30 * 864e5 : 0, nomi: nomeFamiglia,
+    sezione: memoria.sezione, cartella: vistaAttuale() === 'storico' ? cartella(posizione().split('/')[1])?.id : null,
+  }),
+});
+
 disegna();
 if (!semplice()) copertina($('#traccia'));
+setTimeout(() => comparse.saluta(), 2200); // dopo l'apertura; se c'è la guida iniziale saluta da lì
 if (memoria.impostazioni.introduzione < INTRODUZIONE) setTimeout(() => { // dopo l'apertura
   if (foglio.open || pista.open) return; // si è già al lavoro: ci riprova al prossimo avvio
   memoria.impostazioni.introduzione = INTRODUZIONE; conserva();
-  apriFoglio(foglioBenvenuto(0));
+  apriFoglio(foglioBenvenuto(0)); comparse.guida();
 }, 1300);
 
 // ---- Nuova versione: si scarica da sola, ma parte solo quando lo si chiede ------------------
