@@ -257,9 +257,9 @@ const CARTELLA = 'M3 7.500V18a1.500 1.500 0 0 0 1.500 1.500h15A1.500 1.500 0 0 0
 const SEGNI = { apri: 'M5 19L19 5M9 5h10v10', nome: TASTI.modifica, salva: TASTI.salva, elimina: 'M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7M10.500 11v5M13.500 11v5',
   sposta: `${CARTELLA}M9 13.500h6M12.500 11l2.500 2.500-2.500 2.500`, nuova: `${CARTELLA}M12 10.800v5.400M9.300 13.500h5.400`, preferite: 'M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1.050 5.900L12 16.850 6.750 19.700l1.050-5.900L3.500 9.700l5.900-.8z', cronologia: 'M12 7.500V12l3 2M12 4a8 8 0 1 0 .01 0' };
 const icona = n => `<svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="${TASTI[n]}"/></svg>`;
-const tasto = (a, t, v = '') => `<button data-a="${a}" data-v="${v}">${icona(a)}${t}</button>`;
+const tasto = (a, t, v = '', forte = '') => `<button class="${forte}" data-a="${a}" data-v="${v}">${icona(a)}${t}</button>`;
 const fissi = () => bloccati ? `<div class="lancio due"><button class="testo" data-a="blocca">Fine</button><button class="principale" data-a="rigenera" ${bloccati.size === trova(memoria.corrente).passi.length ? 'disabled' : ''}>${bloccati.size ? 'Rigenera gli altri' : 'Rigenera tutto'}</button></div>` : modifica ? `<div class="lancio"><button class="principale" data-a="modifica">Fine</button></div>`
-  : `<div class="fissi">${tasto('altro', 'Strumenti')}${tasto('genera', 'Nuova')}${tasto('pista', 'In pista')}</div>`;
+  : `<div class="fissi">${tasto('altro', 'Strumenti')}${tasto('pista', 'In pista')}${tasto('genera', 'Nuova sequenza', '', 'forte')}</div>`;
 
 // Che cosa si sta per generare, in una frase.
 function riepilogo(o) {

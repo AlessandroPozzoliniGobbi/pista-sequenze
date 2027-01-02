@@ -158,7 +158,7 @@ header { display: contents; }
 .barra { position: sticky; z-index: 2; top: 0; padding: calc(10px + var(--sopra)) 20px 10px; }
 #sottotitolo { padding: 0 20px 14px; }
 #traccia { width: 100%; height: 66px; margin: -4px 0 0; }
-.fissi { position: sticky; z-index: 1; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 18px -20px -20px; padding: 8px 14px calc(8px + var(--sotto)); background: var(--bianco); box-shadow: 0 -4px 18px rgb(12 35 64 / .12); }
+.fissi { position: sticky; z-index: 1; bottom: 0; display: grid; grid-template-columns: 1fr 1fr 2.6fr; gap: 6px; margin: 18px -20px -20px; padding: 8px 14px calc(8px + var(--sotto)); background: var(--bianco); box-shadow: 0 -4px 18px rgb(12 35 64 / .12); }
 .fissi button { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 58px; padding: 0; border: 0; border-radius: 20px; background: none; font-size: 13px; font-weight: 600; }
 .disegno .posto .nome { fill: var(--testo); font: 600 12px Figtree, system-ui, sans-serif; stroke: var(--ghiaccio); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
 .voce { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -4px; border: 0; border-radius: 50%; background: var(--ghiaccio); }
@@ -510,3 +510,7 @@ body:is([data-vista=genera], [data-vista=risultato]):not(.con-guida) { padding-b
 /* ---- Legenda delle sigle: ogni riga alta quanto il suo riquadro, senza toccarsi ---- */
 .sigle { align-items: center; row-gap: 8px; } .sigle dt { display: flex; align-items: center; gap: 6px; min-height: 28px; line-height: 1; } .sigle dd { margin-block: 0; }
 .carta .apri:active, .carta .menu:active, .carta .stella:active { opacity: .6; }
+
+/* ---- Barra della sequenza: un pulsante pieno, come nelle altre schermate, e due discreti ---- */
+.fissi .forte { grid-auto-flow: column; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border-radius: 26px; background: var(--notte); color: var(--su-notte); font-size: 16px; font-weight: 700; white-space: nowrap; }
+@media (max-width: 359px) { .fissi .forte { gap: 4px; font-size: 14px; } }
