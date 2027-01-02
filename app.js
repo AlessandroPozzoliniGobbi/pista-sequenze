@@ -5,7 +5,7 @@ import { locandina } from './immagine.js';
 import { copertina, semplice, simbolo } from './grafica.js';
 import { parla as pronuncia, preparaVoce, zitta } from './voce.js';
 import { azzeraVista } from './tocco.js';
-import { riassumi } from './statistiche.js';
+import { riassumi, giaVotata } from './statistiche.js';
 import { scheda } from './schede.js';
 
 const $ = s => document.querySelector(s);
@@ -879,13 +879,18 @@ const AZIONI = {
   correggiVoto(id) { correggi = id; disegna(); },
   // Dalla pagina della sequenza: corregge il voto di oggi, se c'è, altrimenti ne dà uno nuovo.
   valuta(esito) {
-    const s = trova(memoria.corrente), oggi = votoDiOggi(s);
-    if (!oggi) return nuovoVoto(esito, s.ripetibilita === 'opposto'); // da ripetere sull'altro piede: vale per tutte e due le passate
+    const s = trova(memoria.corrente), prima = fotografa();
+    let oggi = votoDiOggi(s);
+    // La stessa sequenza, cancellata e rifatta, oggi conta una volta sola: il voto aggiorna quello già dato.
+    const gemella = !oggi && giaVotata(memoria.diario, [s.passi, [...s.passi, ...(s.ripetibilita === 'opposto' ? M.secondaPassata(s) : [])]].map(x => x.map(p => p.id)));
+    if (!oggi && !gemella) return nuovoVoto(esito, s.ripetibilita === 'opposto'); // da ripetere sull'altro piede: vale per tutte e due le passate
     correggi = null;
-    if (oggi.esito === esito) return disegna();
-    const prima = fotografa(), nota = memoria.diario.findLast(p => Math.abs(p.quando - oggi.quando) < 50); // le due ore potevano differire di qualche millisecondo
-    oggi.esito = esito; if (nota) nota.esito = esito;
-    conserva(); disegna(); offriAnnulla(`Voto corretto: ${ESITI[esito].toLowerCase()}`, prima);
+    if (oggi?.esito === esito) return disegna();
+    if (gemella) (s.prove ??= []).push(oggi = { quando: gemella.quando, esito: gemella.esito });
+    const stesso = p => Math.abs(p.quando - oggi.quando) < 50; // le due ore potevano differire di qualche millisecondo
+    const uguale = oggi.esito === esito;
+    for (const p of [memoria.diario.findLast(stesso), ...[...memoria.storico, ...memoria.salvate].map(v => v.prove?.findLast(stesso))]) if (p) p.esito = esito;
+    conserva(); disegna(); offriAnnulla(uguale ? 'Già votata oggi: conta una volta sola' : gemella ? `Già votata oggi: ora è ${ESITI[esito].toLowerCase()}` : `Voto corretto: ${ESITI[esito].toLowerCase()}`, prima);
   },
   vai, chiudi,
   lunghezza: opzione((o, v) => { o.lunghezza = Math.min(M.LUNGHEZZA_MAX, Math.max(M.LUNGHEZZA_MIN, o.lunghezza + +v)); }),

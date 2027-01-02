@@ -16,3 +16,10 @@ test('le statistiche contano elementi, piede, filo e famiglie mai provate', () =
 test('ogni famiglia ha la sua scheda con almeno una fonte', () => {
   for (const f of FAMIGLIE) { const s = scheda(f.id); assert.ok(s.come && s.errori.length && s.fonti.every(x => x?.[1].startsWith('https://'))); }
 });
+test('la stessa sequenza rifatta oggi è già votata, ieri o con un altro ordine no', async () => {
+  const { giaVotata } = await import('../statistiche.js');
+  const ora = new Date(2027, 0, 2, 12).getTime(), p = (ore, passi) => ({ quando: ora - ore * 36e5, esito: 'giusta', passi });
+  assert.equal(giaVotata([p(1, ['a', 'b'])], [['a', 'b']], ora).quando, ora - 36e5);
+  assert.equal(giaVotata([p(24, ['a', 'b'])], [['a', 'b']], ora), null);
+  assert.equal(giaVotata([p(1, ['b', 'a'])], [['a', 'b']], ora), null);
+});
