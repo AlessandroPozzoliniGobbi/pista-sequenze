@@ -1,7 +1,7 @@
-// Dettagli grafici: copertina del generatore e simboli delle famiglie.
+// Dettagli grafici: tracce in piccolo e simboli delle famiglie.
 import * as M from './motore/index.js';
 
-/** Vero se nelle impostazioni la grafica è "semplice": niente solco, copertina, sfondo e animazioni automatiche. */
+/** Vero se nelle impostazioni la grafica è "semplice": niente solco, sfondo e animazioni automatiche. */
 export const semplice = () => document.documentElement.dataset.grafica === 'semplice';
 
 const SIMBOLI = {
@@ -23,18 +23,11 @@ const SIMBOLI = {
 /** Piccolo simbolo della famiglia, senza colore proprio. */
 export const simbolo = famiglia => `<svg class="simbolo" viewBox="0 0 28 20" aria-hidden="true"><path d="${SIMBOLI[famiglia]}"/></svg>`;
 
-/** Copertina: una traccia vera, diversa a ogni apertura, coricata e in movimento verso destra. */
-export function copertina(svg) {
-  const s = M.genera({ ...M.OPZIONI_BASE, lunghezza: 10, varianti: { mohawk: ['open'], choctaw: ['open'] } });
-  if (!s.ok) return;
-  const { tratti } = M.traccia(s.sequenza.passi), punti = tratti.flatMap(t => t.punti);
-  const xs = punti.map(p => p[0]), ys = punti.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), largo = Math.max(...ys) - y0;
-  const alto = 150, larghezza = 390, k = Math.min((alto - 24) / (x1 - x0), 1); // riempie l'altezza, esce a destra
-  const P = ([x, y]) => `${((y - y0) * k - (largo * k > larghezza ? 14 : (largo * k - larghezza) / 2)).toFixed(1)} ${(alto / 2 + (x - (x0 + x1) / 2) * k).toFixed(1)}`;
-  let n = 0;
-  svg.setAttribute('viewBox', `0 0 ${larghezza} ${alto}`);
-  svg.innerHTML = tratti.map(({ piede, punti, direzione, giri }) => [0, ...giri].map((da, i, tutti) => {
-    const indietro = (direzione === 'B') !== (i % 2 === 1);
-    return `<path class="${piede === 'L' ? 'sx' : 'dx'} ${indietro ? 'dietro' : ''}" style="--n:${n++}" pathLength="100" d="M${punti.slice(da, (tutti[i + 1] ?? punti.length - 1) + 1).map(P).join('L')}"/>`;
-  }).join('')).join('');
+/** La traccia intera di uno o più passi, piccola e coricata: si va verso destra. */
+export function coricata(passi, alto = 40, largo = 150) {
+  const pezzi = M.traccia(passi).tratti.flatMap(({ piede, punti, direzione, giri }) => [0, ...giri].map((da, i, tutti) => ({
+    piede, indietro: (direzione === 'B') !== (i % 2 === 1), punti: punti.slice(da, (tutti[i + 1] ?? punti.length - 1) + 1).map(([x, y]) => [y, x]) })));
+  const p = pezzi.flatMap(z => z.punti), xs = p.map(a => a[0]), ys = p.map(a => a[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), L = Math.max(...xs) - x0, H = Math.max(...ys) - y0;
+  const k = Math.min(alto / H, largo / L), P = ([x, y]) => `${((x - x0) * k + 5).toFixed(1)} ${((y - y0) * k + 5).toFixed(1)}`, [cx, cy] = P(p[0]).split(' '), colore = z => z.piede === 'L' ? 'sx' : 'dx';
+  return `<svg class="coricata" width="${(L * k + 10).toFixed(1)}" height="${(H * k + 10).toFixed(1)}" aria-hidden="true">${pezzi.map(z => `<path class="${colore(z)}${z.indietro ? ' dietro' : ''}" d="M${z.punti.map(P).join('L')}"/>`).join('')}<circle class="${colore(pezzi[0])}" cx="${cx}" cy="${cy}" r="4.5"/></svg>`;
 }

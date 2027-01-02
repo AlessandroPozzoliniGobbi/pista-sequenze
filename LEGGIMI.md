@@ -8,7 +8,7 @@ Generatore di sequenze di allenamento. Ogni sequenza si può vedere come elenco 
 - `voce.js`: legge gli elementi con la voce italiana del dispositivo. `DETTO` contiene le grafie che servono solo alla pronuncia. Il timbro cambia da un dispositivo all’altro e alcune voci, come “Google italiano” su Chrome per computer, richiedono la rete.
 - `prova-voce.html`: pagina a parte per sentire e votare le pronunce.
 - `tocco.js`: zoom e rotazione del disegno con due dita.
-- `statistiche.js`: conta le prove fatte in pista. Una sequenza identica a una già votata oggi, anche se cancellata e rifatta, aggiorna quel voto invece di aggiungerne uno; il voto alla fine di “In pista” è sempre una prova nuova. `schede.js`: testi delle schede, con le fonti.
+- `statistiche.js`: conta le prove fatte in pista. Una sequenza identica a una già votata oggi, anche se cancellata e rifatta, aggiorna quel voto invece di aggiungerne uno; il voto alla fine di “In pista” è sempre una prova nuova. Sceglie anche l'elemento del giorno (`delGiorno`), tra quelli provati meno di recente. `schede.js`: testi delle schede, con le fonti.
 - `grafica.js`: copertina del generatore e simboli delle famiglie.
 - `immagine.js`: dal disegno all’immagine PNG da condividere.
 - `mascotte.js`: disegno e movimenti del fantasmino, calcolati fotogramma per fotogramma. `comparse.js`: quando compare, su quali bordi e che cosa dice; i tempi sono in cima al file. Esiste nella pagina solo mentre è in scena.

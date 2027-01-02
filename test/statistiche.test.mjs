@@ -23,3 +23,12 @@ test('la stessa sequenza rifatta oggi è già votata, ieri o con un altro ordine
   assert.equal(giaVotata([p(24, ['a', 'b'])], [['a', 'b']], ora), null);
   assert.equal(giaVotata([p(1, ['b', 'a'])], [['a', 'b']], ora), null);
 });
+
+test('l’elemento del giorno: ruota, mai lo stesso di ieri, prima quelli provati meno di recente', async () => {
+  const { delGiorno } = await import('../statistiche.js');
+  const giorno = n => new Date(2027, 0, 1 + n), visti = [];
+  for (let n = 0, ieri; n < 60; n++) { const f = delGiorno([], ieri, giorno(n)); assert.notEqual(f, ieri); visti.push(ieri = f); }
+  assert.ok(new Set(visti).size >= FAMIGLIE.length - 2);
+  const diario = [{ quando: 1, passi: ['loop-L-FO'] }, { quando: 50, passi: FAMIGLIE.filter(f => !['loop', 'twizzle', 'change', 'chasse'].includes(f.id)).map(f => `${f.id}${{ mohawk: '-open', choctaw: '-open' }[f.id] ?? ''}-L-FO`) }];
+  for (let n = 0; n < 8; n++) assert.ok(['loop', 'twizzle', 'change', 'chasse'].includes(delGiorno(diario, null, giorno(n))));
+});

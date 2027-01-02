@@ -44,12 +44,6 @@ h1 { flex: 1; font-size: 26px; line-height: 1.1; font-weight: 800; letter-spacin
 .barra :focus-visible { outline-color: #fff; }
 #indietro { margin-left: -6px; }
 .icona { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#traccia { display: none; width: calc(100% + 40px); height: 62px; margin: 8px -20px -6px; }
-[data-vista=genera] #traccia { display: block; }
-#traccia path { fill: none; stroke-width: 3; stroke-linecap: round; }
-#traccia .asse { stroke: #34506F; stroke-width: 1; stroke-dasharray: 2 6; }
-#traccia .sx { stroke: #6FA5FF; }
-#traccia .dx { stroke: #FF7C82; }
 main { padding: 4px 20px 20px; }
 
 /* ---- Controlli ---- */
@@ -154,10 +148,9 @@ li:only-child .passo::before { display: none; }
 
 /* ---- Linea all'indietro, pulsanti sempre visibili, voce ---- */
 header { display: contents; }
-:is(.barra, #sottotitolo, #traccia) { background: var(--testata); }
+:is(.barra, #sottotitolo) { background: var(--testata); }
 .barra { position: sticky; z-index: 2; top: 0; padding: calc(10px + var(--sopra)) 20px 10px; }
 #sottotitolo { padding: 0 20px 14px; }
-#traccia { width: 100%; height: 66px; margin: -4px 0 0; }
 .fissi { position: sticky; z-index: 1; bottom: 0; display: grid; grid-template-columns: 1fr 1fr 2.6fr; gap: 6px; margin: 18px -20px -20px; padding: 8px 14px calc(8px + var(--sotto)); background: var(--bianco); box-shadow: 0 -4px 18px rgb(12 35 64 / .12); }
 .fissi button { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 58px; padding: 0; border: 0; border-radius: 20px; background: none; font-size: 13px; font-weight: 600; }
 .disegno .posto .nome { fill: var(--testo); font: 600 12px Figtree, system-ui, sans-serif; stroke: var(--ghiaccio); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
@@ -274,10 +267,6 @@ dialog::backdrop { background: rgb(6 18 34 / .62); }
 .simbolo { flex: none; width: 31px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 .passo .simbolo { margin-right: 3px; opacity: .8; } .riga .simbolo { margin-right: 12px; vertical-align: -5px; }
 h2 .simbolo { width: 38px; height: 27px; margin-right: 10px; vertical-align: -4px; }
-html:not([data-grafica=semplice]) #traccia { height: 158px; margin: -8px 0 0; background: linear-gradient(var(--testata), color-mix(in srgb, var(--riflesso) 55%, var(--testata))); }
-html:not([data-grafica=semplice]) #traccia path { stroke-width: 4; stroke-dasharray: 100; animation: nasce .5s calc(var(--n) * .16s + .2s) both linear; }
-html:not([data-grafica=semplice]) #traccia .dietro { opacity: .6; }
-@keyframes nasce { from { stroke-dashoffset: 100; visibility: hidden; } }
 :root { --grigio: #5C6E82; }
 [data-tema=notte] { --grigio: #94AAC0; }
 main { padding-top: 10px; }
@@ -348,7 +337,6 @@ main .preset { margin-bottom: 14px; }
 #titolo, [data-vista=genera] #titolo { display: block; font-size: 18px; letter-spacing: -.2px; white-space: nowrap; text-overflow: ellipsis; }
 [data-vista=genera] #titolo { font-size: 24px; letter-spacing: -.6px; }
 #titolo:not([data-sotto=""])::after { content: attr(data-sotto); display: block; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; font-size: 13px; font-weight: 500; letter-spacing: 0; color: #B4C6DA; }
-html:not([data-grafica=semplice]) #traccia { height: 64px; margin-top: -4px; }
 @media (max-height: 740px) { [data-vista=genera] #traccia { display: none; } }
 main { padding-top: 0; }
 main > :first-child { margin-top: 12px; }
@@ -538,3 +526,12 @@ main.stretta { padding-bottom: 6px; } main.stretta > h2 { margin-top: 9px; } mai
   .telefono .in-carica .riempimento { fill: #4CC38A; } .telefono .scarica .riempimento { fill: #FF6B74; }
   .cima { position: relative; } .cima .telefono { color: var(--grigio); }
 }
+
+/* ---- Elemento del giorno, nella fascia sopra il generatore. Il fantasmino ci pattina davanti ---- */
+#traccia { display: none; align-items: center; gap: 12px; width: 100%; height: 64px; margin-top: -4px; padding: 0 16px 4px 20px; border: 0; background: linear-gradient(var(--testata), color-mix(in srgb, var(--riflesso) 55%, var(--testata))); color: #9FB6CF; text-align: left; }
+[data-vista=genera] #traccia { display: flex; } #traccia:active { filter: brightness(1.15); } #traccia:focus-visible { outline-color: #fff; outline-offset: -4px; }
+#traccia span { flex: 1; line-height: 1.2; } #traccia :is(small, strong) { display: block; } #traccia small { font-size: 12.5px; font-weight: 600; } #traccia strong { overflow: hidden; color: #fff; font-size: 17px; font-weight: 800; white-space: nowrap; text-overflow: ellipsis; } #traccia .icona { flex: none; width: 18px; height: 18px; }
+.coricata { flex: none; overflow: visible; } .coricata path { fill: none; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; } .coricata .dietro { stroke-linecap: butt; stroke-dasharray: 7 5; }
+.coricata .sx { stroke: #6FA5FF; } .coricata .dx { stroke: #FF7C82; } .coricata circle { stroke: none !important; } .coricata circle.sx { fill: #6FA5FF; } .coricata circle.dx { fill: #FF7C82; }
+#traccia.nasce .coricata { animation: scopri 1s 1.35s ease-in-out both; } @keyframes scopri { from { clip-path: inset(-6px 100% -6px -6px); } to { clip-path: inset(-6px); } }
+@media (max-height: 740px) { [data-vista=genera] #traccia { display: none; } }

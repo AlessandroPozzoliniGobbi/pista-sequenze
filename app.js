@@ -2,10 +2,10 @@
 import * as M from './motore/index.js';
 import { completa, disegnaTutto, disegnaPasso, inquadra, primoPiano, rimostra } from './animazione.js';
 import { locandina } from './immagine.js';
-import { copertina, semplice, simbolo } from './grafica.js';
+import { coricata, semplice, simbolo } from './grafica.js';
 import { parla as pronuncia, preparaVoce, zitta } from './voce.js';
 import { azzeraVista } from './tocco.js';
-import { riassumi, giaVotata } from './statistiche.js';
+import { riassumi, giaVotata, delGiorno } from './statistiche.js';
 import { scheda } from './schede.js';
 import { avviaComparse } from './comparse.js';
 
@@ -26,6 +26,7 @@ const memoria = {
   sezione: null, // l'ultima aperta tra 'salvate', 'preferite' e 'cronologia'
   cartelle: [], // per le sequenze salvate: { id, nome, dentro }, dove dentro è la cartella che la contiene o null. Ogni sequenza sta in un posto solo
   mascotte: {}, // che cosa ricorda il fantasmino: { saluto: giorno dell'ultimo saluto }
+  giorno: null, // l'elemento del giorno: { data, famiglia }
   livelli: {}, // difficoltà cambiate nelle schede: { id elemento: 'F' | 'M' | 'D' }
   versione: 2,
   preset: null, // ultimo preset usato: "Nuova" ne genera un'altra uguale
@@ -47,6 +48,7 @@ try {
     memoria.corrente = letta.corrente;
     memoria.cartelle = letta.cartelle ?? [];
     memoria.mascotte = letta.mascotte ?? {};
+    memoria.giorno = letta.giorno ?? null;
     memoria.livelli = letta.livelli ?? {};
     M.impostaLivelli(memoria.livelli);
     if (letta.bozza?.passi.every(p => M.ELEMENTO[p.id])) memoria.bozza = letta.bozza;
@@ -504,7 +506,18 @@ function disegna() {
   for (const a of document.querySelectorAll('header a')) a.hidden = a.hash === '#' + quale || (a.hash === '#statistiche' && quale !== 'storico');
   document.body.classList.toggle('in-cartella', quale === 'storico' && !!cartella(posizione().split('/')[1]));
   $('#indietro').hidden = quale === 'genera';
+  if (quale === 'genera') elementoDelGiorno();
   stringi();
+}
+// Nella fascia in alto del generatore: un elemento al giorno, tra quelli provati meno di recente. Un tocco apre la sua scheda.
+function elementoDelGiorno() {
+  const data = new Date().toDateString(), fascia = $('#traccia');
+  if (memoria.giorno?.data !== data || !M.FAMIGLIE.some(f => f.id === memoria.giorno.famiglia)) { memoria.giorno = { data, famiglia: delGiorno(memoria.diario, memoria.giorno?.famiglia) }; conserva(); }
+  const f = memoria.giorno.famiglia, tutti = Object.values(M.ELEMENTO).filter(e => e.famiglia === f), e = tutti.find(e => e.ingresso === 'L-FO') ?? tutti[0], chiave = `${f}:${e.variante ?? ''}:${e.ingresso}`;
+  if (fascia.dataset.v === chiave && fascia.dataset.nome === nomeFamiglia(f)) return;
+  fascia.dataset.v = chiave; fascia.dataset.nome = nomeFamiglia(f);
+  fascia.setAttribute('aria-label', `Elemento del giorno: ${nomeFamiglia(f)}. Apri la scheda`);
+  fascia.innerHTML = `<span><small>Elemento del giorno</small><strong>${nomeFamiglia(f)}</strong></span>${coricata([{ id: e.id }])}${segno('M9 6l6 6-6 6')}`;
 }
 // Una schermata poco più alta dello schermo si stringe per starci tutta, invece di scorrere di qualche punto: prima gli spazi, poi fino al 7% della misura.
 function stringi() {
@@ -752,6 +765,7 @@ function telefono() {
 }
 const aggiornaTelefono = () => { const t = telefono(); for (const e of document.querySelectorAll('.telefono')) if (e.innerHTML !== t) e.innerHTML = t; };
 (function ogniMinuto() { aggiornaTelefono(); setTimeout(ogniMinuto, 60_050 - Date.now() % 60_000); })();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && vistaAttuale() === 'genera') elementoDelGiorno(); });
 document.addEventListener('visibilitychange', aggiornaTelefono); // in secondo piano i minuti non scattano
 navigator.getBattery?.().then(b => { carica = b; aggiornaTelefono(); for (const e of ['levelchange', 'chargingchange']) b.addEventListener(e, aggiornaTelefono); }).catch(() => {});
 
@@ -942,7 +956,7 @@ const AZIONI = {
   sequenza: preferenza('sequenza'),
   tema: preferenza('tema'),
   mascotte: preferenza('mascotte'),
-  grafica: v => { memoria.impostazioni.grafica = v; conserva(); location.reload(); }, // la copertina si prepara all'avvio
+  grafica: v => { memoria.impostazioni.grafica = v; conserva(); location.reload(); },
   voce(_, b) {
     memoria.impostazioni.voce = !memoria.impostazioni.voce; conserva(); b.outerHTML = tastoVoce();
     avvisato = false;
@@ -1121,7 +1135,7 @@ const comparse = avviaComparse({
 });
 
 disegna();
-if (!semplice()) copertina($('#traccia'));
+setTimeout(() => $('#traccia').classList.remove('nasce'), 2600); // si disegna una volta sola, all'apertura
 setTimeout(() => comparse.saluta(), 2200); // dopo l'apertura; se c'è la guida iniziale saluta da lì
 if (memoria.impostazioni.introduzione < INTRODUZIONE) setTimeout(() => { // dopo l'apertura
   if (foglio.open || pista.open) return; // si è già al lavoro: ci riprova al prossimo avvio
