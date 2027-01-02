@@ -282,6 +282,14 @@ const piedeDi = v => { // il piede scelto come focus, altrimenti quello che lavo
 };
 const passa = v => (!filtro.livello || difficolta(v) === filtro.livello) && (!filtro.piede || piedeDi(v) === filtro.piede);
 
+// Una sequenza già votata oggi mostra il voto e un tasto per correggerlo. Dal giorno dopo si può votare di nuovo.
+let correggi = null; // id della sequenza di cui si sta correggendo il voto
+const votoDiOggi = v => { const p = v.prove?.at(-1); return p && new Date(p.quando).toDateString() === new Date().toDateString() ? p : null; };
+function voto(v) {
+  const ultimo = v.prove?.at(-1), oggi = votoDiOggi(v), aperto = correggi === v.id;
+  if (oggi && !aperto) return `<section class="voto dato"><p>Com’è andata: <b>${ESITI[oggi.esito].toLowerCase()}</b></p>${testo('correggiVoto', 'Modifica voto', v.id)}</section>`;
+  return `<section class="voto"><h2>Com’è andata?</h2><div class="segmenti">${Object.entries(ESITI).map(([k, t]) => premi('valuta', k, t, oggi?.esito === k)).join('')}</div>${ultimo && !oggi ? `<p class="nota">L’ultima volta: ${ESITI[ultimo.esito].toLowerCase()}, ${quando(ultimo.quando).toLowerCase()}</p>` : ''}</section>`;
+}
 // Una famiglia con varianti sta in una riga sola: il nome e un pulsante per variante.
 const conVarianti = ([e, ...altre]) => `<div class="riga varianti ${e.famiglia}"><span>${simbolo(e.famiglia)}<span>${nomeFamiglia(e.famiglia)}<small>${e.famiglia === 'twizzle' ? 'quanti giri' : `esce ${e.uscita}`}</small></span></span><div class="segmenti">${[e, ...altre].map(x =>
   `<button data-a="aggiungi" data-v="${x.id}" aria-label="${nome(x)}, esce ${x.uscita}">${e.famiglia === 'twizzle' ? giriCorti({ id: x.variante }) : M.FAMIGLIA[e.famiglia].varianti.find(v => v.id === x.variante)[lingua()]}</button>`).join('')}</div></div>`;
@@ -334,7 +342,7 @@ const VISTE = {
       ${!disegnata && v.passi.some(p => p.collegamento) ? '<p class="nota">+ passo di collegamento, non conta nella lunghezza</p>' : ''}
       ${!disegnata && v.ripetibilita === 'ciclo' ? '<p class="nota">↻ Riparti dal numero 01.</p>' : ''}
       ${v.ripetibilita === 'opposto' && !modifica && !bloccati ? `<p class="scheda">Seconda passata, speculare</p>${lista(M.secondaPassata(v), false)}` : ''}
-      ${modifica || bloccati ? '' : `<section class="voto"><h2>Com’è andata?</h2><div class="segmenti">${Object.entries(ESITI).map(([k, t]) => `<button data-a="valuta" data-v="${k}">${t}</button>`).join('')}</div>${v.prove?.length ? `<p class="nota">${v.prove.length === 1 ? 'Votata' : `Votata ${v.prove.length} volte, l’ultima`}: ${ESITI[v.prove.at(-1).esito].toLowerCase()}, ${quando(v.prove.at(-1).quando).toLowerCase()}</p>` : ''}</section>`}
+      ${modifica || bloccati ? '' : voto(v)}
       ${fissi()}`];
   },
 
@@ -512,7 +520,7 @@ addEventListener('hashchange', () => {
   if (ora === 'risultato' && ['genera', 'storico'].includes(precedente)) origine.risultato = precedente === 'storico' ? daDove : precedente;
   precedente = ora; daDove = posizione();
   chiudi(); if (pista.open) pista.close();
-  modifica = false; bloccati = null; errore = null; togliAvviso();
+  modifica = false; bloccati = null; errore = null; correggi = null; togliAvviso();
   disegna(); scrollTo(0, 0);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !semplice()) vista.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 240, easing: 'ease-out' });
   $('#titolo').focus({ preventScroll: true });
@@ -762,10 +770,10 @@ function opzioniDi(v) {
   const livelli = o ? o.livelli.length ? [...new Set([...o.livelli, ...presenti])] : [] : v.manuale ? [] : presenti;
   return { ...o, livelli, tag: v.tag, focus: v.focus, stile: v.stile };
 }
-// La sequenza aperta, pronta da cambiare. Una salvata o preferita non si tocca: si lavora su una copia, che va nello storico.
+// La sequenza aperta, pronta da cambiare. Una salvata, preferita o già votata non si tocca: si lavora su una copia, che va nello storico.
 function daCambiare() {
   const v = trova(memoria.corrente);
-  if (!v.preferita && !memoria.salvate.includes(v)) return v;
+  if (!v.preferita && !v.prove?.length && !memoria.salvate.includes(v)) return v;
   const { prove, preferita, ...resto } = structuredClone(v);
   registra({ ...resto, id: nuovoId(), creata: Date.now(), nome: '', da: titoloDi(v) });
   return trova(memoria.corrente);
@@ -793,6 +801,14 @@ function creaCartella(nome, dentro) {
   memoria.cartelle.push(c);
   return c.id;
 }
+function nuovoVoto(esito, seconda) {
+  const s = trova(memoria.corrente), prima = fotografa(), ora = Date.now();
+  s.prove = [...(s.prove ?? []), { quando: ora, esito }];
+  const passi = [...s.passi, ...(seconda ? M.secondaPassata(s) : [])].map(p => p.id);
+  memoria.diario = [...memoria.diario, { quando: ora, esito, passi }].slice(-MAX_DIARIO);
+  correggi = null;
+  conserva(); disegna(); offriAnnulla(`Voto salvato: ${ESITI[esito].toLowerCase()}`, prima);
+}
 const dirigi = id => cartella(id) ? `storico/${id}` : 'storico';
 const scelta = v => { const [i, id] = v.split(':'); return [+i, M.alternative(trova(memoria.corrente), +i).find(a => a.id === id)]; };
 
@@ -813,15 +829,17 @@ const AZIONI = {
   filtraLivello(v) { filtro.livello = v; disegna(); },
   filtraPiede(v) { filtro.piede = v; disegna(); },
   togliFiltri() { filtro.livello = filtro.piede = ''; disegna(); },
-  esito(v) { const { seconda } = inPista; pista.close(); AZIONI.valuta(v, null, seconda); },
-  // Il voto dalla pagina della sequenza: se è da ripetere sull'altro piede, vale per tutte e due le passate.
-  valuta(v, _, seconda = trova(memoria.corrente).ripetibilita === 'opposto') {
-    const s = trova(memoria.corrente), prima = fotografa();
-    s.prove = [...(s.prove ?? []), { quando: Date.now(), esito: v }];
-    const passi = [...s.passi, ...(seconda ? M.secondaPassata(s) : [])].map(p => p.id);
-    memoria.diario = [...memoria.diario, { quando: Date.now(), esito: v, passi }].slice(-MAX_DIARIO);
-    conserva(); disegna();
-    offriAnnulla(`Voto salvato: ${ESITI[v].toLowerCase()}`, prima);
+  esito(v) { const { seconda } = inPista; pista.close(); nuovoVoto(v, seconda); },
+  correggiVoto(id) { correggi = id; disegna(); },
+  // Dalla pagina della sequenza: corregge il voto di oggi, se c'è, altrimenti ne dà uno nuovo.
+  valuta(esito) {
+    const s = trova(memoria.corrente), oggi = votoDiOggi(s);
+    if (!oggi) return nuovoVoto(esito, s.ripetibilita === 'opposto'); // da ripetere sull'altro piede: vale per tutte e due le passate
+    correggi = null;
+    if (oggi.esito === esito) return disegna();
+    const prima = fotografa(), nota = memoria.diario.findLast(p => Math.abs(p.quando - oggi.quando) < 50); // le due ore potevano differire di qualche millisecondo
+    oggi.esito = esito; if (nota) nota.esito = esito;
+    conserva(); disegna(); offriAnnulla(`Voto corretto: ${ESITI[esito].toLowerCase()}`, prima);
   },
   vai, chiudi,
   lunghezza: opzione((o, v) => { o.lunghezza = Math.min(M.LUNGHEZZA_MAX, Math.max(M.LUNGHEZZA_MIN, o.lunghezza + +v)); }),
