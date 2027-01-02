@@ -159,12 +159,10 @@ header { display: contents; }
 .barra { position: sticky; z-index: 2; top: 0; padding: calc(10px + var(--sopra)) 20px 10px; }
 #sottotitolo { padding: 0 20px 14px; }
 #traccia { width: 100%; height: 66px; margin: -4px 0 0; }
-.fissi { position: sticky; z-index: 1; bottom: 0; display: grid; grid-template-columns: 1fr 1fr 2.4fr; gap: 6px; margin: 18px -20px -20px; padding: 8px 14px calc(8px + var(--sotto)); background: var(--bianco); box-shadow: 0 -4px 18px rgb(12 35 64 / .12); }
+.fissi { position: sticky; z-index: 1; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 18px -20px -20px; padding: 8px 14px calc(8px + var(--sotto)); background: var(--bianco); box-shadow: 0 -4px 18px rgb(12 35 64 / .12); }
 .fissi button { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 58px; padding: 0; border: 0; border-radius: 20px; background: none; font-size: 13px; font-weight: 600; }
-.fissi .forte { grid-auto-flow: column; align-items: center; justify-content: center; gap: 8px; background: var(--notte); color: var(--su-notte); font-size: 18px; font-weight: 700; }
 .disegno .posto .nome { fill: var(--testo); font: 600 12px Figtree, system-ui, sans-serif; stroke: var(--ghiaccio); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
 .voce { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -4px; border: 0; border-radius: 50%; background: var(--ghiaccio); }
-.cima .voce { margin: 0; }
 
 /* ---- Preset, riepilogo, annulla ---- */
 .preset { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 26px; }
@@ -175,13 +173,11 @@ header { display: contents; }
 .riepilogo-frase { margin: 0 0 8px; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.3; }
 #avviso, .muta { position: fixed; z-index: 3; inset: auto 14px calc(92px + var(--sotto)); max-width: 452px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 20px; border-radius: 26px; background: var(--notte); color: var(--su-notte); font-weight: 600; box-shadow: 0 8px 26px rgb(12 35 64 / .3); }
 .muta { top: calc(84px + var(--sopra)); bottom: auto; }
-#pista .muta { top: 30%; }
 :is(#avviso, .muta) span { flex: 1; }
 :is(#avviso, .muta) button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: color-mix(in srgb, var(--su-notte) 18%, transparent); font-weight: 700; }
 .foglio .grande { margin: 18px 0; text-align: center; font-size: 34px; } .grande .stato { font-size: 34px; padding: 8px 16px; border-radius: 14px; }
 .foglio .sigle + p, .zoom.esempio + p { margin-top: 14px; }
 .zoom.esempio .disegno { height: 230px; padding: 6px 0; }
-.finita .base { grid-template-columns: 1fr 1fr 1fr; } .finita .base .testo { font-size: 20px; padding: 0 6px; } .finita .base .forte { grid-column: 1 / -1; }
 
 /* ---- Zoom sull'elemento ---- */
 .zoom { margin: 12px 0 0; border-radius: 16px; overflow: hidden; background: var(--bianco); }
@@ -192,22 +188,11 @@ header { display: contents; }
 /* ---- Modalità pista ---- */
 #pista { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; overflow: hidden; background: var(--graffi) 50% 0 / cover var(--ghiaccio); }
 #pista[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-.cima { display: flex; align-items: start; gap: 12px; padding: calc(14px + var(--sopra)) 16px 14px 20px; background: var(--testata); color: #fff; }
-.cima div { flex: 1; min-height: 78px; }
-.cima h2 { font-size: 34px; line-height: 1.08; font-weight: 800; letter-spacing: -.8px; margin: 0; overflow-wrap: anywhere; }
-.cima p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 8px 0 0; font-size: 18px; font-weight: 600; color: #C9D8E8; }
-.cima .stati { font-size: 19px; }
-.cima .stati i { color: #C9D8E8; }
-.cima button { flex: none; width: 60px; height: 60px; border: 0; border-radius: 50%; background: rgb(255 255 255 / .15); font-size: 24px; }
 .campo { display: block; width: 100%; padding: 0; border: 0; background: none; overflow: hidden; }
 .campo .disegno { width: 100% !important; height: 100%; margin: 0; pointer-events: none; }
-.base { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; padding: 10px 14px calc(14px + var(--sotto)); }
-.base .testo { min-height: 92px; border-radius: 28px; font-size: 24px; font-weight: 800; background: var(--bianco); }
-.base .testo.forte { background: var(--notte); }
 @media (orientation: landscape) and (max-height: 500px) {
   #pista[open] { grid-template: auto 1fr / 1fr minmax(260px, 38%); }
-  .campo { grid-row: 1 / 3; } .cima { grid-area: 1 / 2; } .base { grid-area: 2 / 2; grid-template-columns: 1fr; align-content: end; }
-  .base .testo { min-height: 68px; } .cima h2 { font-size: 26px; }
+  .campo { grid-row: 1 / 3; } .cima { grid-area: 1 / 2; } .base { grid-area: 2 / 2; align-self: end; }
 }
 
 /* ---- Condividi ---- */
@@ -318,7 +303,6 @@ main > .scheda { font-size: 26px; font-weight: 800; letter-spacing: -.7px; margi
 .mossa { overflow: clip; touch-action: none; }
 .zoom:not(.esempio) .disegno { pointer-events: auto; } .zoom .posto { pointer-events: none; }
 .centra { position: fixed; z-index: 2; right: 20px; bottom: calc(92px + var(--sotto)); min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--notte); color: var(--su-notte); font-weight: 700; box-shadow: 0 4px 14px rgb(12 35 64 / .3); }
-#pista .centra { bottom: calc(132px + var(--sotto)); }
 .zoom.lungo .disegno { width: auto !important; height: 60dvh; margin: 0 auto; padding: 8px 0; }
 
 /* ---- Blocca e rigenera ---- */
@@ -380,7 +364,7 @@ main > .riga-vista:first-child { margin-top: 6px; }
 .con-guida .riga-vista { visibility: hidden; }
 .traccia .disegno { margin-top: 0; }
 .fissi { padding-block: 4px calc(4px + var(--sotto)); }
-.fissi button { min-height: 48px; gap: 1px; border-radius: 24px; font-size: 12px; } .fissi .forte { font-size: 16px; }
+.fissi button { min-height: 48px; gap: 1px; border-radius: 24px; font-size: 12px; }
 .lancio { padding: 12px 20px calc(8px + var(--sotto)); } .principale { min-height: 50px; font-size: 16px; }
 .riepilogo-frase { margin-bottom: 6px; font-size: 13px; }
 :is(#avviso, .centra) { bottom: calc(66px + var(--sotto)); } .muta { top: calc(62px + var(--sopra)); }
@@ -437,8 +421,6 @@ main > .azioni { margin-top: 10px; } main > .azioni .testo { min-height: 44px; f
 .sigle { padding: 8px 14px; gap: 6px 12px; }
 .carta small { font-size: 13px; }
 /* pista: più disegno, pulsanti ancora grandi */
-.cima { padding-block: calc(8px + var(--sopra)) 8px; } .cima div { min-height: 62px; } .cima h2 { font-size: 28px; } .cima p { margin-top: 4px; font-size: 16px; } .cima .stati { font-size: 17px; } .cima button { width: 52px; height: 52px; }
-.base { padding-block: 6px calc(8px + var(--sotto)); } .base .testo { min-height: 72px; font-size: 22px; } #pista .centra { bottom: calc(96px + var(--sotto)); }
 .numeri.tre { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 0; } .tre p { gap: 6px; padding: 4px 12px; font-size: 14px; } .tre b { font-size: 22px; }
 h2 > small { margin-left: 8px; color: var(--grigio); font-size: 13px; font-weight: 400; }
 
@@ -513,3 +495,16 @@ main > .destinazione + .preset { margin-top: 8px; }
 :is([data-vista=genera], [data-vista=costruisci]) { display: flex; flex-direction: column; } :is([data-vista=genera], [data-vista=costruisci]) main { flex: 1; display: flex; flex-direction: column; }
 [data-vista=genera] main { justify-content: space-between; } [data-vista=costruisci] main > .lancio { margin-top: auto; }
 body:is([data-vista=genera], [data-vista=risultato]):not(.con-guida) { padding-bottom: 0; } /* il margine in fondo ce l'ha già la barra dei pulsanti */
+
+/* ---- In pista: il disegno prende lo schermo, sopra solo l'avanzamento, sotto una riga sola ---- */
+.cima { display: flex; align-items: center; gap: 12px; padding: calc(8px + var(--sopra)) 14px 4px; } .cima button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; border: 0; border-radius: 50%; background: var(--bianco); color: var(--testo); font-size: 17px; }
+.avanzamento { display: flex; flex: 1; gap: 3px; } .avanzamento i { flex: 1; height: 5px; border-radius: 3px; background: var(--binario); transition: background .2s; } .avanzamento .L { background: var(--sinistro); } .avanzamento .R { background: var(--destro); }
+.base { display: flex; align-items: center; gap: 10px; margin: 0 14px calc(12px + var(--sotto)); padding: 8px; border-radius: 32px; background: var(--bianco); box-shadow: 0 2px 14px rgb(12 35 64 / .12); }
+.base > button { flex: none; display: grid; place-items: center; min-width: 48px; height: 48px; padding: 0; border: 0; border-radius: 24px; background: var(--ghiaccio); font-size: 16px; font-weight: 700; } .base > .forte { background: var(--notte); color: var(--su-notte); } .base > .scritta { padding: 0 20px; }
+.base > div { flex: 1; min-width: 0; text-align: center; } .base h2 { overflow: hidden; margin: 0; font-size: 18px; line-height: 1.2; font-weight: 800; white-space: nowrap; text-overflow: ellipsis; } .base p { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 3px 0 0; color: var(--grigio); font-size: 13px; line-height: 1.5; }
+.finita .base h2 { margin: 2px 0 6px; font-size: 16px; } .base .segmenti { margin: 0; }
+#pista .muta { top: calc(62px + var(--sopra)); } #pista .centra { bottom: calc(92px + var(--sotto)); }
+.base p span { white-space: nowrap; }
+
+/* ---- Legenda delle sigle: ogni riga alta quanto il suo riquadro, senza toccarsi ---- */
+.sigle { align-items: center; row-gap: 8px; } .sigle dt { display: flex; align-items: center; gap: 6px; min-height: 28px; line-height: 1; } .sigle dd { margin-block: 0; }
